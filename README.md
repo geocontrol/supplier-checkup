@@ -15,6 +15,8 @@ Small charities depend on outside IT providers but don't know what to ask. Here,
 - Decisions: `docs/decisions.md`
 - 3-minute demo: `docs/demo-script.md`
 
+- **Slides** (`/slides`, linked in the menu): an 18-slide walkthrough of both apps, with diagrams and screenshots of the fictional demo data. Arrow keys to move, F for full screen. Built by the hack-day workspace's `slides/build.py`; the same file is in both apps.
+
 ## Run it
 ```bash
 uv run uvicorn checkup.main:app --port 8077 --reload
