@@ -396,9 +396,45 @@ def open_trust() -> Diagram:
     return d
 
 
+def joining_routes() -> Diagram:
+    d = Diagram("joining-routes", 960, 330, "Ways to join Supplier Check-Up",
+                "Charities: sign up (planned; in the demo, pick a charity under View as), add the IT suppliers you "
+                "use, then invite each supplier once (planned; today they are added by hand). You can also find a "
+                "supplier in the open directory. Then check their answers and evidence, take the board report to "
+                "trustees, and optionally publish a Trust Centre. Suppliers: three ways in. Invited by a charity "
+                "(planned), list yourself directly (built), or be connected when a charity adds you. Then answer "
+                "the shared question pool once and add evidence, and optionally publish a profile in the directory.")
+    d.parts.append('<rect class="lane" x="0" y="0" width="960" height="150"/>')
+    d.text(20, 24, "Charity", "t-head", anchor="start")
+    d.parts.append('<rect class="lane alt" x="0" y="150" width="960" height="180"/>')
+    d.text(20, 174, "IT supplier", "t-head", anchor="start")
+    # charity route
+    d.box(20, 50, 150, 60, "Sign up", planned=True)
+    d.arrow((170, 80), (196, 80))
+    d.box(198, 50, 170, 60, "Add your IT suppliers\n(or find one)", "ok")
+    d.arrow((368, 80), (394, 80))
+    d.box(396, 50, 170, 60, "Check answers\n+ evidence", "ok")
+    d.arrow((566, 80), (592, 80))
+    d.box(594, 50, 160, 60, "Board report", "ok")
+    d.arrow((754, 80), (780, 80))
+    d.box(782, 50, 160, 60, "Publish a Trust\nCentre (optional)", "ok")
+    # supplier routes
+    d.box(20, 190, 170, 40, "Invited by a charity", planned=True)
+    d.box(20, 236, 170, 40, "List yourself: /join", "ok")
+    d.box(20, 282, 170, 40, "Added by a charity", "ok")
+    for y in (210, 256, 302):
+        d.arrow((190, y), (246, 256), cls="edge tangle")
+    d.box(248, 226, 220, 60, "Answer the shared\nquestions once + evidence", "ok")
+    d.arrow((468, 256), (500, 256))
+    d.box(502, 226, 200, 60, "Every charity you work\nwith sees the answers", "ok")
+    d.arrow((702, 256), (730, 256))
+    d.box(732, 226, 210, 60, "Publish a profile in\nthe directory (optional)", "ok")
+    return d
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    for make in (ask_once, invite_first, invite_after, question_flow, evidence_life, audit_trail, file_cleanup, board_report, open_trust):
+    for make in (ask_once, invite_first, invite_after, question_flow, evidence_life, audit_trail, file_cleanup, board_report, open_trust, joining_routes):
         d = make()
         (OUT / f"{d.name}.svg").write_text(d.svg(), encoding="utf-8")
         print(f"wrote {d.name}.svg")

@@ -158,7 +158,8 @@ def home(request: Request):
             "answers": conn.execute("SELECT COUNT(*) FROM answers").fetchone()[0],
             "evidence": conn.execute("SELECT COUNT(*) FROM evidence").fetchone()[0],
         }
-    return render(request, "home.html", stats=stats)
+    routes = Markup((HERE / "static" / "diagrams" / "joining-routes.svg").read_text(encoding="utf-8"))
+    return render(request, "home.html", stats=stats, routes=routes)
 
 
 @app.get("/guide")

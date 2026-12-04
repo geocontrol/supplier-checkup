@@ -152,3 +152,5 @@ label.inline { display: flex; gap: .5rem; align-items: flex-start; font-weight: 
 .listing { margin-bottom: .8rem; }
 .listing h2, .card.gap h2 { margin-top: 0; }
 .listing p { margin: .3rem 0; }
+.route ol, .route ul { padding-left: 1.2rem; }
+.route li { margin: .35rem 0; }
