@@ -7,3 +7,6 @@
 | 11:05 | Stack: Python FastAPI + Jinja templates + SQLite, a single process | Fastest route to a working demo; no build step; runs on a laptop |
 | 11:05 | Role switcher instead of authentication | Demo time is short; auth adds nothing to the story |
 | 11:05 | Seed data is entirely made up | Hack day rule: no real personal data |
+| 11:15 | Scoped Trustee Onboarding Guide as a possible second build (`docs/trustee-guide-scope.md`) | Strong pitch in the room; source material is open (OGL) and machine-readable; links to Supplier Check-Up via duties 4 and 5 |
+| 11:15 | If built: full guidance in the prompt, no vector database | Corpus is ~20–25k words; simpler and easier to trace answers to sources |
+| 11:15 | If built: answers only from cited sources, refuses otherwise | Legal-adjacent content; trustees must not mistake it for advice |
