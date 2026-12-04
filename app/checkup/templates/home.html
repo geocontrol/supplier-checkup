@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Check your IT supplier once. Share the answers with every charity.</h1>
+  <p class="lead">Small charities rely on outside IT providers but often don't know what to ask. Supplier Check-Up gives you the plain questions, with what a good answer and a red flag look like. Each supplier uploads its evidence and answers each question <em>once</em>, and every charity it works with can see the answers.</p>
+</section>
+
+<section class="grid3">
+  <div class="card">
+    <h3>1. Add your IT suppliers</h3>
+    <p>List who looks after your IT, email, website and data. They get a standard set of plain-English questions.</p>
+  </div>
+  <div class="card">
+    <h3>2. Suppliers answer once</h3>
+    <p>Certificates, backup tests and answers are shared with every charity that supplier works with, so nobody has to fill in the same form twice.</p>
+  </div>
+  <div class="card">
+    <h3>3. Know what good looks like</h3>
+    <p>Each answer comes with guidance: why it matters, what a good answer is and what should worry you. You don't need a technical background to use it.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Try the demo</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>As a charity</h3>
+      {% for c in nav_charities %}<p><a class="btn" href="/c/{{ c.id }}">{{ c.name }}</a></p>{% endfor %}
+    </div>
+    <div class="card">
+      <h3>As an IT supplier</h3>
+      {% for s in nav_suppliers %}<p><a class="btn secondary" href="/s/{{ s.id }}">{{ s.name }}</a></p>{% endfor %}
+    </div>
+  </div>
+  <p class="muted small">{{ stats.charities }} charities · {{ stats.suppliers }} suppliers · {{ stats.evidence }} evidence items · {{ stats.answers }} answers shared</p>
+  <form method="post" action="/reset" onsubmit="return confirm('Reset all demo data?')"><button class="link">Reset demo data</button></form>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Supplier Check-Up{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">Supplier Check-Up</a>
+  <nav>
+    <a href="/guide">Question guide</a>
+    <details class="roles">
+      <summary>View as…</summary>
+      <div class="menu">
+        <span class="menu-h">Charities</span>
+        {% for c in nav_charities %}<a href="/c/{{ c.id }}">{{ c.name }}</a>{% endfor %}
+        <span class="menu-h">IT suppliers</span>
+        {% for s in nav_suppliers %}<a href="/s/{{ s.id }}">{{ s.name }}</a>{% endfor %}
+      </div>
+    </details>
+  </nav>
+</header>
+<main>{% block content %}{% endblock %}</main>
+<footer>Hack day prototype · Charity Tools Hack Day #1, Newspeak House · All organisations and data are fictional.</footer>
+</body>
+</html>

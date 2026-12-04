@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ charity.name }} · Supplier Check-Up{% endblock %}
+{% block content %}
+<p class="eyebrow">Charity view</p>
+<h1>{{ charity.name }}</h1>
+<p class="muted">{{ charity.size }}</p>
+
+<h2>Your IT suppliers</h2>
+{% if not suppliers %}<p>No suppliers yet. Add one below.</p>{% endif %}
+<div class="grid2">
+{% for item in suppliers %}{% set s = item.s %}{% set m = item.sum %}
+  <a class="card supplier-card" href="/c/{{ charity.id }}/s/{{ s.id }}">
+    <h3>{{ s.name }}</h3>
+    <p class="muted small">{{ s.used_for or s.services }}</p>
+    <div class="meter" title="{{ m.answered }} of {{ m.total }} questions answered">
+      <span style="width: {{ (100 * m.answered / m.total) | round }}%"></span>
+    </div>
+    <p class="small">{{ m.answered }}/{{ m.total }} questions answered{% if m.waiting %} · <strong>{{ m.waiting }} waiting</strong>{% endif %}</p>
+    <ul class="flags">
+      <li class="{{ 'ok' if m.has_cyber_essentials else 'warn' }}">{{ 'Cyber Essentials on file' if m.has_cyber_essentials else 'No current Cyber Essentials' }}</li>
+      <li class="{{ 'ok' if m.has_backup_test else 'warn' }}">{{ 'Recent backup restore test' if m.has_backup_test else 'No current backup restore test' }}</li>
+      {% if m.expiring %}<li class="warn">{{ m.expiring }} evidence item(s) expiring soon</li>{% endif %}
+      {% if m.expired %}<li class="bad">{{ m.expired }} evidence item(s) expired</li>{% endif %}
+      {% if m.concerns %}<li class="bad">{{ m.concerns }} answer(s) you flagged as a concern</li>{% endif %}
+    </ul>
+    <p class="muted small">Shared with {{ item.sharing }} charit{{ 'y' if item.sharing == 1 else 'ies' }} on Supplier Check-Up</p>
+  </a>
+{% endfor %}
+</div>
+
+<h2>Add a supplier</h2>
+<div class="grid2">
+  {% if others %}
+  <form class="card" method="post" action="/c/{{ charity.id }}/suppliers">
+    <h3>Already on Supplier Check-Up</h3>
+    <p class="small muted">Their evidence and baseline answers will be available straight away.</p>
+    <label>Supplier <select name="supplier_id">{% for s in others %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+    <label>What do they do for you? <input name="services" placeholder="e.g. Managed IT and email"></label>
+    <button class="btn">Add supplier</button>
+  </form>
+  {% endif %}
+  <form class="card" method="post" action="/c/{{ charity.id }}/suppliers">
+    <h3>Invite a new supplier</h3>
+    <label>Company name <input name="name" required></label>
+    <label>Contact email <input name="contact_email" type="email" placeholder="support@example.org"></label>
+    <label>What do they do for you? <input name="services" placeholder="e.g. Website hosting"></label>
+    <button class="btn secondary">Invite and send the standard questions</button>
+  </form>
+</div>
+{% endblock %}

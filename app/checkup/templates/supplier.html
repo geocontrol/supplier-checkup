@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ev_badge %}
+{% block title %}{{ supplier.name }} · Supplier inbox{% endblock %}
+{% block content %}
+<p class="eyebrow">Supplier view</p>
+<h1>{{ supplier.name }}</h1>
+<p class="muted">Working with {{ charities | length }} charit{{ 'y' if charities | length == 1 else 'ies' }} on Supplier Check-Up: {{ charities | map(attribute='name') | join(', ') }}</p>
+
+<h2>Questions waiting for you <span class="muted">({{ inbox | length }})</span></h2>
+{% if not inbox %}<p class="ok-text">Nothing outstanding. Every charity can see your answers.</p>{% endif %}
+{% for item in inbox %}{% set q = item.q %}
+<article class="q" id="q{{ q.id }}">
+  <div class="q-meta">
+    <span class="badge topic">{{ q.topic }}</span>
+    <span class="badge">Asked by {{ item.charities | map(attribute='name') | join(', ') }}</span>
+  </div>
+  <h4>{{ q.text }}</h4>
+  {% if q.good %}<p class="small muted"><strong>Charities are told a good answer looks like:</strong> {{ q.good }}</p>{% endif %}
+  <form method="post" action="/s/{{ supplier.id }}/answer">
+    <input type="hidden" name="question_id" value="{{ q.id }}">
+    <textarea name="body" rows="3" required></textarea>
+    <div class="row">
+      <label class="inline">Share with
+        <select name="scope">
+          <option value="baseline">every charity I work with (baseline)</option>
+          {% for c in item.charities %}<option value="{{ c.id }}">only {{ c.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <button class="btn">Answer once</button>
+    </div>
+  </form>
+</article>
+{% endfor %}
+
+<h2 id="evidence">Your evidence</h2>
+<p class="small muted">Upload once. Every charity you work with on Supplier Check-Up can see it.</p>
+<table class="ev">
+  <thead><tr><th>Evidence</th><th>Reference</th><th>Expires</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for e in evidence %}
+  <tr>
+    <td>{{ e.title or e.label }}{% if e.stored_name %} · <a class="small" href="/evidence/{{ e.id }}/file">{{ e.filename }}</a>{% endif %}</td>
+    <td>{{ e.ref or '—' }}</td><td>{{ e.expires or '—' }}</td><td>{{ ev_badge(e.status) }}</td>
+  </tr>
+  {% else %}<tr><td colspan="4" class="muted">Nothing uploaded yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+<form class="card" method="post" action="/s/{{ supplier.id }}/evidence" enctype="multipart/form-data">
+  <h3>Add evidence</h3>
+  <div class="grid2">
+    <label>Type <select name="kind">{% for k, l in kinds %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></label>
+    <label>Title <input name="title" placeholder="e.g. Cyber Essentials Plus 2026"></label>
+    <label>Certificate / reference number <input name="ref"></label>
+    <label>File (optional) <input type="file" name="file"></label>
+    <label>Issued <input type="date" name="issued"></label>
+    <label>Expires <input type="date" name="expires"></label>
+  </div>
+  <button class="btn">Upload and share</button>
+</form>
+
+<h2>Your answers</h2>
+{% for a in answered %}
+<article class="q compact">
+  <div class="q-meta"><span class="badge topic">{{ a.topic }}</span>
+    <span class="badge {{ 'win' if not a.charity_id }}">{{ 'Baseline, shared with all' if not a.charity_id else 'Only ' ~ a.cname }}</span></div>
+  <h4>{{ a.text }}</h4>
+  <details><summary>{{ a.body[:120] }}{% if a.body | length > 120 %}…{% endif %}</summary>
+    <form method="post" action="/s/{{ supplier.id }}/answer">
+      <input type="hidden" name="question_id" value="{{ a.question_id }}">
+      <input type="hidden" name="scope" value="{{ a.charity_id or 'baseline' }}">
+      <textarea name="body" rows="3">{{ a.body }}</textarea>
+      <button class="btn small">Update answer</button>
+    </form>
+  </details>
+</article>
+{% else %}<p class="muted">No answers yet.</p>{% endfor %}
+{% endblock %}

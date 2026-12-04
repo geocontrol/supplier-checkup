@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ev_badge, guidance %}
+{% block title %}{{ supplier.name }} · {{ charity.name }}{% endblock %}
+{% block content %}
+<p class="eyebrow"><a href="/c/{{ charity.id }}">{{ charity.name }}</a> › IT supplier</p>
+<h1>{{ supplier.name }}</h1>
+<p class="muted">{{ supplier.services }}</p>
+
+<div class="stats">
+  <div><strong>{{ sum.answered }}/{{ sum.total }}</strong><span>answered</span></div>
+  <div><strong>{{ sum.waiting }}</strong><span>waiting on supplier</span></div>
+  <div><strong>{{ sum.valid }}</strong><span>valid evidence</span></div>
+  <div class="{{ 'bad' if sum.expired else '' }}"><strong>{{ sum.expired }}</strong><span>expired evidence</span></div>
+  <div class="{{ 'bad' if sum.concerns else '' }}"><strong>{{ sum.concerns }}</strong><span>your concerns</span></div>
+</div>
+
+<h2>Evidence</h2>
+{% if not evidence %}<p class="muted">The supplier hasn't uploaded any evidence yet.</p>{% endif %}
+<table class="ev">
+  <thead><tr><th>Evidence</th><th>Reference</th><th>Expires</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for e in evidence %}
+  <tr>
+    <td>{{ e.title or e.label }}<br><span class="muted small">{{ e.label }}</span>{% if e.stored_name %} · <a class="small" href="/evidence/{{ e.id }}/file">{{ e.filename }}</a>{% endif %}</td>
+    <td>{{ e.ref or '—' }}</td>
+    <td>{{ e.expires or '—' }}</td>
+    <td>{{ ev_badge(e.status) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if not sum.has_cyber_essentials %}<p class="warn-text">No current Cyber Essentials certificate. It's worth asking why.</p>{% endif %}
+{% if not sum.has_backup_test %}<p class="warn-text">No current backup restore test on file. See the Backups question below.</p>{% endif %}
+
+<h2>Questions and answers</h2>
+{% for section, label in [('answered','Answered'), ('waiting','Waiting for the supplier'), ('not_asked','Other questions in the shared bank')] %}
+  {% set items = questions | selectattr('state', 'equalto', section) | list %}
+  {% if items %}
+  <h3 class="section-h">{{ label }} <span class="muted">({{ items | length }})</span></h3>
+  {% for q in items %}
+  <article class="q {{ 'v-' ~ q.verdict if q.verdict }}" id="q{{ q.id }}">
+    <div class="q-meta">
+      <span class="badge topic">{{ q.topic }}</span>
+      {% if q.raised_by %}<span class="badge raised">Raised by {{ 'you' if q.raised_by == charity.id else q.raised_by_name }}</span>{% endif %}
+      {% if q.askers > 1 %}<span class="badge">Asked by {{ q.askers }} charities</span>{% endif %}
+    </div>
+    <h4>{{ q.text }}</h4>
+
+    {% if q.answer %}
+      <blockquote class="answer">
+        {{ q.answer }}
+        <footer>
+          {% if q.scope == 'charity' %}Answered just for you{% else %}Shared baseline answer{% endif %} · {{ q.answered_at[:10] }}
+          {% if q.shared_win %}<span class="badge win">Already answered for another charity, so nobody had to ask twice</span>{% endif %}
+        </footer>
+      </blockquote>
+      {{ guidance(q) }}
+      <form class="assess" method="post" action="/c/{{ charity.id }}/s/{{ supplier.id }}/assess">
+        <input type="hidden" name="question_id" value="{{ q.id }}">
+        <span class="small">How does this answer look to you?</span>
+        {% for v, l in [('good','Looks good'), ('unsure','Not sure'), ('concern','Concern')] %}
+          <button name="verdict" value="{{ v }}" class="chip {{ v }} {{ 'on' if q.verdict == v }}">{{ l }}</button>
+        {% endfor %}
+      </form>
+    {% elif q.state == 'waiting' %}
+      <p class="waiting">Waiting for {{ supplier.name }} to answer (asked {{ q.requested_at[:10] }}).</p>
+      {{ guidance(q) }}
+    {% else %}
+      {{ guidance(q) }}
+      <form method="post" action="/c/{{ charity.id }}/s/{{ supplier.id }}/ask">
+        <input type="hidden" name="question_id" value="{{ q.id }}">
+        <button class="btn small">Ask {{ supplier.name }} this</button>
+      </form>
+    {% endif %}
+  </article>
+  {% endfor %}
+  {% endif %}
+{% endfor %}
+
+<h2>Ask something new</h2>
+<form class="card" method="post" action="/c/{{ charity.id }}/s/{{ supplier.id }}/ask-new">
+  <p class="small muted">Your question is added to the shared bank. Other charities can ask it too, and when {{ supplier.name }} answers, every charity it works with can see the answer.</p>
+  <label>Topic <input name="topic" list="topics" placeholder="e.g. Backups"></label>
+  <datalist id="topics">{% for t in topics %}<option value="{{ t }}">{% endfor %}</datalist>
+  <label>Question <textarea name="text" rows="2" required placeholder="e.g. Do you encrypt our laptops in case they're lost or stolen?"></textarea></label>
+  <button class="btn">Ask and share</button>
+</form>
+{% endblock %}

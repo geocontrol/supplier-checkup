@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import guidance %}
+{% block title %}Question guide · Supplier Check-Up{% endblock %}
+{% block content %}
+<h1>Questions to ask your IT supplier</h1>
+<p class="lead">A plain-English guide for trustees and managers. You don't need to understand the technology, only whether the answer you get sounds like the good one or the red flag.</p>
+
+<div class="callout">
+  <strong>Short on time? Start with these three:</strong>
+  <ol>
+    <li>When did you last <em>test restoring</em> our data from backup?</li>
+    <li>Is multi-factor authentication on for <em>every</em> email and admin account?</li>
+    <li>Do we own our admin accounts and domain name, or do you?</li>
+  </ol>
+</div>
+
+{% for topic, qs in topics.items() %}
+<section class="topic">
+  <h2>{{ topic }}</h2>
+  {% for q in qs %}
+  <article class="q">
+    <h3>{{ q.text }}</h3>
+    {% if q.raised_by %}<span class="badge raised">Raised by {{ q.raised_by_name }}</span>{% endif %}
+    {{ guidance(q, open=true) }}
+  </article>
+  {% endfor %}
+</section>
+{% endfor %}
+<p class="muted small">Based on the Cyber Essentials controls and NCSC guidance for small organisations, rewritten in plain English for the hack day.</p>
+{% endblock %}

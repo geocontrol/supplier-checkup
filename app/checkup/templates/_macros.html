@@ -1,0 +1,16 @@
+{% macro ev_badge(status) -%}
+<span class="badge ev-{{ status }}">{{ {'valid':'Valid','expiring':'Expiring soon','expired':'Expired'}[status] }}</span>
+{%- endmacro %}
+
+{% macro guidance(q, open=false) -%}
+{% if q.why or q.good or q.red %}
+<details class="guidance" {% if open %}open{% endif %}>
+  <summary>What to look for</summary>
+  {% if q.why %}<p><strong>Why it matters.</strong> {{ q.why }}</p>{% endif %}
+  {% if q.good %}<p class="good"><strong>Good answer:</strong> {{ q.good }}</p>{% endif %}
+  {% if q.red %}<p class="red"><strong>Red flag:</strong> {{ q.red }}</p>{% endif %}
+</details>
+{% else %}
+<p class="muted small">Raised by a charity. No guidance has been written for this question yet.</p>
+{% endif %}
+{%- endmacro %}
