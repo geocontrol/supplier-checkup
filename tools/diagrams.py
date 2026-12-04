@@ -334,9 +334,34 @@ def file_cleanup() -> Diagram:
     return d
 
 
+def board_report() -> Diagram:
+    d = Diagram("board-report", 960, 300, "The board report: one page for trustees' papers",
+                "The report is built for one charity from four sources: supplier evidence and its expiry dates, "
+                "answers with the charity's private verdicts, questions still waiting, and answer changes from the "
+                "audit log. It lists actions for the board, most serious first, then each supplier. It can be "
+                "printed or saved as a PDF, and making it is recorded in the audit log as an export. Planned: the "
+                "charity's own self check-up as a fifth source, and a yearly reminder to take it to the board.")
+    srcs = [("Evidence + expiry dates", False), ("Answers + your\nprivate verdicts", False),
+            ("Questions still waiting", False), ("Answer changes\n(audit log)", False), ("Self check-up", True)]
+    for i, (label, planned) in enumerate(srcs):
+        y = 14 + i * 56
+        d.box(20, y, 210, 46, label, "quiet" if not planned else "", planned=planned)
+        d.arrow((230, y + 23), (300, 150), cls="edge tangle")
+    d.box(302, 100, 230, 100, "Board report for\none charity: actions\nfirst, then suppliers", "fill", text_cls="t-inv")
+    d.arrow((532, 130), (598, 90))
+    d.box(600, 50, 170, 60, "Print or save\nas PDF", "ok")
+    d.arrow((532, 170), (598, 200))
+    d.box(600, 172, 170, 60, "Audit log:\n'export' entry", "ok")
+    d.arrow((770, 80), (808, 80))
+    d.box(810, 40, 130, 80, "Trustees'\npapers")
+    d.box(810, 172, 130, 60, "Yearly\nreminder", planned=True)
+    d.arrow((875, 172), (875, 122), cls="edge tangle")
+    return d
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    for make in (ask_once, invite_first, invite_after, question_flow, evidence_life, audit_trail, file_cleanup):
+    for make in (ask_once, invite_first, invite_after, question_flow, evidence_life, audit_trail, file_cleanup, board_report):
         d = make()
         (OUT / f"{d.name}.svg").write_text(d.svg(), encoding="utf-8")
         print(f"wrote {d.name}.svg")

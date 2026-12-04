@@ -215,6 +215,51 @@ def charity_home(request: Request, cid: int):
     return render(request, "charity.html", charity=charity, suppliers=suppliers, others=others)
 
 
+def lc(label: str) -> str:
+    """Lower-case a label mid-sentence, but leave acronyms such as ISO alone."""
+    return label if label[:2].isupper() else label[:1].lower() + label[1:]
+
+
+@app.get("/c/{cid}/report")
+def board_report(request: Request, cid: int):
+    """One page for trustees' papers. Includes the charity's private verdicts, so it is
+    only ever built for that charity, and generating it is audited as an export (R2.1)."""
+    with db.connect() as conn:
+        charity = one(conn, "SELECT * FROM charities WHERE id = ?", cid)
+        links = conn.execute(
+            "SELECT s.*, l.services AS used_for FROM links l JOIN suppliers s ON s.id = l.supplier_id "
+            "WHERE l.charity_id = ? ORDER BY s.name", (cid,),
+        ).fetchall()
+        rows, actions = [], []
+        for s_ in links:
+            ev = supplier_evidence(conn, s_["id"])
+            qs = charity_questions(conn, cid, s_["id"])
+            m = summary(qs, ev)
+            concerns = [q for q in qs if q["verdict"] == "concern"]
+            unsure = [q for q in qs if q["verdict"] == "unsure"]
+            waiting = sorted((q for q in qs if q["state"] == "waiting"), key=lambda q: q["requested_at"])
+            changed = [q for q in qs if q["history"]]
+            name = s_["name"]
+            for e in ev:
+                if e["status"] == "expired":
+                    actions.append(("bad", f"Ask {name} for a current {lc(e['label'])}: it expired on {e['expires']}."))
+                elif e["status"] == "expiring":
+                    actions.append(("warn", f"{name}'s {lc(e['label'])} expires on {e['expires']}. Check a renewal is booked."))
+            if not m["has_cyber_essentials"]:
+                actions.append(("warn", f"{name} has no current Cyber Essentials certificate on file. Ask whether they hold one."))
+            for q in concerns:
+                actions.append(("bad", f"Follow up with {name}: {q['text']}" + (f" (your note: {q['note']})" if q["note"] else "")))
+            if waiting:
+                actions.append(("warn", f"{len(waiting)} question(s) to {name} still unanswered, the oldest asked on {waiting[0]['requested_at'][:10]}."))
+            rows.append({"s": s_, "sum": m, "evidence": ev, "concerns": concerns, "unsure": unsure,
+                         "waiting": waiting, "changed": changed})
+        actions.sort(key=lambda a: a[0] != "bad")  # most serious first, otherwise in supplier order
+        db.audit(conn, f"charity:{cid}", "export", "board_report", cid,
+                 after={"suppliers": len(rows), "actions": len(actions)}, ip=ip(request))
+    return render(request, "report.html", charity=charity, rows=rows, actions=actions,
+                  generated=date.today().strftime("%-d %B %Y"))
+
+
 @app.post("/c/{cid}/suppliers")
 def add_supplier(
     request: Request,

@@ -5,7 +5,7 @@
 <h1>{{ charity.name }}</h1>
 <p class="muted">{{ charity.size }}</p>
 
-<h2>Your IT suppliers</h2>
+<div class="row-between"><h2>Your IT suppliers</h2>{% if suppliers %}<a class="btn" href="/c/{{ charity.id }}/report">Board report →</a>{% endif %}</div>
 {% if not suppliers %}<p>No suppliers yet. Add one below.</p>{% endif %}
 <div class="grid2">
 {% for item in suppliers %}{% set s = item.s %}{% set m = item.sum %}
