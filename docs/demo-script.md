@@ -5,7 +5,7 @@
 2. `/c/1/s/1` (Riverside's view of Larkspur)
 3. `/c/2/s/1` (Hollybrook's view of Larkspur)
 4. `/s/1` (Larkspur's inbox)
-5. `/audit`
+5. `/audit`, then `/c/1/report`
 6. `/how-it-works`, scrolled to section 2 ("The first time: a supplier is invited once")
 
 Everything shown is fictional: two made-up charities, two made-up suppliers.
@@ -36,6 +36,10 @@ Everything shown is fictional: two made-up charities, two made-up suppliers.
 - The **audit log**: every change you just made, with who, what (before → after), when and where from. It's written in the same database step as the change, and the database refuses to edit or delete an entry.
 - "No sign-in yet, so 'who' is the role you're viewing as. That's what our own rules ask of a prototype."
 - Optional, if there's time: on `/how-it-works`, sections 6 and 7 show the audit trail and how uploaded files are deleted with their records.
+
+### 5b. What the board sees (20s) · `/c/1/report`
+- Riverside's **Board report**: one page for trustees' papers. The concern you flagged in step 2 and the expired restore test are at the top, under "For the board to act on". "Print or save as PDF" makes it A4.
+- "This is how a trustee who isn't technical finds out what to ask at the next board meeting. The Trustee Guide's cyber page tells them to ask for it."
 
 ### 6. Where it goes next (25s) · tab 6
 ![Invite first diagram](../checkup/static/diagrams/invite-first.svg)
