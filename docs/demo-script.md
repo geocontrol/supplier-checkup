@@ -1,11 +1,49 @@
 # Demo script (3 minutes)
 
-The data starts in its seeded state. Use "Reset demo data" on the home page if needed.
+**Before you start:** press "Reset demo data" on the home page (it clears the database *and* the uploaded files). Open these tabs in order:
+1. `/how-it-works` (scrolled to section 1, "Why sharing matters")
+2. `/c/1/s/1` (Riverside's view of Larkspur)
+3. `/c/2/s/1` (Hollybrook's view of Larkspur)
+4. `/s/1` (Larkspur's inbox)
+5. `/audit`
+6. `/how-it-works`, scrolled to section 2 ("The first time: a supplier is invited once")
 
-1. **The problem (20s).** Small charities depend on IT providers and don't know what to ask. Providers that serve many charities get asked the same things, or nothing at all.
-2. **Question guide (20s).** Open `/guide`. Each question is in plain English with *why it matters*, a *good answer* and a *red flag*. This is the Cyber Resilience Explainer.
-3. **Riverside Food Bank (40s).** Open `/c/1`. Larkspur IT shows a current Cyber Essentials certificate but an **expired backup restore test**. Open the supplier: the Backups answer says "last test was in the summer". Compare it with the red flag and mark it **Concern**.
-4. **Hollybrook Youth Trust (40s).** Open `/c/2/s/1`. Hollybrook never asked anything, but four answers are already there, marked *"Already answered for another charity"*. This is where sharing pays off. Ask a new question: "Can you train our staff and volunteers to spot phishing emails?"
-5. **Larkspur's inbox (40s).** Open `/s/1`. Hollybrook's new question is waiting. Answer it **once as a baseline**. Show that a supplier can also answer for one charity only.
-6. **Back to Riverside (20s).** The phishing training question is now answered for Riverside too, even though Riverside never asked it.
-7. **Close.** "Ask once, share with every charity." Next steps: verifying evidence against the IASME register, expiry reminders, and a trustee one-page summary.
+Everything shown is fictional: two made-up charities, two made-up suppliers.
+
+---
+
+### 1. The problem, in one picture (25s) · tab 1
+![Ask once diagram](../checkup/static/diagrams/ask-once.svg)
+
+> "Small charities depend on outside IT providers, and most don't know what to ask them. When they do ask, a provider that serves three charities answers the same twelve questions three times: thirty-six conversations. Supplier Check-Up turns that into twelve answers, given once, that every charity can see."
+
+### 2. A charity checks its supplier (35s) · tab 2
+- Riverside Food Bank's view of **Larkspur IT**. Point at the evidence: a current **Cyber Essentials** certificate, but the **backup restore test has expired**.
+- Open the Backups answer: *"Our last full restore test was in the summer; we're due another."* Open **What to look for**: the red flag is *"We back up every night" with no mention of testing*.
+- Mark it **Concern**. "That verdict is private to Riverside. Larkspur never sees it."
+- Point at **"Changed on … · see 1 earlier version"** under the answer, and open it: the earlier answer said only *"We back up nightly."* "If a supplier quietly changes an answer, charities can see what it said before."
+
+### 3. Sharing pays off (30s) · tab 3
+- Hollybrook Youth Trust uses Larkspur too. It never asked anything, but four answers are already there, marked **"Already answered for another charity, so nobody had to ask twice."**
+- Ask a new question: *"Can you train our staff and volunteers to spot phishing emails?"*
+
+### 4. The supplier answers once (35s) · tab 4
+- Larkspur's inbox: Hollybrook's question is waiting. Answer it, shared with **every charity** (the baseline). Mention that a supplier can also answer for just one charity.
+- Then update the **Backups** answer under "Your answers": *"Nightly backups, 30-day retention. Full restore tested 2 Dec 2026, restored in 3 hours."*
+- Back to tab 2 and refresh: Riverside sees the phishing answer it never asked for, and the backups answer now shows **2 earlier versions**.
+
+### 5. Every change is recorded (20s) · tab 5
+- The **audit log**: every change you just made, with who, what (before → after), when and where from. It's written in the same database step as the change, and the database refuses to edit or delete an entry.
+- "No sign-in yet, so 'who' is the role you're viewing as. That's what our own rules ask of a prototype."
+- Optional, if there's time: on `/how-it-works`, sections 6 and 7 show the audit trail and how uploaded files are deleted with their records.
+
+### 6. Where it goes next (25s) · tab 6
+![Invite first diagram](../checkup/static/diagrams/invite-first.svg)
+
+> "Today a charity adds a supplier by hand. Next, the charity sends **one invite**. The supplier creates an account once, and every charity that adds it later is connected straight away, with no new invite. The dashed boxes are designed, not built: verification, secure sign-in, login alerts and session timeouts."
+
+**Close:** "Ask once, share with every charity. Check your IT supplier like a trustee should, without being an IT expert." Point to the **Trustee Guide**: its duty 4 page quotes the Charity Commission saying trustees stay responsible for cyber security, and links here.
+
+---
+
+**If something goes wrong:** "Reset demo data" restores the starting state in a second. The diagrams are also in `docs/flows.md` if the app won't start.
