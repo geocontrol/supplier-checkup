@@ -30,3 +30,10 @@ uv run uvicorn checkup.main:app --port 8077 --reload
 # open http://localhost:8077
 ```
 FastAPI, Jinja templates and SQLite (`app/data/checkup.db`, created and seeded on first run with fictional data). Use "Reset demo data" on the home page to restore the starting state.
+
+## Trustee guide corpus
+`app/checkup/trustee/corpus/guidance.json` is a snapshot of the Charity Commission trustee guidance: CC3, CC3a, the welcome pack and the seven 5-minute guides. There are 154 sections and about 20.6k words, each section with a citable id (`cc3#act-in-your-charitys-best-interests`), a deep link and a source "last updated" date. To refresh it:
+```bash
+cd app && uv run python -m checkup.trustee.ingest
+```
+The snapshot is only replaced if every source fetches successfully. Contains public sector information licensed under the Open Government Licence v3.0.

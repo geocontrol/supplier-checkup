@@ -10,3 +10,6 @@
 | 11:15 | Scoped Trustee Onboarding Guide as a possible second build (`docs/trustee-guide-scope.md`) | Strong pitch in the room; source material is open (OGL) and machine-readable; links to Supplier Check-Up via duties 4 and 5 |
 | 11:15 | If built: full guidance in the prompt, no vector database | Corpus is ~20–25k words; simpler and easier to trace answers to sources |
 | 11:15 | If built: answers only from cited sources, refuses otherwise | Legal-adjacent content; trustees must not mistake it for advice |
+| 11:30 | Commit a JSON snapshot of the guidance rather than fetch at runtime | Demo works offline; OGL permits it; refresh with one command |
+| 11:30 | Section ids = `<source>#<GOV.UK anchor>` | Stable, human-readable citations that map straight to a deep link |
+| 11:30 | Ingestion is all-or-nothing | A partial fetch must never silently shrink the guide |
