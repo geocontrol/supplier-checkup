@@ -62,7 +62,8 @@ Rule numbers (R1.3, R2.1 …) point to the service rules in `../CLAUDE.md`. Flow
 - [ ] **Later** Welsh language version
 
 ## 6. For charities and trustees
-- [ ] **Next** A **board report**: one page per supplier for trustees' papers (evidence status, concerns, actions), exported as a PDF
+- [ ] **Next** **Self check-up**: the charity answers the "your charity" cyber questions about itself (training, payment checks, backups, leavers), using the same question model with no invite. The questions are already on the Trustee Guide's `/cyber` page
+- [ ] **Next** A **board report**: one page per supplier for trustees' papers (evidence status, concerns, actions), exported as a PDF. It includes the self check-up, so the board sees all three layers once a year
 - [ ] **Next** An overview of all suppliers: what needs attention, and the charity's own action list from its "concern" verdicts
 - [ ] **Next** Annual supplier review reminders, plus contract and renewal dates
 - [ ] **Next** An exit checklist: who owns the domain, the admin accounts and the data if you change supplier
