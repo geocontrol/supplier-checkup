@@ -31,6 +31,9 @@ tools/diagrams.py      draws the diagrams: python3 -I tools/diagrams.py
 
 Sister project: **trustee-guide** (Trustee Onboarding Guide). Its duties 4 and 5 link into this question bank.
 
+## Licence
+MIT, see `LICENSE`. That covers the code and our own content, including the question bank and guidance. The NCSC supplier assurance questions are only linked to, not copied.
+
 ## Status against the service rules
 Rules: `../CLAUDE.md` (hack-day workspace). Status at 12:27, 4 Dec 2026:
 
