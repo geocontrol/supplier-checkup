@@ -35,14 +35,15 @@
 <h2 id="evidence">Your evidence</h2>
 <p class="small muted">Upload once. Every charity you work with on Supplier Check-Up can see it.</p>
 <table class="ev">
-  <thead><tr><th>Evidence</th><th>Reference</th><th>Expires</th><th>Status</th></tr></thead>
+  <thead><tr><th>Evidence</th><th>Reference</th><th>Expires</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
   <tbody>
   {% for e in evidence %}
   <tr>
     <td>{{ e.title or e.label }}{% if e.stored_name %} · <a class="small" href="/evidence/{{ e.id }}/file">{{ e.filename }}</a>{% endif %}</td>
     <td>{{ e.ref or '—' }}</td><td>{{ e.expires or '—' }}</td><td>{{ ev_badge(e.status) }}</td>
+    <td><form method="post" action="/s/{{ supplier.id }}/evidence/{{ e.id }}/delete" onsubmit="return confirm('Remove this evidence and its file?')"><button class="link small">Remove</button></form></td>
   </tr>
-  {% else %}<tr><td colspan="4" class="muted">Nothing uploaded yet.</td></tr>{% endfor %}
+  {% else %}<tr><td colspan="5" class="muted">Nothing uploaded yet.</td></tr>{% endfor %}
   </tbody>
 </table>
 <form class="card" method="post" action="/s/{{ supplier.id }}/evidence" enctype="multipart/form-data">
@@ -54,6 +55,10 @@
     <label>File (optional) <input type="file" name="file"></label>
     <label>Issued <input type="date" name="issued"></label>
     <label>Expires <input type="date" name="expires"></label>
+    {% if evidence %}<label>This replaces (optional)
+      <select name="replaces"><option value="">nothing, it's new</option>
+      {% for e in evidence %}<option value="{{ e.id }}">{{ e.title or e.label }}{% if e.expires %} (expires {{ e.expires }}){% endif %}</option>{% endfor %}
+      </select></label>{% endif %}
   </div>
   <button class="btn">Upload and share</button>
 </form>

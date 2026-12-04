@@ -1,0 +1,40 @@
+# Retention schedule: Supplier Check-Up
+
+*Service rule 1 (`../CLAUDE.md`). One row per data store. A new table or file store isn't finished until it has a row here.*
+*Written 4 Dec 2026 for the hack-day prototype. The periods are **proposals for a pilot**, each with a reason. The demo itself holds only fictional data and is wiped by "Reset demo data".*
+
+**Job status:** ✓ built and running in the demo · ◌ planned (designed, not built).
+**Classification (R1.4):** *none* · *personal* · *special category* · *sensitive*. No store is designed to hold special category data.
+**Lawful basis:** the pilot's would be **legitimate interests** (charities checking the IT suppliers they rely on, a purpose suppliers expect) and **contract** for account holders. To be confirmed in a data protection impact assessment before any real data goes in.
+
+## Database tables (`data/checkup.db`)
+
+| Store | What it holds | Personal data? | Retention (pilot) | At the end | Job |
+|---|---|---|---|---|---|
+| `charities` | Charity name, number, size | None (organisations) | While the charity has an account, then 30 days' grace | Hard delete, with its links, requests, verdicts and its own tailored answers | ◌ daily delete job |
+| `suppliers` | Supplier name, services, **contact email** | *Personal* (a named person's work email). Masked in the audit log (`j***@domain`) | While the supplier has an account, then 30 days' grace | Hard delete. Answers archived for the charities that relied on them (R1.5), then deleted with the archive | ◌ daily delete job |
+| `links` | Which charity works with which supplier | None | Until the charity disconnects | Hard delete at once. Private verdicts follow after 30 days | ◌ on disconnect |
+| `evidence` | Certificates, test reports: type, reference, dates, file name | Rarely (a name on a certificate) | Until replaced or removed. Expired evidence 12 months after expiry, for history | Replaced or removed: row and file deleted now ✓. Expired: archived, then deleted | ✓ replace/remove · ◌ archive (R1.5) |
+| `questions` | The shared question bank, including questions charities raise | None by design (moderation planned to keep names out) | Kept while in use. Unused charity-raised questions deleted after 24 months | Hard delete | ◌ |
+| `answers` | Supplier answers: baseline or tailored for one charity | None by design | While the supplier is active. Prompt to re-confirm after 12 months | Archived with the supplier, then deleted | ◌ |
+| `requests` | Which charity asked which supplier which question | None | Until answered + 12 months, or until the link ends | Hard delete | ◌ |
+| `assessments` | A charity's private verdicts and notes | None by design, but free-text notes **could** contain a name | 30 days after the charity disconnects from the supplier | Hard delete | ◌ |
+| `audit` | Who changed what, when, from where, before → after (R2.1) | *Personal*: user ID and IP address. Emails masked | **12 months** (R1.2 default). No regulator asks for longer | Hard delete, and the pruning run is itself audited | ◌ monthly prune · append-only ✓ |
+
+## Files, logs and copies
+
+| Store | What it holds | Personal data? | Retention | At the end | Job |
+|---|---|---|---|---|---|
+| `data/uploads/` | Evidence files, under random names | Possibly (names on certificates) | Exactly as long as its `evidence` row | Deleted when the row is replaced or removed ✓, on demo reset ✓, when a save fails ✓, and by the orphan sweep after 24 hours ✓ | ✓ sweep on start-up · ◌ daily schedule |
+| Temp files | Uploads in progress | Possibly | End of request | Deleted. Today uploads are held in memory, so no temp files are written | ◌ hourly sweep when there are any |
+| Application logs | Uvicorn access logs (method, path, status, IP) | *Personal* (IP) | **30 days** | Pruned | ◌ (stdout only in the demo; never stored) |
+| Backups | None in the demo | — | Pilot: 35 days, then expire | Never restored into live use without re-applying deletions | ◌ with hosting |
+
+## Answer history and the audit log
+Answer history isn't a separate store: charities see earlier versions of an answer read from `audit`. So when audit entries are pruned at 12 months, versions older than that drop out of the history. That's the intended trade-off: a year of history is enough to spot a supplier quietly weakening an answer, and keeping more would keep IP addresses longer than needed. If charities need longer, keep a separate `answer_versions` table (no personal data) and prune only `audit`.
+
+## Data subject requests (R1.4)
+- The only personal data is supplier contacts' emails, IPs in the audit log, and anything typed into free text.
+- **Export:** a supplier contact gets their row plus the audit entries where they are the actor. ◌
+- **Erasure:** the contact email is cleared. Audit entries keep the masked form, which can't identify the person on its own. ◌
+- **Requests are logged** in the audit log. ◌

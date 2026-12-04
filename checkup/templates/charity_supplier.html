@@ -55,6 +55,13 @@
           {% if q.shared_win %}<span class="badge win">Already answered for another charity, so nobody had to ask twice</span>{% endif %}
         </footer>
       </blockquote>
+      {% if q.history %}
+      <details class="history">
+        <summary>Changed on {{ q.history[0].changed }} · see {{ q.history | length }} earlier version{{ 's' if q.history | length > 1 }}</summary>
+        <ol>{% for h in q.history %}<li><span class="small muted">Before {{ h.changed }}:</span> {{ h.previous }}</li>{% endfor %}</ol>
+        <p class="small muted">From the audit log: every change to an answer is recorded, and nobody can edit the record.</p>
+      </details>
+      {% endif %}
       {{ guidance(q) }}
       <form class="assess" method="post" action="/c/{{ charity.id }}/s/{{ supplier.id }}/assess">
         <input type="hidden" name="question_id" value="{{ q.id }}">

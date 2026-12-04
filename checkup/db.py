@@ -1,5 +1,6 @@
+import json
 import sqlite3
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from .questions import BASELINE_QUESTIONS
@@ -65,6 +66,85 @@ CREATE TABLE assessments (
 """
 
 
+# R2.1 audit log. Kept outside SCHEMA so existing demo databases gain it on start.
+# Append-only: triggers refuse UPDATE and DELETE. Only the planned 12-month pruning
+# job (R1.2) may remove rows, and it would do so by dropping the trigger inside its
+# own audited transaction.
+AUDIT_SCHEMA = """
+CREATE TABLE IF NOT EXISTS audit (
+    id INTEGER PRIMARY KEY,
+    at TEXT NOT NULL,              -- UTC
+    actor TEXT NOT NULL,           -- demo role, e.g. 'supplier:1' (no sign-in yet)
+    on_behalf_of TEXT,
+    action TEXT NOT NULL,          -- create | update | delete | reset | seed
+    record_type TEXT NOT NULL,
+    record_id TEXT,
+    before TEXT, after TEXT,       -- JSON, sensitive values masked
+    ip TEXT,
+    outcome TEXT NOT NULL DEFAULT 'ok'
+);
+CREATE INDEX IF NOT EXISTS audit_record ON audit(record_type, record_id);
+CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit
+    BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit
+    BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
+"""
+
+MASKED = {"contact_email"}
+
+
+def mask_email(v: str | None) -> str | None:
+    if not v or "@" not in v:
+        return v
+    local, domain = v.split("@", 1)
+    return f"{local[:1]}***@{domain}"
+
+
+def _clean(d: dict | None) -> str | None:
+    if d is None:
+        return None
+    return json.dumps({k: (mask_email(v) if k in MASKED else v) for k, v in d.items()}, sort_keys=True)
+
+
+def utcnow() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def audit(conn: sqlite3.Connection, actor: str, action: str, record_type: str, record_id=None,
+          before: dict | None = None, after: dict | None = None, ip: str | None = None,
+          on_behalf_of: str | None = None, outcome: str = "ok", at: str | None = None) -> None:
+    """Write one audit entry. Call it on the same connection, before commit, as the change itself."""
+    conn.execute(
+        "INSERT INTO audit (at, actor, on_behalf_of, action, record_type, record_id, before, after, ip, outcome) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?)",
+        (at or utcnow(), actor, on_behalf_of, action, record_type,
+         None if record_id is None else str(record_id), _clean(before), _clean(after), ip, outcome),
+    )
+
+
+def clear_uploads() -> int:
+    """R1.3: resetting demo data clears the file store too."""
+    n = 0
+    for f in UPLOAD_DIR.glob("*"):
+        if f.is_file():
+            f.unlink()
+            n += 1
+    return n
+
+
+def sweep_orphans(conn: sqlite3.Connection, grace_hours: int = 24) -> int:
+    """R1.3: delete uploaded files no evidence row points to, after a 24-hour grace period.
+    Safe to run twice. Logs a count, never file names."""
+    referenced = {r[0] for r in conn.execute("SELECT stored_name FROM evidence WHERE stored_name IS NOT NULL")}
+    cutoff = datetime.now().timestamp() - grace_hours * 3600
+    n = 0
+    for f in UPLOAD_DIR.glob("*"):
+        if f.is_file() and f.name not in referenced and f.stat().st_mtime < cutoff:
+            f.unlink()
+            n += 1
+    return n
+
+
 def now() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
@@ -79,15 +159,25 @@ def connect() -> sqlite3.Connection:
 def init(reset: bool = False) -> None:
     DATA_DIR.mkdir(exist_ok=True)
     UPLOAD_DIR.mkdir(exist_ok=True)
-    if reset and DB_PATH.exists():
-        DB_PATH.unlink()
+    files_cleared = 0
+    if reset:
+        if DB_PATH.exists():
+            DB_PATH.unlink()
+        files_cleared = clear_uploads()
     fresh = not DB_PATH.exists()
     with connect() as conn:
         if fresh:
             conn.executescript(SCHEMA)
+        conn.executescript(AUDIT_SCHEMA)
         sync_baseline(conn)
         if fresh:
             seed(conn)
+            if reset:
+                # the old log went with the old database; the new one starts by saying so
+                audit(conn, "demo", "reset", "demo_data", after={"files_deleted": files_cleared})
+        swept = sweep_orphans(conn)
+        if swept:
+            print(f"orphan sweep: deleted {swept} file(s)")
 
 
 def sync_baseline(conn: sqlite3.Connection) -> None:
@@ -164,11 +254,23 @@ def seed(conn: sqlite3.Connection) -> None:
         4: "MFA is enforced on all Microsoft 365 accounts we manage, including our own admin accounts.",
         10: "You own your Microsoft 365 tenant and domain. We hold delegated admin access only, and our contract includes a 30-day handover plan.",
     }
+    audit(conn, "demo", "seed", "demo_data", after={"charities": 2, "suppliers": 2})
+    # The backups answer has a history: Larkspur first answered in the summer, then
+    # added its restore testing when the demo starts. Charities can see the earlier version.
+    earlier = datetime.now(timezone.utc) - timedelta(days=150)
+    first_backup = "We back up nightly to a separate cloud tenant."
     for qid, body in baseline.items():
-        conn.execute(
+        aid = conn.execute(
             "INSERT INTO answers (supplier_id, question_id, charity_id, body, answered_at) VALUES (1,?,NULL,?,?)",
             (qid, body, ts),
-        )
+        ).lastrowid
+        if qid == 1:
+            audit(conn, "supplier:1", "create", "answer", aid, after={"body": first_backup},
+                  at=earlier.isoformat(timespec="seconds"))
+            audit(conn, "supplier:1", "update", "answer", aid,
+                  before={"body": first_backup}, after={"body": body})
+        else:
+            audit(conn, "supplier:1", "create", "answer", aid, after={"body": body})
     conn.executemany(
         "INSERT INTO requests VALUES (?,?,?,?)",
         [(1, 1, q, ts) for q in (1, 2, 4, 10, 3, 7)],

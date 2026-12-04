@@ -72,14 +72,42 @@
   </ol></details>
 </section>
 
+<section class="how" id="audit">
+  <h2>6. Every change is recorded, and answers keep their history</h2>
+  <p>Built today. Try it: as Larkspur, update an answer, then view as Riverside and open "see earlier versions". The full record is on the <a href="/audit">audit log</a> page.</p>
+  <figure class="card diagram">{{ d['audit-trail'] }}</figure>
+  <details class="steps"><summary>The steps in words</summary>
+  <ol>
+    <li>A charity or supplier changes something: an answer, a piece of evidence, a verdict, a new question or supplier.</li>
+    <li>The app checks that they're allowed to, for example that a tailored answer goes to a charity the supplier really works with.</li>
+    <li>In <strong>one database transaction</strong> it makes the change and writes an audit entry, so one can't happen without the other.</li>
+    <li>The entry records who (in the demo, the role you were viewing as), what changed (before and after, with email addresses masked), when (UTC) and where from (IP address).</li>
+    <li>Charities see an answer's earlier versions under it. They only ever see history for answers they can already see.</li>
+    <li>Nobody can edit or delete an entry: the database itself refuses.</li>
+    <li><em>Planned:</em> real user IDs and sessions once there's sign-in, recording failed attempts, and deleting entries after 12 months.</li>
+  </ol></details>
+</section>
+
+<section class="how" id="files">
+  <h2>7. No file outlives its evidence</h2>
+  <figure class="card diagram">{{ d['file-cleanup'] }}</figure>
+  <details class="steps"><summary>The steps in words</summary>
+  <ol>
+    <li>A supplier uploads a file (10 MB at most). It's stored under a random name, and the evidence row records which file is its own.</li>
+    <li>Replacing evidence (choose "This replaces…" when uploading) deletes the old file, but only once the new one is safely saved.</li>
+    <li>Removing evidence deletes its file. Resetting the demo clears the whole file store. A save that fails deletes the file it just wrote.</li>
+    <li>When the app starts, a sweep deletes any file that no evidence points to and is more than 24 hours old.</li>
+    <li><em>Planned:</em> the same sweep daily on a schedule, an hourly sweep of temporary files, and a malware scan before anyone can download a file.</li>
+  </ol></details>
+</section>
+
 <section class="how">
-  <h2>6. Accounts are secure from day one <span class="tagp">PLANNED</span></h2>
+  <h2>8. Accounts are secure from day one <span class="tagp">PLANNED</span></h2>
   <p>Once suppliers and charities have real accounts, these are built in rather than added later. They come from the service rules every project in this workspace follows.</p>
   <div class="grid2">
-    <div class="card"><h3>Audit log</h3><p>Every change records who made it and when. If Larkspur rewrites its backup answer, charities can see that it changed and what it said before.</p></div>
     <div class="card"><h3>Login alerts</h3><p>An email when someone signs in from a new device, with a "This wasn't me" link that signs the account out everywhere. It can be switched off for demos, but the design is ready for it.</p></div>
     <div class="card"><h3>Session timeouts</h3><p>Idle users are signed out after 30 minutes (15 for admins), with a warning and a "Stay signed in" button first.</p></div>
-    <div class="card"><h3>Activity history</h3><p>Everyone can see their own recent sign-ins and active sessions, and sign out any device they don't recognise.</p></div>
+    <div class="card"><h3>Activity history</h3><p>Everyone can see their own recent sign-ins and active sessions, and sign out any device they don't recognise. It reads the same audit entries as section 6.</p></div>
   </div>
 </section>
 

@@ -19,6 +19,20 @@ The same diagrams are in the app at **/how-it-works**, with the steps written ou
 ## 5. Evidence is uploaded once and stays current
 ![Timeline: missing, uploaded, valid, expiring at 60 days, expired, re-uploaded.](../checkup/static/diagrams/evidence-life.svg)
 
+## 6. Every change is recorded, and answers keep their history (built)
+![Data flow: a change and its audit entry are written in one transaction; the entry feeds answer history and the audit log page. Planned: sign-in identity, failed attempts, 12-month pruning.](../checkup/static/diagrams/audit-trail.svg)
+
+- Each write route calls `db.audit(...)` on the same connection, before the commit, so the change and its entry succeed or fail together.
+- Answers are now **updated in place** (they used to be deleted and re-inserted), so an answer keeps its ID and its history.
+- Charities see an answer's earlier versions, read from the audit entries for that answer's ID. A charity only looks up history for answers it can already see, so a supplier's tailored answers to other charities never leak.
+- Database triggers refuse `UPDATE` and `DELETE` on `audit`.
+
+## 7. No file outlives its evidence (built, sweep schedule planned)
+![Data flow: uploads stored under random names, owned by an evidence row; replace, remove, reset, failed save and the orphan sweep each delete files. Planned: daily schedule, hourly temp sweep, malware scan.](../checkup/static/diagrams/file-cleanup.svg)
+
+- Replacing evidence deletes the old file **after** the new row commits, so a failed save never loses the old certificate.
+- Retention periods for every store: `docs/retention.md`.
+
 ---
 
 ## Design notes: invite once, then an account

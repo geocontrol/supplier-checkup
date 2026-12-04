@@ -111,3 +111,13 @@ table.ev { width: 100%; border-collapse: collapse; background: var(--surface); b
 .diagram.narrow svg { max-width: 760px; margin: 0 auto; }
 .steps { margin: 8px 0 0; }
 .steps summary { cursor: pointer; color: var(--brand); font-weight: 600; }
+
+/* answer history + audit log */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+details.history { margin: .25rem 0 .75rem; font-size: .92rem; }
+details.history summary { cursor: pointer; color: var(--muted, #555); }
+details.history ol { margin: .5rem 0; padding-left: 1.25rem; }
+details.history li { margin-bottom: .35rem; }
+.filters-row { display: flex; gap: 1rem; align-items: end; flex-wrap: wrap; margin: 1rem 0; }
+table.audit td { vertical-align: top; }
+table.audit del { opacity: .7; }

@@ -1,3 +1,4 @@
+import json
 import re
 import uuid
 from collections import OrderedDict
@@ -31,6 +32,10 @@ def render(request: Request, name: str, **ctx):
         ctx["nav_suppliers"] = conn.execute("SELECT id, name FROM suppliers ORDER BY id").fetchall()
     ctx["kind_labels"] = KIND_LABELS
     return templates.TemplateResponse(request, name, ctx)
+
+
+def ip(request: Request) -> str | None:
+    return request.client.host if request.client else None
 
 
 def back(url: str) -> RedirectResponse:
@@ -72,6 +77,7 @@ def charity_questions(conn, cid: int, sid: int) -> list[dict]:
         """
         SELECT q.*, c.name AS raised_by_name,
                COALESCE(ca.body, ba.body) AS answer,
+               COALESCE(ca.id, ba.id) AS answer_id,
                CASE WHEN ca.id IS NOT NULL THEN 'charity'
                     WHEN ba.id IS NOT NULL THEN 'baseline' END AS scope,
                COALESCE(ca.answered_at, ba.answered_at) AS answered_at,
@@ -93,12 +99,28 @@ def charity_questions(conn, cid: int, sid: int) -> list[dict]:
     for r in rows:
         d = dict(r)
         d["state"] = "answered" if d["answer"] else ("waiting" if d["requested_at"] else "not_asked")
+        d["history"] = answer_history(conn, d["answer_id"]) if d["answer_id"] else []
         # answered before this charity ever asked: the shared-baseline payoff
         d["shared_win"] = bool(d["answer"]) and d["scope"] == "baseline" and (
             not d["requested_at"] or d["answered_at"] < d["requested_at"]
         )
         out.append(d)
     return out
+
+
+def answer_history(conn, answer_id: int) -> list[dict]:
+    """Earlier versions of an answer, newest first, read from the audit log (R2.1).
+
+    The audit entry is the single record of change; there is no separate history table.
+    Only the answer the charity can already see is looked up, so tailored answers for
+    other charities never leak.
+    """
+    rows = conn.execute(
+        "SELECT at, before FROM audit WHERE record_type = 'answer' AND record_id = ? "
+        "AND action = 'update' AND outcome = 'ok' ORDER BY at DESC",
+        (str(answer_id),),
+    ).fetchall()
+    return [{"changed": r["at"][:10], "previous": json.loads(r["before"])["body"]} for r in rows]
 
 
 def summary(questions: list[dict], evidence: list[dict]) -> dict:
@@ -162,6 +184,7 @@ def how_it_works(request: Request):
 
 @app.post("/reset")
 def reset():
+    # deletes the database AND data/uploads (R1.3); the new audit log records the reset
     db.init(reset=True)
     return back("/")
 
@@ -194,6 +217,7 @@ def charity_home(request: Request, cid: int):
 
 @app.post("/c/{cid}/suppliers")
 def add_supplier(
+    request: Request,
     cid: int,
     supplier_id: int | None = Form(None),
     name: str = Form(""),
@@ -205,15 +229,19 @@ def add_supplier(
         if supplier_id is None:
             if not name.strip():
                 raise HTTPException(400, "Supplier name required")
+            row = {"name": name.strip(), "services": services.strip(), "contact_email": contact_email.strip()}
             sid = conn.execute(
-                "INSERT INTO suppliers (name, services, contact_email) VALUES (?,?,?)",
-                (name.strip(), services.strip(), contact_email.strip()),
+                "INSERT INTO suppliers (name, services, contact_email) VALUES (:name,:services,:contact_email)", row
             ).lastrowid
+            db.audit(conn, f"charity:{cid}", "create", "supplier", sid, after=row, ip=ip(request))
         else:
             sid = one(conn, "SELECT id FROM suppliers WHERE id = ?", supplier_id)["id"]
-        conn.execute(
+        added = conn.execute(
             "INSERT OR IGNORE INTO links VALUES (?,?,?,?)", (cid, sid, services.strip(), db.now())
-        )
+        ).rowcount
+        if added:
+            db.audit(conn, f"charity:{cid}", "create", "link", f"{cid}:{sid}",
+                     after={"charity_id": cid, "supplier_id": sid, "services": services.strip()}, ip=ip(request))
         request_baseline(conn, cid, sid)
     return back(f"/c/{cid}/s/{sid}")
 
@@ -235,17 +263,19 @@ def charity_supplier(request: Request, cid: int, sid: int):
 
 
 @app.post("/c/{cid}/s/{sid}/ask")
-def ask_existing(cid: int, sid: int, question_id: int = Form(...)):
+def ask_existing(request: Request, cid: int, sid: int, question_id: int = Form(...)):
     with db.connect() as conn:
         one(conn, "SELECT 1 FROM links WHERE charity_id = ? AND supplier_id = ?", cid, sid)
-        conn.execute(
+        if conn.execute(
             "INSERT OR IGNORE INTO requests VALUES (?,?,?,?)", (cid, sid, question_id, db.now())
-        )
+        ).rowcount:
+            db.audit(conn, f"charity:{cid}", "create", "request", f"{cid}:{sid}:{question_id}",
+                     after={"question_id": question_id, "supplier_id": sid}, ip=ip(request))
     return back(f"/c/{cid}/s/{sid}#q{question_id}")
 
 
 @app.post("/c/{cid}/s/{sid}/ask-new")
-def ask_new(cid: int, sid: int, text: str = Form(...), topic: str = Form("Other")):
+def ask_new(request: Request, cid: int, sid: int, text: str = Form(...), topic: str = Form("Other")):
     if not text.strip():
         raise HTTPException(400, "Question text required")
     with db.connect() as conn:
@@ -255,19 +285,30 @@ def ask_new(cid: int, sid: int, text: str = Form(...), topic: str = Form("Other"
             (topic.strip() or "Other", text.strip(), cid, db.now()),
         ).lastrowid
         conn.execute("INSERT INTO requests VALUES (?,?,?,?)", (cid, sid, qid, db.now()))
+        db.audit(conn, f"charity:{cid}", "create", "question", qid,
+                 after={"topic": topic.strip() or "Other", "text": text.strip()}, ip=ip(request))
+        db.audit(conn, f"charity:{cid}", "create", "request", f"{cid}:{sid}:{qid}",
+                 after={"question_id": qid, "supplier_id": sid}, ip=ip(request))
     return back(f"/c/{cid}/s/{sid}#q{qid}")
 
 
 @app.post("/c/{cid}/s/{sid}/assess")
-def assess(cid: int, sid: int, question_id: int = Form(...), verdict: str = Form(...), note: str = Form("")):
+def assess(request: Request, cid: int, sid: int, question_id: int = Form(...), verdict: str = Form(...), note: str = Form("")):
     if verdict not in ("good", "unsure", "concern"):
         raise HTTPException(400)
     with db.connect() as conn:
         one(conn, "SELECT 1 FROM links WHERE charity_id = ? AND supplier_id = ?", cid, sid)
+        old = conn.execute(
+            "SELECT verdict, note FROM assessments WHERE charity_id = ? AND supplier_id = ? AND question_id = ?",
+            (cid, sid, question_id),
+        ).fetchone()
+        new = {"verdict": verdict, "note": note.strip() or None}
         conn.execute(
-            "INSERT OR REPLACE INTO assessments VALUES (?,?,?,?,?)",
-            (cid, sid, question_id, verdict, note.strip() or None),
+            "INSERT OR REPLACE INTO assessments VALUES (?,?,?,?,?)", (cid, sid, question_id, *new.values())
         )
+        # a private verdict: the audit entry is visible to the charity's own admins only (planned)
+        db.audit(conn, f"charity:{cid}", "update" if old else "create", "assessment",
+                 f"{cid}:{sid}:{question_id}", before=dict(old) if old else None, after=new, ip=ip(request))
     return back(f"/c/{cid}/s/{sid}#q{question_id}")
 
 
@@ -317,7 +358,7 @@ def supplier_home(request: Request, sid: int):
 
 
 @app.post("/s/{sid}/answer")
-def answer(sid: int, question_id: int = Form(...), body: str = Form(...), scope: str = Form("baseline")):
+def answer(request: Request, sid: int, question_id: int = Form(...), body: str = Form(...), scope: str = Form("baseline")):
     """scope is 'baseline' (shared with every connected charity) or a charity id."""
     if not body.strip():
         raise HTTPException(400, "Answer required")
@@ -325,19 +366,35 @@ def answer(sid: int, question_id: int = Form(...), body: str = Form(...), scope:
     with db.connect() as conn:
         one(conn, "SELECT id FROM suppliers WHERE id = ?", sid)
         one(conn, "SELECT id FROM questions WHERE id = ?", question_id)
-        conn.execute(
-            "DELETE FROM answers WHERE supplier_id = ? AND question_id = ? AND charity_id IS ?",
+        if charity_id is not None:
+            one(conn, "SELECT 1 FROM links WHERE charity_id = ? AND supplier_id = ?", charity_id, sid)
+        old = conn.execute(
+            "SELECT id, body FROM answers WHERE supplier_id = ? AND question_id = ? AND charity_id IS ?",
             (sid, question_id, charity_id),
-        )
-        conn.execute(
-            "INSERT INTO answers (supplier_id, question_id, charity_id, body, answered_at) VALUES (?,?,?,?,?)",
-            (sid, question_id, charity_id, body.strip(), db.now()),
-        )
+        ).fetchone()
+        body = body.strip()
+        if old and old["body"] == body:
+            return back(f"/s/{sid}")
+        if old:
+            # update in place, so the answer keeps its id and its history (R2.1)
+            conn.execute("UPDATE answers SET body = ?, answered_at = ? WHERE id = ?", (body, db.now(), old["id"]))
+            db.audit(conn, f"supplier:{sid}", "update", "answer", old["id"],
+                     before={"body": old["body"]}, after={"body": body}, ip=ip(request),
+                     on_behalf_of=None if charity_id is None else f"charity:{charity_id}")
+        else:
+            aid = conn.execute(
+                "INSERT INTO answers (supplier_id, question_id, charity_id, body, answered_at) VALUES (?,?,?,?,?)",
+                (sid, question_id, charity_id, body, db.now()),
+            ).lastrowid
+            db.audit(conn, f"supplier:{sid}", "create", "answer", aid,
+                     after={"body": body, "question_id": question_id,
+                            "scope": "baseline" if charity_id is None else f"charity:{charity_id}"}, ip=ip(request))
     return back(f"/s/{sid}")
 
 
 @app.post("/s/{sid}/evidence")
 async def upload_evidence(
+    request: Request,
     sid: int,
     kind: str = Form(...),
     title: str = Form(""),
@@ -345,6 +402,7 @@ async def upload_evidence(
     issued: str = Form(""),
     expires: str = Form(""),
     file: UploadFile | None = File(None),
+    replaces: int | None = Form(None),
 ):
     if kind not in KIND_LABELS:
         raise HTTPException(400, "Unknown evidence type")
@@ -356,15 +414,67 @@ async def upload_evidence(
         filename = re.sub(r"[^A-Za-z0-9._-]", "_", Path(file.filename).name)[:100]
         stored = f"{uuid.uuid4().hex}_{filename}"
         (db.UPLOAD_DIR / stored).write_bytes(data)
-    with db.connect() as conn:
-        one(conn, "SELECT id FROM suppliers WHERE id = ?", sid)
-        conn.execute(
-            "INSERT INTO evidence (supplier_id, kind, title, ref, issued, expires, filename, stored_name, uploaded_at) "
-            "VALUES (?,?,?,?,?,?,?,?,?)",
-            (sid, kind, title.strip() or KIND_LABELS[kind], ref.strip() or None,
-             issued or None, expires or None, filename, stored, db.now()),
-        )
+    row = {"kind": kind, "title": title.strip() or KIND_LABELS[kind], "ref": ref.strip() or None,
+           "issued": issued or None, "expires": expires or None, "filename": filename}
+    old_file = None
+    try:
+        with db.connect() as conn:
+            one(conn, "SELECT id FROM suppliers WHERE id = ?", sid)
+            eid = conn.execute(
+                "INSERT INTO evidence (supplier_id, kind, title, ref, issued, expires, filename, stored_name, uploaded_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?)",
+                (sid, *row.values(), stored, db.now()),
+            ).lastrowid
+            db.audit(conn, f"supplier:{sid}", "create", "evidence", eid, after=row, ip=ip(request))
+            if replaces:
+                old_file = remove_evidence(conn, request, sid, replaces, reason=f"replaced by {eid}")
+    except Exception:
+        if stored:  # the row never committed, so its file must not linger (R1.3)
+            (db.UPLOAD_DIR / stored).unlink(missing_ok=True)
+        raise
+    if old_file:  # only after the commit: a failed transaction keeps the old file
+        (db.UPLOAD_DIR / old_file).unlink(missing_ok=True)
     return back(f"/s/{sid}#evidence")
+
+
+def remove_evidence(conn, request: Request, sid: int, eid: int, reason: str) -> str | None:
+    """Delete an evidence row with an audit entry; returns the file to delete after commit."""
+    old = one(conn, "SELECT * FROM evidence WHERE id = ? AND supplier_id = ?", eid, sid)
+    conn.execute("DELETE FROM evidence WHERE id = ?", (eid,))
+    before = {k: old[k] for k in ("kind", "title", "ref", "issued", "expires", "filename")}
+    db.audit(conn, f"supplier:{sid}", "delete", "evidence", eid, before=before,
+             after={"reason": reason, "file_deleted": bool(old["stored_name"])}, ip=ip(request))
+    return old["stored_name"]
+
+
+@app.post("/s/{sid}/evidence/{eid}/delete")
+def delete_evidence(request: Request, sid: int, eid: int):
+    with db.connect() as conn:
+        stored = remove_evidence(conn, request, sid, eid, reason="removed by supplier")
+    if stored:
+        (db.UPLOAD_DIR / stored).unlink(missing_ok=True)
+    return back(f"/s/{sid}#evidence")
+
+
+@app.get("/audit")
+def audit_log(request: Request, actor: str = "", type: str = ""):
+    """The demo's admin view of the audit log (R2.1). With sign-in, this is admin-only
+    and scoped to the viewer's own organisation."""
+    sql, args = "SELECT * FROM audit WHERE 1=1", []
+    if actor:
+        sql += " AND actor = ?"; args.append(actor)
+    if type:
+        sql += " AND record_type = ?"; args.append(type)
+    with db.connect() as conn:
+        rows = conn.execute(sql + " ORDER BY at DESC, id DESC LIMIT 200", args).fetchall()
+        actors = [r[0] for r in conn.execute("SELECT DISTINCT actor FROM audit ORDER BY actor")]
+        types = [r[0] for r in conn.execute("SELECT DISTINCT record_type FROM audit ORDER BY record_type")]
+        names = {f"charity:{r['id']}": r["name"] for r in conn.execute("SELECT id, name FROM charities")}
+        names |= {f"supplier:{r['id']}": r["name"] for r in conn.execute("SELECT id, name FROM suppliers")}
+    entries = [dict(r, before=json.loads(r["before"]) if r["before"] else None,
+                    after=json.loads(r["after"]) if r["after"] else None) for r in rows]
+    return render(request, "audit.html", entries=entries, actors=actors, types=types,
+                  actor=actor, type=type, names=names)
 
 
 @app.get("/evidence/{eid}/file")

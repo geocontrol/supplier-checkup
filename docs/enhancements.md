@@ -13,6 +13,7 @@ Rule numbers (R1.3, R2.1 …) point to the service rules in `../CLAUDE.md`. Flow
 - [x] Evidence status worked out from the expiry date (valid / expiring / expired / missing)
 - [x] Plain-English guide for each question (why it matters, good answer, red flag), tagged to the NCSC supplier assurance areas
 - [x] "How it works" page with flow diagrams
+- [x] Audit log with answer history, and evidence files deleted with their records (4 Dec, afternoon)
 
 ## 1. Accounts and the invite (the "invite once" flow)
 - [ ] **Pilot** Real sign-in for charities and suppliers, replacing the "view as" switcher. Password or passkey, with a 2-step check required for supplier accounts
@@ -25,17 +26,17 @@ Rule numbers (R1.3, R2.1 …) point to the service rules in `../CLAUDE.md`. Flow
 - [ ] **Later** Single sign-on for larger suppliers (Microsoft or Google work accounts)
 
 ## 2. Security built in (service rules 2.x)
-- [ ] **Pilot** Audit log written in the same transaction as every change, append-only (R2.1)
-- [ ] **Pilot** **Answer history**: "Larkspur changed this answer on 3 Dec, see the previous version". It's the user-facing side of the audit log, and charities would want it for its own sake
+- [x] **Pilot** Audit log written in the same transaction as every change, append-only (R2.1)
+- [x] **Pilot** **Answer history**: "Larkspur changed this answer on 3 Dec, see the previous version". It's the user-facing side of the audit log, and charities would want it for its own sake
 - [ ] **Pilot** Session timeouts: 30 minutes idle (15 for admins), 12 hours absolute, a warning with "Stay signed in", enforced on the server (R2.3)
 - [ ] **Pilot** Login alerts by email for new devices, with a "This wasn't me" link. Can be off in demos with `LOGIN_ALERTS_ENABLED=false`, but the device registry is built (R2.2)
 - [ ] **Pilot** Activity history: each user sees their own sign-ins and active sessions and can sign them out (R2.4)
 - [ ] **Pilot** Rate limiting and lockout on sign-in and invite links
-- [ ] **Next** An admin view of the audit log for each organisation, with filters
+- [ ] **Next** An admin view of the audit log for each organisation, with filters (a demo version for everything is at `/audit`)
 
 ## 3. Data retention and privacy (service rules 1.x)
-- [ ] **Pilot** Write `docs/retention.md`: one row per table and file store (R1)
-- [ ] **Pilot** "Reset demo data" also clears `data/uploads/`, and replacing evidence deletes the old file (R1.3, a known gap)
+- [x] **Pilot** Write `docs/retention.md`: one row per table and file store (R1)
+- [x] **Pilot** "Reset demo data" also clears `data/uploads/`, and replacing evidence deletes the old file (R1.3, a known gap)
 - [ ] **Pilot** Daily hard-delete job: unaccepted invites 30 days after expiry, private verdicts 30 days after a charity disconnects, closed accounts (R1.1)
 - [ ] **Pilot** Orphan-file sweep (24 hours) and temp-file sweep (hourly) (R1.3)
 - [ ] **Pilot** Mask contact emails by default (`j***@larkspur-it.example`). Data export and erasure for any person (R1.4)

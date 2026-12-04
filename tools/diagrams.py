@@ -268,9 +268,75 @@ def evidence_life() -> Diagram:
     return d
 
 
+def audit_trail() -> Diagram:
+    d = Diagram("audit-trail", 960, 330, "Every change writes an audit entry in the same transaction",
+                "A charity or supplier changes something. The route checks access, then makes the change and "
+                "writes an audit entry in one database transaction, so neither can happen without the other. The "
+                "entry records who (the demo role), what (record and before/after, emails masked), when (UTC) and "
+                "where from (IP). Charities read answer history from these entries, and admins read the audit log "
+                "page. The database refuses edits and deletes of entries. Planned: real user IDs and sessions once "
+                "there is sign-in, recording failed attempts, and pruning after 12 months.")
+    d.box(20, 60, 170, 64, "Charity or supplier\nchanges something")
+    d.arrow((190, 92), (218, 92))
+    d.box(220, 60, 150, 64, "Route checks\naccess")
+    d.parts.append('<rect class="box quiet" x="400" y="24" width="300" height="206" rx="12"/>')
+    d.text(550, 44, "One transaction: both or neither", "t-strong")
+    d.box(420, 62, 260, 58, "The change\n(answer, evidence, verdict…)")
+    d.box(420, 140, 260, 72, "Audit entry: who, what,\nbefore → after, when, from where")
+    d.arrow((370, 86), (418, 86))
+    d.arrow((370, 100), (394, 100), (394, 176), (418, 176))
+    d.box(740, 30, 200, 56, "Answer history on\nthe charity's page", "ok")
+    d.box(740, 104, 200, 56, "Audit log page\n(admin view)", "ok")
+    d.box(740, 178, 200, 56, "Pruned after\n12 months (R1.2)", planned=True)
+    d.arrow((680, 160), (710, 160), (710, 58), (738, 58))
+    d.arrow((680, 170), (720, 170), (720, 132), (738, 132))
+    d.arrow((680, 196), (738, 206))
+    d.box(20, 170, 170, 64, "Sign-in: real user\nID and session (R2.3)", planned=True)
+    d.arrow((190, 202), (295, 202), (295, 126), cls="edge tangle")
+    d.box(220, 254, 150, 52, "Failed attempts\nrecorded too", planned=True)
+    d.arrow((295, 254), (295, 236), cls="edge tangle", head=False)
+    d.text(550, 262, "🔒 Append-only: the database refuses any", "t-muted")
+    d.text(550, 282, "UPDATE or DELETE of an audit entry", "t-muted")
+    return d
+
+
+def file_cleanup() -> Diagram:
+    d = Diagram("file-cleanup", 960, 330, "No file outlives its evidence record",
+                "A supplier uploads a file. It is stored under a random name and an evidence row points to it. "
+                "Five things delete files: replacing evidence deletes the old file once the save has committed; "
+                "removing evidence deletes its file; resetting the demo clears the whole file store; a save that "
+                "fails deletes the new file; and a sweep on start-up deletes any file no row points to after 24 "
+                "hours. Planned: a scheduled daily sweep, an hourly temp-file sweep and a malware scan before "
+                "anyone can download.")
+    d.box(20, 130, 160, 64, "Supplier uploads\na file (10 MB max)")
+    d.arrow((180, 162), (228, 162))
+    d.box(230, 60, 220, 56, "Evidence row names\nits file (owner)")
+    d.box(230, 140, 220, 64, "File store\ndata/uploads/", "fill", text_cls="t-inv")
+    d.arrow((340, 116), (340, 138), cls="edge tangle")
+    d.box(230, 236, 220, 56, "Malware scan before\nanyone downloads", planned=True)
+    d.arrow((340, 204), (340, 234), cls="edge tangle")
+    rows = [
+        ("Replace: old file deleted\nafter the save commits", False),
+        ("Remove evidence:\nits file is deleted", False),
+        ("Reset demo data:\nwhole store cleared", False),
+        ("Save fails: the new\nfile is deleted", False),
+    ]
+    for i, (label, planned) in enumerate(rows):
+        y = 20 + i * 74
+        d.box(540, y, 190, 58, label, "bad", planned=planned)
+        d.arrow((540, y + 29), (500, y + 29), (500, 172), (452, 172), cls="edge tangle")
+    d.box(760, 20, 180, 58, "Orphan sweep on start\n(24-hour grace)", "bad")
+    d.box(760, 94, 180, 58, "Same sweep, daily\non a schedule", planned=True)
+    d.box(760, 168, 180, 58, "Hourly temp-file\nsweep", planned=True)
+    d.arrow((760, 49), (744, 49), (744, 300), (500, 300), (500, 172), cls="edge tangle", head=False)
+    d.text(850, 270, "Jobs log counts,", "t-muted")
+    d.text(850, 288, "never file names", "t-muted")
+    return d
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    for make in (ask_once, invite_first, invite_after, question_flow, evidence_life):
+    for make in (ask_once, invite_first, invite_after, question_flow, evidence_life, audit_trail, file_cleanup):
         d = make()
         (OUT / f"{d.name}.svg").write_text(d.svg(), encoding="utf-8")
         print(f"wrote {d.name}.svg")
