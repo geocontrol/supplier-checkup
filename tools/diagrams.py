@@ -368,7 +368,7 @@ def open_trust() -> Diagram:
                 "naming suppliers only if both agree. Published data appears in the directory, on Trust Centre "
                 "pages and in one open data download. Suppliers can also sign up directly and answer the shared "
                 "question pool. Planned: verification of domains and company numbers, reporting misleading "
-                "listings, and an API.")
+                "listings, an embeddable Trust Centre for the charity's own website (linking back to the source), and an API.")
     d.parts.append('<rect class="lane" x="0" y="0" width="960" height="190"/>')
     d.text(20, 26, "Public, opt-in, CC BY-SA 4.0", "t-head", anchor="start")
     d.parts.append('<rect class="lane alt" x="0" y="190" width="960" height="210"/>')
@@ -387,7 +387,8 @@ def open_trust() -> Diagram:
     d.box(720, 240, 210, 130, "Never published:\nverdicts and notes,\ntailored answers, who\nasked what, contact\ndetails, documents", "bad")
     d.arrow((230, 270), (258, 270))
     d.arrow((360, 240), (360, 112), label="supplier publishes + agrees licence", at=(360, 205))
-    d.arrow((590, 240), (590, 112), label="charity publishes", at=(590, 205))
+    d.arrow((520, 240), (520, 112), label="charity publishes", at=(600, 205))
+    d.box(550, 126, 140, 48, "Embed on\ncharity website", planned=True)
     d.text(130, 330, "Every publish or unpublish is", "t-muted")
     d.text(130, 348, "recorded in the audit log", "t-muted")
     d.text(475, 330, "Trust Centre names a supplier only if", "t-muted")

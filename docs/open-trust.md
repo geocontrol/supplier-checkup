@@ -32,6 +32,18 @@ Nothing moves from private to public without the owner choosing to publish it. E
 - **Self-declared until verified.** Every public fact is labelled self-declared.
 
 ## Planned
+### Embeddable Trust Centre (future enhancement)
+A charity can put its Trust Centre on its own website, not only link to it.
+- **What the charity gets:** a copy-and-paste snippet on its Trust Centre settings, with a preview. For example:
+  `<iframe src="https://…/trust/1/embed" title="Riverside Community Food Bank: IT supplier assurance" width="100%" height="320" loading="lazy"></iframe>`
+- **What the embed shows:** the same facts as `/trust/{id}` in a compact card: "1 of 2 IT suppliers holds a current Cyber Essentials certificate", the per-supplier status, and the "checked" date. It's live, so an expired certificate shows as expired on the charity's own site too.
+- **Links back to the source:** "See the full Trust Centre" goes to `/trust/{id}`. Each named supplier links to its public profile, where the evidence type, reference and dates are shown. Links open in a new tab (`target="_blank" rel="noopener"`).
+- **Always says where it came from:** a visible footer, "Embedded from Supplier Check-Up · checked 4 Dec 2026 · open data CC BY-SA 4.0". That's both the licence attribution and an honesty signal, so the embed can't pass as the charity's own claim. The footer can't be switched off.
+- **An iframe, not a script.** None of our JavaScript runs on the charity's site, the embed sets no cookies and does no tracking, and the charity's site can't change what it says. The embed page sets a `Content-Security-Policy` that allows framing (`frame-ancestors *`, or the charity's own domains if it lists them). Every other page keeps framing blocked.
+- **Consent and unpublishing carry through:** suppliers are named only with both consents, as on the full page. If the charity unpublishes, the embed shows "This Trust Centre is no longer published" with a link to the explanation. It never shows stale facts.
+- **Alternatives considered:** a static image badge (works in email signatures and newsletters, but no links inside it and harder to keep accessible). Offer it as a second option later, with alt text that states the facts.
+- **Service rules:** no new personal data. Requests to the embed page are ordinary access logs (30 days, rule 1.2). Turning the embed on or off is audited like publishing.
+
 - Verification: email domain and Companies House number checks, then a "verified" badge; checking certificate numbers against the Cyber Essentials register (check its terms before copying any of its data; linking is fine).
 - "Report this listing" with a response time.
 - Read-only API with paging; dated monthly snapshots.

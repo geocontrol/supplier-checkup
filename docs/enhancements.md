@@ -93,4 +93,5 @@ Rule numbers (R1.3, R2.1 …) point to the service rules in `../CLAUDE.md`. Flow
 - [x] **Built (slice)** Charity Trust Centre, suppliers named only with both consents
 - [x] **Built (slice)** `open-data.json` under CC BY-SA 4.0, publish needs licence agreement, audited
 - [ ] **Next** Domain and company-number verification badges; report a listing
+- [ ] **Next** **Embeddable Trust Centre** for a charity's own website: a copy-and-paste snippet showing the live Trust Centre, with links back to the full Trust Centre and the source evidence, and a visible note "Embedded from Supplier Check-Up". Design: `docs/open-trust.md` → Embeddable Trust Centre
 - [ ] **Pilot** Read-only API, monthly snapshots, auto-unpublish after 12 months
