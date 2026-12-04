@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}How it works · Supplier Check-Up{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">How it works</p>
+  <h1>Ask once, share with every charity</h1>
+  <p class="lead">Small charities rely on the same few IT suppliers. Supplier Check-Up lets a supplier show its evidence and answer each question once, and every charity it works with can see the answers, judged against a plain-English guide.</p>
+</section>
+
+<div class="card legend">
+  <span><svg width="44" height="22" aria-hidden="true"><rect x="1" y="1" width="42" height="20" rx="6" fill="none" stroke="var(--brand)" stroke-width="1.5"/></svg> Works in today's demo</span>
+  <span><svg width="44" height="22" aria-hidden="true"><rect x="1" y="1" width="42" height="20" rx="6" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4"/></svg> <span class="tagp">PLANNED</span> Designed, not built yet</span>
+  <span class="muted small">All names are made up: Riverside Community Food Bank, Hollybrook Youth Trust, Larkspur IT Support.</span>
+</div>
+
+<section class="how">
+  <h2>1. Why sharing matters</h2>
+  <figure class="card diagram">{{ d['ask-once'] }}</figure>
+  <p>A small IT company might look after thirty local charities. Without a shared place to answer, each charity asks the same questions on its own, and the supplier answers them again and again, or doesn't. With Check-Up the supplier answers once, and the answers become a <strong>baseline</strong> that every connected charity sees.</p>
+</section>
+
+<section class="how">
+  <h2>2. The first time: a supplier is invited once</h2>
+  <figure class="card diagram">{{ d['invite-first'] }}</figure>
+  <details class="steps"><summary>The steps in words</summary>
+  <ol>
+    <li>Riverside adds Larkspur IT as a supplier, with a contact email.</li>
+    <li>Check-Up looks for Larkspur. It isn't there yet, so Check-Up sends <strong>one</strong> invite email. The link works once and expires after 14 days.</li>
+    <li>Riverside sees "Invite sent, waiting", and can resend the invite or correct the email address.</li>
+    <li>Larkspur opens the link, confirms its email address, and sets a password and a 2-step check. That creates Larkspur's account, remembers the device and writes an audit entry.</li>
+    <li>Larkspur uploads its evidence and answers each question once.</li>
+    <li>Check-Up saves the answers as baseline answers, and Riverside sees them next to the "good answer / red flag" guide.</li>
+  </ol></details>
+</section>
+
+<section class="how">
+  <h2>3. Every time after: charities just connect</h2>
+  <figure class="card diagram">{{ d['invite-after'] }}</figure>
+  <details class="steps"><summary>The steps in words</summary>
+  <ol>
+    <li>Hollybrook adds Larkspur IT.</li>
+    <li>Check-Up finds that Larkspur already has an account. It matches on company number or a verified email domain, not just the name.</li>
+    <li>Hollybrook is connected straight away, with no new invite and no new account. It sees Larkspur's existing answers and evidence at once.</li>
+    <li>Larkspur is told that Hollybrook has connected.</li>
+    <li>Only questions with no answer yet go to Larkspur's inbox, and Larkspur answers them once, for every charity.</li>
+  </ol></details>
+</section>
+
+<section class="how">
+  <h2>4. What happens when a charity asks a question</h2>
+  <figure class="card diagram narrow">{{ d['question-flow'] }}</figure>
+  <details class="steps"><summary>The steps in words</summary>
+  <ol>
+    <li>A charity asks a question, either from the guide or in its own words.</li>
+    <li>A question that isn't in the shared bank yet is added, marked "raised by a charity", so other charities can use it too.</li>
+    <li>If the supplier has already answered it, the charity sees the answer straight away.</li>
+    <li>If not, it goes to the supplier's inbox, and the supplier answers once: for every connected charity (a baseline answer) or for this charity only (a tailored answer).</li>
+    <li>Each charity marks the answer "Looks good", "Not sure" or "Concern". That verdict stays private to the charity. The supplier and other charities never see it.</li>
+  </ol></details>
+</section>
+
+<section class="how">
+  <h2>5. Evidence is uploaded once and stays current</h2>
+  <figure class="card diagram">{{ d['evidence-life'] }}</figure>
+  <details class="steps"><summary>The steps in words</summary>
+  <ol>
+    <li>Evidence such as a Cyber Essentials certificate or a backup restore test starts as missing.</li>
+    <li>The supplier uploads it once, and every connected charity sees it as valid.</li>
+    <li>Sixty days before it expires it shows as expiring, and (planned) the supplier gets a reminder.</li>
+    <li>On the expiry date every charity sees it as expired.</li>
+    <li>When the supplier uploads the new certificate, it's valid again for everyone.</li>
+  </ol></details>
+</section>
+
+<section class="how">
+  <h2>6. Accounts are secure from day one <span class="tagp">PLANNED</span></h2>
+  <p>Once suppliers and charities have real accounts, these are built in rather than added later. They come from the service rules every project in this workspace follows.</p>
+  <div class="grid2">
+    <div class="card"><h3>Audit log</h3><p>Every change records who made it and when. If Larkspur rewrites its backup answer, charities can see that it changed and what it said before.</p></div>
+    <div class="card"><h3>Login alerts</h3><p>An email when someone signs in from a new device, with a "This wasn't me" link that signs the account out everywhere. It can be switched off for demos, but the design is ready for it.</p></div>
+    <div class="card"><h3>Session timeouts</h3><p>Idle users are signed out after 30 minutes (15 for admins), with a warning and a "Stay signed in" button first.</p></div>
+    <div class="card"><h3>Activity history</h3><p>Everyone can see their own recent sign-ins and active sessions, and sign out any device they don't recognise.</p></div>
+  </div>
+</section>
+
+<p class="small muted">Download the diagrams for slides:
+  {% for name in d %}<a href="/static/diagrams/{{ name }}.svg">{{ name }}.svg</a>{% if not loop.last %} · {% endif %}{% endfor %}
+</p>
+{% endblock %}

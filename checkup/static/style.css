@@ -101,3 +101,13 @@ table.ev { width: 100%; border-collapse: collapse; background: var(--surface); b
   .hero h1 { font-size: 1.7rem; }
   table.ev th:nth-child(2), table.ev td:nth-child(2) { display: none; }
 }
+
+/* how it works */
+.legend { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; margin: 8px 0 0; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.tagp { font-size: .68rem; font-weight: 700; letter-spacing: .06em; color: var(--warn); background: var(--warn-bg); border: 1px solid var(--warn); border-radius: 9px; padding: 1px 7px; vertical-align: middle; }
+.diagram { margin: 12px 0; padding: 8px; overflow-x: auto; }
+.diagram svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.diagram.narrow svg { max-width: 760px; margin: 0 auto; }
+.steps { margin: 8px 0 0; }
+.steps summary { cursor: pointer; color: var(--brand); font-weight: 600; }

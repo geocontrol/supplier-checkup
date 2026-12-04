@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 250" role="img" aria-labelledby="evidence-life-t evidence-life-d"><title id="evidence-life-t">Evidence is uploaded once and stays current</title><desc id="evidence-life-d">Evidence starts as missing. The supplier uploads it once and every connected charity sees it as valid. Sixty days before it expires it shows as expiring, and the supplier is reminded (planned). On the expiry date every charity sees it turn to expired. When the supplier uploads the new certificate it is valid again for everyone.</desc><style>
+.dg{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}
+.dg text{fill:var(--ink,#1d2433)}
+.dg .bg{fill:var(--surface,#fff)}
+.dg .t-muted{fill:var(--muted,#5d6475);font-size:12.5px}
+.dg .t-head{font-weight:700;font-size:15px}
+.dg .t-inv{fill:var(--brand-ink,#fff);font-weight:600}
+.dg .t-strong{font-weight:600}
+.dg .lbl{fill:var(--muted,#5d6475);font-size:12.5px;font-weight:600;paint-order:stroke;stroke:var(--surface,#fff);stroke-width:4px;stroke-linejoin:round}
+.dg .box{fill:var(--surface,#fff);stroke:var(--brand,#1f5f5b);stroke-width:1.5}
+.dg .box.planned{stroke:var(--muted,#5d6475);stroke-dasharray:6 4}
+.dg .box.ok{fill:var(--ok-bg,#e6f4ec);stroke:var(--ok,#1e7a46)}
+.dg .box.warn{fill:var(--warn-bg,#fdf3dc);stroke:var(--warn,#8a5a00)}
+.dg .box.bad{fill:var(--bad-bg,#fbe7e5);stroke:var(--bad,#a3271f)}
+.dg .box.fill{fill:var(--brand,#1f5f5b);stroke:none}
+.dg .box.quiet{fill:var(--bg,#f7f6f2);stroke:var(--line,#e2dfd6)}
+.dg .lane{fill:var(--accent,#e9f2f1)}
+.dg .lane.alt{fill:var(--bg,#f7f6f2)}
+.dg .edge{fill:none;stroke:var(--muted,#5d6475);stroke-width:1.6}
+.dg .edge.tangle{stroke-width:1.1;opacity:.6}
+.dg .rule{stroke:var(--line,#e2dfd6);stroke-width:1.5;stroke-dasharray:4 4}
+.dg .head{fill:var(--muted,#5d6475)}
+.dg .tag{fill:var(--warn-bg,#fdf3dc);stroke:var(--warn,#8a5a00);stroke-width:1}
+.dg .tag-t{fill:var(--warn,#8a5a00);font-size:10.5px;font-weight:700;letter-spacing:.06em}
+.dg .ok-t{fill:var(--ok,#1e7a46);font-weight:600}
+.dg .warn-t{fill:var(--warn,#8a5a00);font-weight:600}
+.dg .bad-t{fill:var(--bad,#a3271f);font-weight:600}
+</style><defs><marker id="ah-evidence-life" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="bg" width="960" height="250" rx="12"/><rect class="box quiet" x="20" y="80" width="120" height="50" rx="10"/><text class="t-muted" text-anchor="middle"><tspan x="80.0" y="110.0">Missing</tspan></text><path class="edge" d="M140,105 L168,105" marker-end="url(#ah-evidence-life)"/><rect class="box" x="170" y="80" width="160" height="50" rx="10"/><text class="" text-anchor="middle"><tspan x="250.0" y="101.0">Supplier uploads</tspan><tspan x="250.0" y="119.0">it once</tspan></text><path class="edge" d="M330,105 L358,105" marker-end="url(#ah-evidence-life)"/><rect class="box ok" x="360" y="85" width="320" height="40" rx="6"/><text class="ok-t" text-anchor="middle"><tspan x="520" y="110.0">✓ Valid · shown to every charity</tspan></text><rect class="box warn" x="682" y="85" width="136" height="40" rx="0"/><text class="warn-t" text-anchor="middle"><tspan x="750" y="110.0">! Expiring</tspan></text><rect class="box bad" x="820" y="85" width="120" height="40" rx="6"/><text class="bad-t" text-anchor="middle"><tspan x="880" y="110.0">✕ Expired</tspan></text><path class="edge" d="M682,70 L682,83" marker-end="url(#ah-evidence-life)"/><text class="t-muted" text-anchor="middle"><tspan x="682" y="63.0">60 days before expiry: reminder to the supplier</tspan></text><rect class="tag" x="831" y="53" width="60" height="18" rx="9"/><text class="tag-t" x="861" y="66" text-anchor="middle">PLANNED</text><text class="t-muted" text-anchor="end"><tspan x="866" y="155.0">On the expiry date every charity sees it turn red</tspan></text><path class="edge" d="M880,125 L880,205 L250,205 L250,132" marker-end="url(#ah-evidence-life)"/><text class="lbl" text-anchor="middle"><tspan x="565" y="201.0">New certificate uploaded: valid again for everyone</tspan></text></svg>

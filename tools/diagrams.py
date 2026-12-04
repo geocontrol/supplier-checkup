@@ -1,0 +1,280 @@
+"""Draw the Supplier Check-Up explainer diagrams as standalone SVG files.
+
+Standard library only. Writes checkup/static/diagrams/*.svg.
+
+Each file carries its own <style>, with the app's CSS variables and light-mode
+fallbacks. Opened on its own (GitHub, slides) it uses the fallbacks. Inlined in
+/how-it-works it follows the app's light and dark colours.
+
+Solid boxes are steps the demo does today. Dashed boxes tagged PLANNED are the
+designed-but-not-built invite and account steps.
+
+Re-run after editing:  python3 -I tools/diagrams.py
+"""
+
+from html import escape
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parent.parent / "checkup" / "static" / "diagrams"
+
+STYLE = """
+.dg{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}
+.dg text{fill:var(--ink,#1d2433)}
+.dg .bg{fill:var(--surface,#fff)}
+.dg .t-muted{fill:var(--muted,#5d6475);font-size:12.5px}
+.dg .t-head{font-weight:700;font-size:15px}
+.dg .t-inv{fill:var(--brand-ink,#fff);font-weight:600}
+.dg .t-strong{font-weight:600}
+.dg .lbl{fill:var(--muted,#5d6475);font-size:12.5px;font-weight:600;paint-order:stroke;stroke:var(--surface,#fff);stroke-width:4px;stroke-linejoin:round}
+.dg .box{fill:var(--surface,#fff);stroke:var(--brand,#1f5f5b);stroke-width:1.5}
+.dg .box.planned{stroke:var(--muted,#5d6475);stroke-dasharray:6 4}
+.dg .box.ok{fill:var(--ok-bg,#e6f4ec);stroke:var(--ok,#1e7a46)}
+.dg .box.warn{fill:var(--warn-bg,#fdf3dc);stroke:var(--warn,#8a5a00)}
+.dg .box.bad{fill:var(--bad-bg,#fbe7e5);stroke:var(--bad,#a3271f)}
+.dg .box.fill{fill:var(--brand,#1f5f5b);stroke:none}
+.dg .box.quiet{fill:var(--bg,#f7f6f2);stroke:var(--line,#e2dfd6)}
+.dg .lane{fill:var(--accent,#e9f2f1)}
+.dg .lane.alt{fill:var(--bg,#f7f6f2)}
+.dg .edge{fill:none;stroke:var(--muted,#5d6475);stroke-width:1.6}
+.dg .edge.tangle{stroke-width:1.1;opacity:.6}
+.dg .rule{stroke:var(--line,#e2dfd6);stroke-width:1.5;stroke-dasharray:4 4}
+.dg .head{fill:var(--muted,#5d6475)}
+.dg .tag{fill:var(--warn-bg,#fdf3dc);stroke:var(--warn,#8a5a00);stroke-width:1}
+.dg .tag-t{fill:var(--warn,#8a5a00);font-size:10.5px;font-weight:700;letter-spacing:.06em}
+.dg .ok-t{fill:var(--ok,#1e7a46);font-weight:600}
+.dg .warn-t{fill:var(--warn,#8a5a00);font-weight:600}
+.dg .bad-t{fill:var(--bad,#a3271f);font-weight:600}
+"""
+
+LH = 18  # line height for multi-line labels
+
+
+class Diagram:
+    def __init__(self, name: str, w: int, h: int, title: str, desc: str):
+        self.name, self.w, self.h, self.title, self.desc = name, w, h, title, desc
+        self.parts: list[str] = []
+
+    def text(self, x, y, label, cls="", anchor="middle"):
+        lines = label.split("\n")
+        y0 = y - (len(lines) - 1) * LH / 2 + 5  # +5 ≈ centre a 14px line on y
+        spans = "".join(f'<tspan x="{x}" y="{y0 + i * LH:.1f}">{escape(s)}</tspan>' for i, s in enumerate(lines))
+        self.parts.append(f'<text class="{cls}" text-anchor="{anchor}">{spans}</text>')
+
+    def tag(self, x, y):
+        self.parts.append(f'<rect class="tag" x="{x - 64}" y="{y - 9}" width="60" height="18" rx="9"/>')
+        self.parts.append(f'<text class="tag-t" x="{x - 34}" y="{y + 4}" text-anchor="middle">PLANNED</text>')
+
+    def box(self, x, y, w, h, label, cls="", planned=False, text_cls=""):
+        cls = ("box " + cls + (" planned" if planned else "")).strip()
+        self.parts.append(f'<rect class="{cls}" x="{x}" y="{y}" width="{w}" height="{h}" rx="10"/>')
+        self.text(x + w / 2, y + h / 2, label, text_cls)
+        if planned:
+            self.tag(x + w, y)
+
+    def diamond(self, cx, cy, w, h, label, planned=False):
+        pts = f"{cx},{cy - h / 2} {cx + w / 2},{cy} {cx},{cy + h / 2} {cx - w / 2},{cy}"
+        self.parts.append(f'<polygon class="box{" planned" if planned else ""}" points="{pts}"/>')
+        self.text(cx, cy, label)
+        if planned:
+            self.tag(cx + w / 2, cy - h / 2 + 4)
+
+    def arrow(self, *pts, label=None, at=None, cls="edge", head=True):
+        d = "M" + " L".join(f"{x},{y}" for x, y in pts)
+        end = f' marker-end="url(#ah-{self.name})"' if head else ""
+        self.parts.append(f'<path class="{cls}" d="{d}"{end}/>')
+        if label:
+            x, y = at
+            self.text(x, y, label, "lbl")
+
+    def lanes(self, heads: list[str], top=0):
+        lw = self.w / len(heads)
+        for i, h in enumerate(heads):
+            self.parts.append(
+                f'<rect class="lane{" alt" if i % 2 else ""}" x="{i * lw}" y="{top}" width="{lw}" height="{self.h - top}"/>')
+            self.text(i * lw + lw / 2, top + 26, h, "t-head")
+
+    def svg(self) -> str:
+        n = self.name
+        return (
+            f'<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 {self.w} {self.h}" '
+            f'role="img" aria-labelledby="{n}-t {n}-d">'
+            f'<title id="{n}-t">{escape(self.title)}</title><desc id="{n}-d">{escape(self.desc)}</desc>'
+            f"<style>{STYLE}</style>"
+            f'<defs><marker id="ah-{n}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+            f'orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker></defs>'
+            f'<rect class="bg" width="{self.w}" height="{self.h}" rx="12"/>'
+            + "".join(self.parts) + "</svg>\n"
+        )
+
+
+# ---------------------------------------------------------------- diagrams
+
+def ask_once() -> Diagram:
+    d = Diagram("ask-once", 960, 360, "Ask once, share with every charity",
+                "Without Check-Up, three charities each ask one supplier the same twelve questions: 36 separate "
+                "conversations. With Check-Up, the supplier answers the twelve questions once and every connected "
+                "charity sees the same answers and evidence.")
+    d.text(230, 34, "Without Check-Up", "t-head")
+    d.text(720, 34, "With Check-Up", "t-head")
+    d.parts.append('<line class="rule" x1="480" y1="20" x2="480" y2="340"/>')
+    names = ["Riverside\nFood Bank", "Hollybrook\nYouth Trust", "A third\ncharity"]
+    # left: every charity has its own tangle of conversations with the supplier
+    for i, n in enumerate(names):
+        cy = 98 + i * 82
+        d.box(30, cy - 28, 150, 56, n)
+        for off in (-12, -4, 4, 12):
+            d.arrow((180, cy + off), (310, 180 + off * 1.6 + (i - 1) * 6), cls="edge tangle", head=False)
+    d.text(245, 92, "12 questions", "lbl")
+    d.text(245, 270, "12 questions", "lbl")
+    d.text(245, 183, "12 questions", "lbl")
+    d.box(310, 148, 140, 64, "Larkspur\nIT Support")
+    d.text(230, 312, "3 charities × 12 questions = 36 conversations", "t-strong")
+    d.text(230, 334, "and every answer comes out slightly different, or never", "t-muted")
+    # right: one answer bank, fanned out
+    d.box(500, 148, 120, 64, "Larkspur\nIT Support")
+    d.arrow((620, 180), (648, 180))
+    d.box(650, 120, 130, 120, "Answered\nonce\n\n12 answers\n+ evidence", "fill", text_cls="t-inv")
+    for i, n in enumerate(names):
+        cy = 98 + i * 82
+        d.arrow((780, 180), (808, cy))
+        d.box(810, cy - 28, 135, 56, n)
+    d.text(720, 312, "12 answers, given once, seen by every charity", "t-strong")
+    d.text(720, 334, "and a charity joining tomorrow sees them on day one", "t-muted")
+    return d
+
+
+def lane_box(d, col, row, label, cls="", planned=False):
+    """Swimlane box: 3 columns of 320, rows 105 apart from y=100."""
+    cx, cy = 160 + col * 320, 100 + row * 105
+    d.box(cx - 135, cy - 35, 270, 70, label, cls, planned)
+    return cx, cy
+
+
+def invite_first() -> Diagram:
+    d = Diagram("invite-first", 960, 580, "The first time: a supplier is invited once",
+                "Riverside adds Larkspur IT. Check-Up looks for Larkspur and doesn't find it, so it sends one invite "
+                "email with a single-use link that expires in 14 days. Riverside sees that the invite is waiting. "
+                "Larkspur opens the link, confirms its email and sets a password and a 2-step check, which creates its "
+                "account. Larkspur uploads evidence and answers each question once. Check-Up saves these as baseline "
+                "answers, and Riverside sees them with the good-answer and red-flag guide.")
+    d.lanes(["Charity (Riverside)", "Supplier Check-Up", "IT supplier (Larkspur)"])
+    lane_box(d, 0, 0, "Adds Larkspur IT as a supplier\n(name + contact email)")
+    d.arrow((295, 100), (378, 100))
+    d.diamond(480, 100, 200, 84, "Is Larkspur already\non Check-Up?", planned=True)
+    d.text(592, 100, "Yes: see the next diagram", "t-muted", anchor="start")
+    d.arrow((480, 142), (480, 168), label="No", at=(498, 154))
+    lane_box(d, 1, 1, "Sends ONE invite email\none-time link, expires in 14 days", planned=True)
+    d.arrow((615, 205), (663, 205))
+    lane_box(d, 2, 1, "Larkspur gets the invite", planned=True)
+    d.arrow((345, 205), (297, 205))
+    lane_box(d, 0, 1, "Sees 'Invite sent, waiting'\ncan resend or fix the email", planned=True)
+    d.arrow((800, 240), (800, 273))
+    lane_box(d, 2, 2, "Opens the link, confirms email,\nsets a password + 2-step check", planned=True)
+    d.arrow((665, 310), (617, 310), label="account", at=(641, 298))
+    lane_box(d, 1, 2, "Creates Larkspur's account\nremembers device · audit entry", planned=True)
+    d.arrow((800, 345), (800, 378))
+    lane_box(d, 2, 3, "Uploads evidence once,\nanswers each question once")
+    d.arrow((800, 450), (800, 520), (617, 520))
+    lane_box(d, 1, 4, "Saves them as baseline answers,\nshared with connected charities")
+    d.arrow((345, 520), (297, 520))
+    lane_box(d, 0, 4, "Sees the answers and evidence\nwith 'good answer / red flag'")
+    return d
+
+
+def invite_after() -> Diagram:
+    d = Diagram("invite-after", 960, 440, "Every time after: charities connect, no new invite",
+                "Hollybrook adds Larkspur IT. Check-Up finds Larkspur already has an account, matched on company "
+                "number or a verified email domain. It connects Hollybrook to Larkspur without a new invite or account. "
+                "Hollybrook sees Larkspur's existing answers and evidence straight away, and Larkspur is told Hollybrook "
+                "has connected. Only questions with no answer yet go to Larkspur's inbox, and Larkspur answers them once "
+                "for every charity.")
+    d.lanes(["Charity (Hollybrook)", "Supplier Check-Up", "IT supplier (Larkspur)"])
+    lane_box(d, 0, 0, "Adds Larkspur IT as a supplier")
+    d.arrow((295, 100), (378, 100))
+    d.diamond(480, 100, 200, 84, "Is Larkspur already\non Check-Up?", planned=True)
+    d.arrow((480, 142), (480, 168), label="Yes", at=(500, 154))
+    lane_box(d, 1, 1, "Connects Hollybrook to Larkspur\nno new invite, no new account")
+    d.arrow((615, 205), (663, 205))
+    lane_box(d, 2, 1, "Gets a notice: 'Hollybrook Youth\nTrust has connected with you'", planned=True)
+    d.arrow((345, 205), (297, 205))
+    lane_box(d, 0, 1, "Sees Larkspur's answers and\nevidence straight away", "ok")
+    d.arrow((480, 240), (480, 273))
+    lane_box(d, 1, 2, "Only unanswered questions\ngo to Larkspur's inbox")
+    d.arrow((615, 310), (663, 310))
+    lane_box(d, 2, 2, "Answers the gaps once,\nfor every charity")
+    d.text(480, 392, "Matched on company number or a verified email domain, not just the name,",
+           "t-muted")
+    d.text(480, 412, "so nobody can pose as a supplier and collect a charity's questions.", "t-muted")
+    return d
+
+
+def question_flow() -> Diagram:
+    d = Diagram("question-flow", 960, 800, "What happens when a charity asks a question",
+                "A charity asks a question. If it isn't in the shared question bank yet, it is added, marked as raised "
+                "by a charity. If the supplier has already answered it, the charity sees the answer straight away. "
+                "If not, it goes to the supplier's inbox and the supplier answers once, either for every connected "
+                "charity (a baseline answer) or just for this charity (a tailored answer). Each charity then marks "
+                "the answer as looks good, not sure or concern, and that verdict stays private to the charity.")
+    d.box(340, 20, 280, 64, "A charity asks a question", "fill", text_cls="t-inv")
+    d.arrow((480, 84), (480, 113))
+    d.diamond(480, 170, 280, 110, "Is it already in the\nshared question bank?")
+    d.arrow((620, 170), (688, 170), label="No", at=(654, 160))
+    d.box(690, 140, 230, 60, "Added to the bank, marked\n'raised by a charity'")
+    d.arrow((805, 200), (805, 300), (622, 300))
+    d.arrow((480, 225), (480, 243), label="Yes", at=(500, 236))
+    d.diamond(480, 300, 280, 110, "Has the supplier\nalready answered it?")
+    d.arrow((340, 300), (272, 300), label="Yes", at=(306, 290))
+    d.box(40, 270, 230, 60, "The charity sees the\nanswer straight away", "ok")
+    d.arrow((480, 355), (480, 388), label="No", at=(498, 371))
+    d.box(340, 390, 280, 60, "Goes to the supplier's inbox")
+    d.arrow((480, 450), (480, 478))
+    d.box(340, 480, 280, 60, "The supplier answers it once")
+    d.arrow((480, 540), (480, 568))
+    d.diamond(480, 625, 280, 110, "For every charity,\nor just this one?")
+    d.arrow((340, 625), (272, 625), label="Everyone", at=(306, 613))
+    d.box(40, 595, 230, 60, "Baseline: every connected\ncharity sees it")
+    d.arrow((620, 625), (688, 625), label="Just them", at=(654, 613))
+    d.box(690, 595, 230, 60, "Tailored: only this\ncharity sees it")
+    d.arrow((155, 655), (155, 718))
+    d.arrow((805, 655), (805, 718))
+    d.arrow((40, 300), (18, 300), (18, 750), (98, 750))
+    d.box(100, 720, 760, 60, "Each charity marks it: Looks good · Not sure · Concern\n"
+                             "Its verdict stays private to that charity", "quiet")
+    return d
+
+
+def evidence_life() -> Diagram:
+    d = Diagram("evidence-life", 960, 250, "Evidence is uploaded once and stays current",
+                "Evidence starts as missing. The supplier uploads it once and every connected charity sees it as "
+                "valid. Sixty days before it expires it shows as expiring, and the supplier is reminded (planned). "
+                "On the expiry date every charity sees it turn to expired. When the supplier uploads the new "
+                "certificate it is valid again for everyone.")
+    d.box(20, 80, 120, 50, "Missing", "quiet", text_cls="t-muted")
+    d.arrow((140, 105), (168, 105))
+    d.box(170, 80, 160, 50, "Supplier uploads\nit once")
+    d.arrow((330, 105), (358, 105))
+    d.parts.append('<rect class="box ok" x="360" y="85" width="320" height="40" rx="6"/>')
+    d.text(520, 105, "✓ Valid · shown to every charity", "ok-t")
+    d.parts.append('<rect class="box warn" x="682" y="85" width="136" height="40" rx="0"/>')
+    d.text(750, 105, "! Expiring", "warn-t")
+    d.parts.append('<rect class="box bad" x="820" y="85" width="120" height="40" rx="6"/>')
+    d.text(880, 105, "✕ Expired", "bad-t")
+    d.arrow((682, 70), (682, 83), cls="edge", head=True)
+    d.text(682, 58, "60 days before expiry: reminder to the supplier", "t-muted")
+    d.tag(895, 62)
+    d.text(866, 150, "On the expiry date every charity sees it turn red", "t-muted", anchor="end")
+    d.arrow((880, 125), (880, 205), (250, 205), (250, 132))
+    d.text(565, 196, "New certificate uploaded: valid again for everyone", "lbl")
+    return d
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    for make in (ask_once, invite_first, invite_after, question_flow, evidence_life):
+        d = make()
+        (OUT / f"{d.name}.svg").write_text(d.svg(), encoding="utf-8")
+        print(f"wrote {d.name}.svg")
+
+
+if __name__ == "__main__":
+    main()
