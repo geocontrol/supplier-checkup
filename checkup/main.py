@@ -293,6 +293,11 @@ def add_supplier(
 
 @app.get("/c/{cid}/s/{sid}")
 def charity_supplier(request: Request, cid: int, sid: int):
+    return supplier_page(request, cid, sid, reveal=False)
+
+
+def supplier_page(request: Request, cid: int, sid: int, reveal: bool):
+    # reveal is never taken from the URL: only the audited POST below sets it
     with db.connect() as conn:
         charity = one(conn, "SELECT * FROM charities WHERE id = ?", cid)
         supplier = one(conn, "SELECT * FROM suppliers WHERE id = ?", sid)
@@ -300,11 +305,24 @@ def charity_supplier(request: Request, cid: int, sid: int):
         ev = supplier_evidence(conn, sid)
         qs = charity_questions(conn, cid, sid)
         topics = sorted({q["topic"] for q in qs})
+    email = supplier["contact_email"]
     return render(
         request, "charity_supplier.html",
         charity=charity, supplier=supplier, evidence=ev, questions=qs,
         sum=summary(qs, ev), topics=topics,
+        contact=email if reveal else db.mask_email(email), revealed=reveal,
     )
+
+
+@app.post("/c/{cid}/s/{sid}/reveal-contact")
+def reveal_contact(request: Request, cid: int, sid: int):
+    """R1.4: personal data is masked by default; showing it in full is a deliberate
+    action by a connected charity, and it is recorded in the audit log."""
+    with db.connect() as conn:
+        one(conn, "SELECT 1 FROM links WHERE charity_id = ? AND supplier_id = ?", cid, sid)
+        db.audit(conn, f"charity:{cid}", "unmask", "supplier", sid,
+                 after={"field": "contact_email"}, ip=ip(request))
+    return supplier_page(request, cid, sid, reveal=True)
 
 
 @app.post("/c/{cid}/s/{sid}/ask")

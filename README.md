@@ -10,6 +10,7 @@ Small charities depend on outside IT providers but don't know what to ask. Here,
 - How it works, with flow diagrams and the invite/account design: `docs/flows.md` (also in the app at `/how-it-works`)
 - Possible enhancements checklist: `docs/enhancements.md`
 - Retention schedule: `docs/retention.md`
+- **Board report** (`/c/{id}/report`): one page per charity for trustees' papers, actions first. Prints to A4 or PDF
 - Decisions: `docs/decisions.md`
 - 3-minute demo: `docs/demo-script.md`
 
@@ -19,6 +20,12 @@ uv run uvicorn checkup.main:app --port 8077 --reload
 # open http://localhost:8077
 ```
 FastAPI + Jinja + SQLite (`data/checkup.db`, created and seeded with **fictional** data on first run). "Reset demo data" on the home page restores the starting state.
+
+## Tests
+```bash
+uv run pytest -q
+```
+11 tests of the rules that matter most, run against a throwaway database: no answer or verdict leaks between charities, a supplier can't answer for a charity it doesn't serve, every change is audited and the audit log can't be edited, files are deleted with their records and on reset, and emails stay masked until an audited reveal.
 
 ## Layout
 ```
@@ -36,7 +43,7 @@ Sister project: **trustee-guide** (Trustee Onboarding Guide). Its duties 4 and 5
 MIT, see `LICENSE`. That covers the code and our own content, including the question bank and guidance. The NCSC supplier assurance questions are only linked to, not copied.
 
 ## Status against the service rules
-Rules: `../CLAUDE.md` (hack-day workspace). Status at 13:06, 4 Dec 2026:
+Rules: `../CLAUDE.md` (hack-day workspace). Status at 14:12, 4 Dec 2026:
 
 | Rule | Status | Gap |
 |---|---|---|
@@ -44,7 +51,7 @@ Rules: `../CLAUDE.md` (hack-day workspace). Status at 13:06, 4 Dec 2026:
 | 1.1 Automated hard deletes | ✗ | No delete job. Evidence and answers are never removed |
 | 1.2 Log pruning | ✗ | Uvicorn logs go to stdout only. The audit log exists but no 12-month pruning job yet |
 | 1.3 Media and temp cleanup | partial | Reset clears `data/uploads/` ✓. Replacing or removing evidence deletes its file, after the save commits ✓. A failed save deletes the file it wrote ✓. Orphan sweep (24-hour grace) runs on start-up ✓, **not yet on a daily schedule**. No temp files are written |
-| 1.4 Data masking | partial | Demo data is entirely fictional ✓. Emails masked in the audit log ✓, but still shown unmasked on pages. No export or erasure route |
+| 1.4 Data masking | partial | Demo data is entirely fictional ✓. Contact emails masked on pages and in the audit log ✓. Showing one in full is a deliberate button, recorded in the audit log as `unmask` ✓ (with sign-in, it would also check permission). No export or erasure route yet |
 | 1.5 Cold storage archiving | ✗ | Not designed. A candidate is evidence that has expired, kept for history |
 | 2.1 Audit log | partial | Every create, update and delete writes an entry **in the same transaction** ✓: who (demo role), what (before → after, emails masked), when (UTC), where from (IP). Append-only, enforced by database triggers ✓. Charities see answer history ✓. Admin view at `/audit` ✓. Gaps: no real user or session ID until sign-in; failed attempts aren't recorded |
 | 2.2 Login alerts | ✗ | No accounts (role switcher). The invite and account flow is now **designed** in `docs/flows.md`, with the device registry, login events and notification service. Not built |

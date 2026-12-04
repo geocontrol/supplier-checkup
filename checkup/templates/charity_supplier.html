@@ -5,6 +5,11 @@
 <p class="eyebrow"><a href="/c/{{ charity.id }}">{{ charity.name }}</a> › IT supplier</p>
 <h1>{{ supplier.name }}</h1>
 <p class="muted">{{ supplier.services }}</p>
+{% if contact %}<form class="contact-line small" method="post" action="/c/{{ charity.id }}/s/{{ supplier.id }}/reveal-contact">
+  Contact: <span class="mono">{{ contact }}</span>
+  {% if not revealed %}<button class="link small" title="Showing the full address is recorded in the audit log">Show full email</button>
+  {% else %}<span class="muted">· shown in full; this was recorded in the audit log</span>{% endif %}
+</form>{% endif %}
 
 <div class="stats">
   <div><strong>{{ sum.answered }}/{{ sum.total }}</strong><span>answered</span></div>

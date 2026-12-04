@@ -63,7 +63,7 @@ Rule numbers (R1.3, R2.1 …) point to the service rules in `../CLAUDE.md`. Flow
 
 ## 6. For charities and trustees
 - [ ] **Next** **Self check-up**: the charity answers the "your charity" cyber questions about itself (training, payment checks, backups, leavers), using the same question model with no invite. The questions are already on the Trustee Guide's `/cyber` page
-- [ ] **Next** A **board report**: one page per supplier for trustees' papers (evidence status, concerns, actions), exported as a PDF. It includes the self check-up, so the board sees all three layers once a year
+- [x] **Next** A **board report**: one page per supplier for trustees' papers (evidence status, concerns, actions), exported as a PDF. It includes the self check-up, so the board sees all three layers once a year
 - [ ] **Next** An overview of all suppliers: what needs attention, and the charity's own action list from its "concern" verdicts
 - [ ] **Next** Annual supplier review reminders, plus contract and renewal dates
 - [ ] **Next** An exit checklist: who owns the domain, the admin accounts and the data if you change supplier
@@ -77,7 +77,7 @@ Rule numbers (R1.3, R2.1 …) point to the service rules in `../CLAUDE.md`. Flow
 
 ## 8. Running it for real
 - [ ] **Pilot** Hosting with persistent storage (Fly.io or Railway, not serverless), daily backups, and **a tested restore**, which the platform asks of its suppliers
-- [ ] **Pilot** Automated tests for the sharing rules (no answer leaks between charities) running on every change
+- [x] **Pilot** Automated tests for the sharing rules (no answer leaks between charities): 11 tests in `tests/`. *Still to do:* run them on every change (CI)
 - [ ] **Pilot** Accessibility check against WCAG 2.2 AA, and a plain-English review with charity staff and trustees
 - [ ] **Next** Error monitoring and uptime checks
 - [ ] **Later** A host organisation and funding model, such as a charity infrastructure body or a CIC. **Suppliers must not be able to pay for a better rating**

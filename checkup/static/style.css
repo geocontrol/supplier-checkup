@@ -144,3 +144,5 @@ ul.plain li { margin: .3rem 0; }
 }
 .badge.warn { background: var(--warn-bg); color: var(--warn); }
 .badge.bad { background: var(--bad-bg); color: var(--bad); }
+.contact-line { margin: -.3rem 0 1rem; display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; }
+.mono { font-family: ui-monospace, monospace; }
