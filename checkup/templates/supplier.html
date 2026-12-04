@@ -1,11 +1,36 @@
 {% extends "base.html" %}
 {% from "_macros.html" import ev_badge %}
-{% block title %}{{ supplier.name }} · Supplier inbox{% endblock %}
+{% block title %}{{ supplier.name }} · Supplier inbox
+{% if pool %}
+<h2 id="pool">Shared question pool <span class="muted">({{ pool | length }} not answered yet)</span></h2>
+<p class="small muted">Questions most charities ask. Answer them now, once, and every charity that works with you, now or later, sees the answer.</p>
+{% for q in pool %}
+<details class="q compact"><summary><span class="badge topic">{{ q.topic }}</span> {{ q.text }}</summary>
+  {% if q.good %}<p class="small muted"><strong>A good answer looks like:</strong> {{ q.good }}</p>{% endif %}
+  <form method="post" action="/s/{{ supplier.id }}/answer">
+    <input type="hidden" name="question_id" value="{{ q.id }}"><input type="hidden" name="scope" value="baseline">
+    <textarea name="body" rows="3" required></textarea><button class="btn small">Answer once, for everyone</button>
+  </form>
+</details>
+{% endfor %}
+{% endif %}
+
+<h2 id="publish">Your public profile</h2>
+<form class="card" method="post" action="/s/{{ supplier.id }}/publish">
+  {% if supplier.published_at %}<p class="ok-text">Published in the <a href="/directory">open directory</a>: <a href="/suppliers/{{ supplier.id }}">see your public profile</a>.</p>{% endif %}
+  <p class="small">A public profile shows your evidence status (not the documents) and your answers shared with every charity. Answers for one charity, and who your customers are, stay private.</p>
+  <label>Where you work <input name="regions" value="{{ supplier.regions or '' }}" placeholder="e.g. Wales, UK-wide"></label>
+  <label class="inline"><input type="checkbox" name="publish" value="1" {{ 'checked' if supplier.published_at }}> Publish my profile in the open directory</label>
+  <label class="inline"><input type="checkbox" name="agree" value="1" {{ 'checked' if supplier.licence_accepted_at }}> I agree my published profile is shared as open data under <a href="{{ licence.url }}" rel="noopener license">CC BY-SA 4.0</a>. Copies already downloaded can't be recalled if I unpublish later.</label>
+  <button class="btn small">Save</button>
+</form>
+{% endblock %}
 {% block content %}
 <p class="eyebrow">Supplier view</p>
 <h1>{{ supplier.name }}</h1>
 <p class="muted">Working with {{ charities | length }} charit{{ 'y' if charities | length == 1 else 'ies' }} on Supplier Check-Up: {{ charities | map(attribute='name') | join(', ') }}</p>
 
+{% if welcome %}<div class="card notice-ok">Your profile is set up. Next: answer the shared questions below, add your evidence, then publish your profile if you'd like to appear in the directory.</div>{% endif %}
 <h2>Questions waiting for you <span class="muted">({{ inbox | length }})</span></h2>
 {% if not inbox %}<p class="ok-text">Nothing outstanding. Every charity can see your answers.</p>{% endif %}
 {% for item in inbox %}{% set q = item.q %}
@@ -79,4 +104,28 @@
   </details>
 </article>
 {% else %}<p class="muted">No answers yet.</p>{% endfor %}
+
+{% if pool %}
+<h2 id="pool">Shared question pool <span class="muted">({{ pool | length }} not answered yet)</span></h2>
+<p class="small muted">Questions most charities ask. Answer them now, once, and every charity that works with you, now or later, sees the answer.</p>
+{% for q in pool %}
+<details class="q compact"><summary><span class="badge topic">{{ q.topic }}</span> {{ q.text }}</summary>
+  {% if q.good %}<p class="small muted"><strong>A good answer looks like:</strong> {{ q.good }}</p>{% endif %}
+  <form method="post" action="/s/{{ supplier.id }}/answer">
+    <input type="hidden" name="question_id" value="{{ q.id }}"><input type="hidden" name="scope" value="baseline">
+    <textarea name="body" rows="3" required></textarea><button class="btn small">Answer once, for everyone</button>
+  </form>
+</details>
+{% endfor %}
+{% endif %}
+
+<h2 id="publish">Your public profile</h2>
+<form class="card" method="post" action="/s/{{ supplier.id }}/publish">
+  {% if supplier.published_at %}<p class="ok-text">Published in the <a href="/directory">open directory</a>: <a href="/suppliers/{{ supplier.id }}">see your public profile</a>.</p>{% endif %}
+  <p class="small">A public profile shows your evidence status (not the documents) and your answers shared with every charity. Answers for one charity, and who your customers are, stay private.</p>
+  <label>Where you work <input name="regions" value="{{ supplier.regions or '' }}" placeholder="e.g. Wales, UK-wide"></label>
+  <label class="inline"><input type="checkbox" name="publish" value="1" {{ 'checked' if supplier.published_at }}> Publish my profile in the open directory</label>
+  <label class="inline"><input type="checkbox" name="agree" value="1" {{ 'checked' if supplier.licence_accepted_at }}> I agree my published profile is shared as open data under <a href="{{ licence.url }}" rel="noopener license">CC BY-SA 4.0</a>. Copies already downloaded can't be recalled if I unpublish later.</label>
+  <button class="btn small">Save</button>
+</form>
 {% endblock %}

@@ -413,10 +413,17 @@ def supplier_home(request: Request, sid: int):
             (sid,),
         ).fetchall()
         ev = supplier_evidence(conn, sid)
+        # the shared pool: baseline questions this supplier hasn't answered yet, asked or not
+        pool = conn.execute(
+            "SELECT q.* FROM questions q WHERE q.raised_by IS NULL AND NOT EXISTS (SELECT 1 FROM answers a "
+            "WHERE a.supplier_id = ? AND a.question_id = q.id AND a.charity_id IS NULL) "
+            "AND q.id NOT IN (SELECT question_id FROM requests WHERE supplier_id = ?) ORDER BY q.id", (sid, sid),
+        ).fetchall()
     return render(
         request, "supplier.html",
         supplier=supplier, inbox=list(inbox.values()), answered=answered,
-        charities=charities, evidence=ev, kinds=EVIDENCE_KINDS,
+        charities=charities, evidence=ev, kinds=EVIDENCE_KINDS, pool=pool,
+        welcome=request.query_params.get("welcome") == "1", licence=LICENCE,
     )
 
 
@@ -547,3 +554,158 @@ def evidence_file(eid: int):
     if not row["stored_name"]:
         raise HTTPException(404)
     return FileResponse(db.UPLOAD_DIR / row["stored_name"], filename=row["filename"])
+
+
+# ---------- open trust layer (docs/open-trust.md) ----------
+# Everything below is public. It only ever reads what an organisation chose to
+# publish, and never: private verdicts or notes, tailored answers, which charity
+# asked what, contact details, or evidence files.
+
+LICENCE = {
+    "name": "Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Supplier Check-Up open trust data, contributed by the suppliers and charities listed",
+}
+
+
+def public_supplier(conn, s) -> dict:
+    """The public facts about a published supplier: evidence status, not documents."""
+    ev = supplier_evidence(conn, s["id"])
+    kinds = {e["kind"] for e in ev if e["status"] != "expired"}
+    answers = conn.execute(
+        "SELECT q.key, q.topic, q.text, a.body, a.answered_at FROM answers a JOIN questions q ON q.id = a.question_id "
+        "WHERE a.supplier_id = ? AND a.charity_id IS NULL AND q.raised_by IS NULL ORDER BY q.id", (s["id"],),
+    ).fetchall()
+    total = conn.execute("SELECT COUNT(*) FROM questions WHERE raised_by IS NULL").fetchone()[0]
+    return {
+        "id": s["id"], "name": s["name"], "services": s["services"], "regions": s["regions"],
+        "published_at": s["published_at"][:10], "self_signed_up": bool(s["self_signed_up"]),
+        "verification": "self-declared",  # domain / company-number checks are planned
+        "evidence": [{"type": e["label"], "status": e["status"], "issued": e["issued"], "expires": e["expires"],
+                      "reference": e["ref"]} for e in ev],
+        "cyber_essentials": bool(kinds & {"cyber_essentials", "cyber_essentials_plus"}),
+        "cyber_essentials_plus": "cyber_essentials_plus" in kinds,
+        "backup_test": "backup_test" in kinds,
+        "answers": [dict(a) for a in answers], "answered": len(answers), "questions": total,
+    }
+
+
+def published_suppliers(conn) -> list[dict]:
+    rows = conn.execute("SELECT * FROM suppliers WHERE published_at IS NOT NULL ORDER BY name").fetchall()
+    return [public_supplier(conn, s) for s in rows]
+
+
+@app.get("/directory")
+def directory(request: Request, service: str = "", region: str = "", ce: str = ""):
+    with db.connect() as conn:
+        rows = published_suppliers(conn)
+    def match(s):
+        return ((not service or service.lower() in (s["services"] or "").lower())
+                and (not region or region.lower() in (s["regions"] or "").lower())
+                and (ce != "any" or s["cyber_essentials"]) and (ce != "plus" or s["cyber_essentials_plus"]))
+    # transparent order: most complete first (answers + current evidence), then name. Nobody can pay to rank.
+    results = sorted(filter(match, rows), key=lambda s: (-(s["answered"] + 2 * len([e for e in s["evidence"] if e["status"] != "expired"])), s["name"]))
+    return render(request, "directory.html", results=results, service=service, region=region, ce=ce, licence=LICENCE)
+
+
+@app.get("/suppliers/{sid}")
+def supplier_public(request: Request, sid: int):
+    with db.connect() as conn:
+        s = one(conn, "SELECT * FROM suppliers WHERE id = ? AND published_at IS NOT NULL", sid)
+        p = public_supplier(conn, s)
+    return render(request, "supplier_public.html", p=p, licence=LICENCE)
+
+
+def trust_centre(conn, charity) -> dict:
+    links = conn.execute(
+        "SELECT s.* FROM links l JOIN suppliers s ON s.id = l.supplier_id WHERE l.charity_id = ? ORDER BY s.name",
+        (charity["id"],)).fetchall()
+    items = []
+    for s in links:
+        ev = supplier_evidence(conn, s["id"])
+        current = {e["kind"] for e in ev if e["status"] != "expired"}
+        items.append({
+            # a supplier is named only if the charity chose to AND the supplier has published its profile
+            "name": s["name"] if charity["trust_names_suppliers"] and s["published_at"] else None,
+            "id": s["id"] if charity["trust_names_suppliers"] and s["published_at"] else None,
+            "cyber_essentials": bool(current & {"cyber_essentials", "cyber_essentials_plus"}),
+            "backup_test": "backup_test" in current,
+            "expires": min((e["expires"] for e in ev if e["kind"] in ("cyber_essentials", "cyber_essentials_plus")
+                            and e["status"] != "expired" and e["expires"]), default=None),
+        })
+    return {"charity": charity["name"], "published_at": charity["trust_published_at"][:10],
+            "suppliers": items, "certified": sum(i["cyber_essentials"] for i in items),
+            "backups": sum(i["backup_test"] for i in items)}
+
+
+@app.get("/trust/{cid}")
+def trust_public(request: Request, cid: int):
+    with db.connect() as conn:
+        c = one(conn, "SELECT * FROM charities WHERE id = ? AND trust_published_at IS NOT NULL", cid)
+        t = trust_centre(conn, c)
+    return render(request, "trust.html", t=t, cid=cid, checked=date.today().isoformat(), licence=LICENCE)
+
+
+@app.post("/c/{cid}/trust")
+def trust_settings(request: Request, cid: int, publish: str = Form(""), name_suppliers: str = Form("")):
+    with db.connect() as conn:
+        old = one(conn, "SELECT trust_published_at, trust_names_suppliers FROM charities WHERE id = ?", cid)
+        new_pub = (old["trust_published_at"] or db.now()) if publish else None
+        conn.execute("UPDATE charities SET trust_published_at = ?, trust_names_suppliers = ? WHERE id = ?",
+                     (new_pub, 1 if name_suppliers else 0, cid))
+        db.audit(conn, f"charity:{cid}", "update", "trust_centre", cid,
+                 before={"published": bool(old["trust_published_at"]), "names_suppliers": bool(old["trust_names_suppliers"])},
+                 after={"published": bool(new_pub), "names_suppliers": bool(name_suppliers)}, ip=ip(request))
+    return back(f"/c/{cid}#trust")
+
+
+@app.post("/s/{sid}/publish")
+def supplier_publish(request: Request, sid: int, publish: str = Form(""), agree: str = Form(""), regions: str = Form("")):
+    with db.connect() as conn:
+        old = one(conn, "SELECT published_at, regions FROM suppliers WHERE id = ?", sid)
+        if publish and not agree:
+            raise HTTPException(400, "Publishing needs your agreement to the CC BY-SA 4.0 licence")
+        pub = (old["published_at"] or db.now()) if publish else None
+        conn.execute("UPDATE suppliers SET published_at = ?, regions = ?, licence_accepted_at = COALESCE(licence_accepted_at, ?) WHERE id = ?",
+                     (pub, regions.strip() or old["regions"], db.now() if publish else None, sid))
+        db.audit(conn, f"supplier:{sid}", "update", "supplier_profile", sid,
+                 before={"published": bool(old["published_at"]), "regions": old["regions"]},
+                 after={"published": bool(pub), "regions": regions.strip() or old["regions"],
+                        "licence": "CC BY-SA 4.0" if pub else None}, ip=ip(request))
+    return back(f"/s/{sid}#publish")
+
+
+@app.get("/join")
+def join_form(request: Request):
+    return render(request, "join.html")
+
+
+@app.post("/join")
+def join(request: Request, name: str = Form(...), services: str = Form(""), regions: str = Form(""),
+         contact_email: str = Form("")):
+    if not name.strip():
+        raise HTTPException(400, "Company name required")
+    row = {"name": name.strip()[:120], "services": services.strip()[:200], "regions": regions.strip()[:120],
+           "contact_email": contact_email.strip()[:200]}
+    with db.connect() as conn:
+        sid = conn.execute(
+            "INSERT INTO suppliers (name, services, regions, contact_email, self_signed_up) "
+            "VALUES (:name, :services, :regions, :contact_email, 1)", row).lastrowid
+        db.audit(conn, f"supplier:{sid}", "create", "supplier", sid, after={**row, "self_signed_up": True}, ip=ip(request))
+    return back(f"/s/{sid}?welcome=1")
+
+
+@app.get("/open-data.json")
+def open_data():
+    """The open trust layer as one dated, licensed download."""
+    with db.connect() as conn:
+        suppliers = published_suppliers(conn)
+        questions = [dict(r) for r in conn.execute(
+            "SELECT key, topic, text, why, good, red, ncsc FROM questions WHERE raised_by IS NULL ORDER BY id")]
+        trusts = [trust_centre(conn, c) for c in conn.execute(
+            "SELECT * FROM charities WHERE trust_published_at IS NOT NULL ORDER BY name").fetchall()]
+    for t in trusts:  # unnamed suppliers stay unnamed in the data too
+        t["suppliers"] = [{k: v for k, v in i.items() if v is not None or k not in ("name", "id")} for i in t["suppliers"]]
+    return {"licence": LICENCE, "generated": db.utcnow(), "note": "Demo data: every organisation here is fictional.",
+            "verification": "Supplier facts are self-declared unless marked verified. Verification is planned.",
+            "suppliers": suppliers, "question_bank": questions, "trust_centres": trusts}

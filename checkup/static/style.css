@@ -146,3 +146,9 @@ ul.plain li { margin: .3rem 0; }
 .badge.bad { background: var(--bad-bg); color: var(--bad); }
 .contact-line { margin: -.3rem 0 1rem; display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; }
 .mono { font-family: ui-monospace, monospace; }
+.notice-ok { border-left: 4px solid var(--ok); }
+.licence { margin-top: 2rem; }
+label.inline { display: flex; gap: .5rem; align-items: flex-start; font-weight: normal; }
+.listing { margin-bottom: .8rem; }
+.listing h2, .card.gap h2 { margin-top: 0; }
+.listing p { margin: .3rem 0; }

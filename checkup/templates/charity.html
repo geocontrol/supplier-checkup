@@ -28,6 +28,15 @@
 {% endfor %}
 </div>
 
+<h2 id="trust">Your Trust Centre</h2>
+<form class="card" method="post" action="/c/{{ charity.id }}/trust">
+  <p class="small">A public page showing donors, funders and partners that your IT suppliers hold current certifications. It's built from their evidence and updates itself when a certificate expires. Your private verdicts and notes are never shown.</p>
+  {% if charity.trust_published_at %}<p class="ok-text">Published: <a href="/trust/{{ charity.id }}">see your Trust Centre</a>.</p>{% endif %}
+  <label class="inline"><input type="checkbox" name="publish" value="1" {{ 'checked' if charity.trust_published_at }}> Publish our Trust Centre</label>
+  <label class="inline"><input type="checkbox" name="name_suppliers" value="1" {{ 'checked' if charity.trust_names_suppliers }}> Name our suppliers (only those who've published their own profile). Leaving names off makes it harder for anyone to impersonate them.</label>
+  <button class="btn small">Save</button>
+</form>
+
 <h2>Add a supplier</h2>
 <div class="grid2">
   {% if others %}

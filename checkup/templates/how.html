@@ -114,8 +114,24 @@
   </ol></details>
 </section>
 
+<section class="how" id="open">
+  <h2>9. An open layer of trust data</h2>
+  <p>Built today as a thin working slice: <a href="/directory">find a supplier</a>, <a href="/trust/1">a Trust Centre</a>, <a href="/join">list your company</a>, <a href="/open-data.json">the open data</a>. Scope: <code>docs/open-trust.md</code>.</p>
+  <figure class="card diagram">{{ d['open-trust'] }}</figure>
+  <details class="steps"><summary>The steps in words</summary>
+  <ol>
+    <li>Everything starts private. A supplier, invited or signed up directly, adds evidence and answers the shared question pool once.</li>
+    <li>A supplier can publish a profile, after agreeing it is shared as open data under CC BY-SA 4.0. The profile shows evidence status (not documents) and answers shared with every charity. It then appears in the directory.</li>
+    <li>The directory lists published suppliers by service, region and certification. Facts and dates, not ratings; ordered by completeness, never by payment or by charities' private verdicts. Listed, not endorsed.</li>
+    <li>A charity can publish a Trust Centre built from its suppliers' evidence. It updates itself when a certificate expires. It names a supplier only if the charity chooses to and the supplier has published its own profile; otherwise it says "IT supplier 1", which makes impersonation harder.</li>
+    <li>All published data is in one dated, licensed download. Never published: verdicts and notes, tailored answers, who asked what, contact details, documents.</li>
+    <li>Every publish and unpublish is recorded in the audit log.</li>
+    <li><em>Planned:</em> verifying domains and company numbers, reporting a misleading listing, and a read-only API.</li>
+  </ol></details>
+</section>
+
 <section class="how">
-  <h2>9. Accounts are secure from day one <span class="tagp">PLANNED</span></h2>
+  <h2>10. Accounts are secure from day one <span class="tagp">PLANNED</span></h2>
   <p>Once suppliers and charities have real accounts, these are built in rather than added later. They come from the service rules every project in this workspace follows.</p>
   <div class="grid2">
     <div class="card"><h3>Login alerts</h3><p>An email when someone signs in from a new device, with a "This wasn't me" link that signs the account out everywhere. It can be switched off for demos, but the design is ready for it.</p></div>

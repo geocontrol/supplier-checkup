@@ -97,3 +97,48 @@ def test_audit_entries_mask_emails(client, q):
     client.post("/c/1/suppliers", data={"name": "Test Co", "contact_email": "jo@test.example"})
     (after,), = q("SELECT after FROM audit WHERE record_type = 'supplier' AND action = 'create'")
     assert "j***@test.example" in after and "jo@test.example" not in after
+
+
+# ---------- open trust layer: only what was published, nothing private
+
+def test_open_data_never_contains_private_data(client):
+    client.post("/c/1/s/1/assess", data={"question_id": 1, "verdict": "concern", "note": "PRIVATE-NOTE"})
+    answer(client, 1, 3, "TAILORED-SECRET", scope="2")
+    for url in ("/open-data.json", "/directory", "/suppliers/1", "/trust/1"):
+        body = client.get(url).text
+        for secret in ("PRIVATE-NOTE", "TAILORED-SECRET", "help@larkspur.example", "h***@larkspur.example", "concern"):
+            assert secret not in body, (url, secret)
+
+
+def test_unpublished_profiles_and_trust_centres_are_not_public(client):
+    assert client.get("/suppliers/2").status_code == 404
+    assert client.get("/trust/2").status_code == 404
+    data = client.get("/open-data.json").json()
+    assert {s["name"] for s in data["suppliers"]} == {"Larkspur IT Support", "Oakfield Digital Co-op"}
+    assert "CC BY-SA 4.0" in data["licence"]["name"]
+
+
+def test_trust_centre_names_suppliers_only_with_both_consents(client):
+    assert "Larkspur" not in client.get("/trust/1").text.split("<main>")[1]  # charity hasn't opted in
+    client.post("/c/1/trust", data={"publish": "1", "name_suppliers": "1"})
+    page = client.get("/trust/1").text.split("<main>")[1]
+    assert "Larkspur IT Support" in page          # published its profile
+    assert "Copperbeech" not in page              # hasn't, so stays unnamed
+
+
+def test_publishing_needs_licence_agreement_and_is_audited(client, q):
+    assert client.post("/s/2/publish", data={"publish": "1"}).status_code == 400
+    assert client.get("/suppliers/2").status_code == 404
+    client.post("/s/2/publish", data={"publish": "1", "agree": "1"})
+    assert client.get("/suppliers/2").status_code == 200
+    assert q("SELECT actor FROM audit WHERE record_type = 'supplier_profile'") == [("supplier:2",)]
+    client.post("/s/2/publish", data={})  # unpublish
+    assert client.get("/suppliers/2").status_code == 404
+
+
+def test_self_sign_up_is_private_until_published(client, q):
+    r = client.post("/join", data={"name": "New Co", "services": "Websites", "contact_email": "a@new.example"})
+    sid = int(r.headers["location"].split("/")[2].split("?")[0])
+    assert client.get(f"/suppliers/{sid}").status_code == 404
+    assert "New Co" not in client.get("/directory").text.split("<main>")[1]
+    assert "Shared question pool" in client.get(f"/s/{sid}").text

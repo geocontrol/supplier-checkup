@@ -359,9 +359,45 @@ def board_report() -> Diagram:
     return d
 
 
+def open_trust() -> Diagram:
+    d = Diagram("open-trust", 960, 400, "The open trust layer: public by choice, private by default",
+                "Two layers. The private layer holds each charity's verdicts and notes, tailored answers, which "
+                "charity asked what, contact details and evidence documents; none of it is ever published. A "
+                "supplier who agrees to the CC BY-SA 4.0 licence publishes a profile: evidence status and answers "
+                "shared with every charity. A charity can publish a Trust Centre built from its suppliers' evidence, "
+                "naming suppliers only if both agree. Published data appears in the directory, on Trust Centre "
+                "pages and in one open data download. Suppliers can also sign up directly and answer the shared "
+                "question pool. Planned: verification of domains and company numbers, reporting misleading "
+                "listings, and an API.")
+    d.parts.append('<rect class="lane" x="0" y="0" width="960" height="190"/>')
+    d.text(20, 26, "Public, opt-in, CC BY-SA 4.0", "t-head", anchor="start")
+    d.parts.append('<rect class="lane alt" x="0" y="190" width="960" height="210"/>')
+    d.text(20, 216, "Private, always", "t-head", anchor="start")
+    d.box(30, 50, 200, 60, "Directory: find an\nIT supplier", "ok")
+    d.box(260, 50, 200, 60, "Supplier public\nprofile", "ok")
+    d.box(490, 50, 200, 60, "Charity Trust Centre", "ok")
+    d.box(720, 50, 210, 60, "open-data.json\n(dated, licensed)", "ok")
+    d.box(260, 126, 200, 48, "Verification badges", planned=True)
+    d.box(720, 126, 210, 48, "Read-only API", planned=True)
+    d.box(30, 126, 200, 48, "Report a listing", planned=True)
+    d.arrow((260, 80), (232, 80)); d.arrow((460, 80), (488, 80)); d.arrow((690, 80), (718, 80))
+    d.box(30, 240, 200, 60, "Supplier signs up\nor is invited")
+    d.box(260, 240, 200, 60, "Evidence + answers\nfor every charity")
+    d.box(490, 240, 200, 60, "Charity's suppliers\n+ their evidence")
+    d.box(720, 240, 210, 130, "Never published:\nverdicts and notes,\ntailored answers, who\nasked what, contact\ndetails, documents", "bad")
+    d.arrow((230, 270), (258, 270))
+    d.arrow((360, 240), (360, 112), label="supplier publishes + agrees licence", at=(360, 205))
+    d.arrow((590, 240), (590, 112), label="charity publishes", at=(590, 205))
+    d.text(130, 330, "Every publish or unpublish is", "t-muted")
+    d.text(130, 348, "recorded in the audit log", "t-muted")
+    d.text(475, 330, "Trust Centre names a supplier only if", "t-muted")
+    d.text(475, 348, "the charity AND the supplier agree", "t-muted")
+    return d
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    for make in (ask_once, invite_first, invite_after, question_flow, evidence_life, audit_trail, file_cleanup, board_report):
+    for make in (ask_once, invite_first, invite_after, question_flow, evidence_life, audit_trail, file_cleanup, board_report, open_trust):
         d = make()
         (OUT / f"{d.name}.svg").write_text(d.svg(), encoding="utf-8")
         print(f"wrote {d.name}.svg")

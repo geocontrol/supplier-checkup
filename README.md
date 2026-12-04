@@ -10,6 +10,7 @@ Small charities depend on outside IT providers but don't know what to ask. Here,
 - How it works, with flow diagrams and the invite/account design: `docs/flows.md` (also in the app at `/how-it-works`)
 - Possible enhancements checklist: `docs/enhancements.md`
 - Retention schedule: `docs/retention.md`
+- **Open trust layer** (`docs/open-trust.md`): a public **directory** of IT suppliers (`/directory`), supplier **sign-up** (`/join`) with a shared question pool, charity **Trust Centres** (`/trust/{id}`), and all published data as **open data under CC BY-SA 4.0** (`/open-data.json`). Publishing is opt-in, needs licence agreement and is audited; private verdicts, tailored answers, emails and documents are never published
 - **Board report** (`/c/{id}/report`): one page per charity for trustees' papers, actions first. Prints to A4 or PDF
 - Decisions: `docs/decisions.md`
 - 3-minute demo: `docs/demo-script.md`
@@ -25,7 +26,7 @@ FastAPI + Jinja + SQLite (`data/checkup.db`, created and seeded with **fictional
 ```bash
 uv run pytest -q
 ```
-11 tests of the rules that matter most, run against a throwaway database: no answer or verdict leaks between charities, a supplier can't answer for a charity it doesn't serve, every change is audited and the audit log can't be edited, files are deleted with their records and on reset, and emails stay masked until an audited reveal.
+16 tests of the rules that matter most, run against a throwaway database: no answer or verdict leaks between charities, a supplier can't answer for a charity it doesn't serve, every change is audited and the audit log can't be edited, files are deleted with their records and on reset, emails stay masked until an audited reveal, and the open data layer never publishes anything private.
 
 ## Layout
 ```
@@ -42,8 +43,10 @@ Sister project: **trustee-guide** (Trustee Onboarding Guide). Its duties 4 and 5
 ## Licence
 MIT, see `LICENSE`. That covers the code and our own content, including the question bank and guidance. The NCSC supplier assurance questions are only linked to, not copied.
 
+**Open data** published through the open trust layer (supplier profiles, answers, the question bank, Trust Centres) is licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) by each publisher, who agrees to this before publishing. The MIT licence covers the code.
+
 ## Status against the service rules
-Rules: `../CLAUDE.md` (hack-day workspace). Status at 14:12, 4 Dec 2026:
+Rules: `../CLAUDE.md` (hack-day workspace). Status at 14:47, 4 Dec 2026:
 
 | Rule | Status | Gap |
 |---|---|---|
@@ -53,7 +56,7 @@ Rules: `../CLAUDE.md` (hack-day workspace). Status at 14:12, 4 Dec 2026:
 | 1.3 Media and temp cleanup | partial | Reset clears `data/uploads/` ✓. Replacing or removing evidence deletes its file, after the save commits ✓. A failed save deletes the file it wrote ✓. Orphan sweep (24-hour grace) runs on start-up ✓, **not yet on a daily schedule**. No temp files are written |
 | 1.4 Data masking | partial | Demo data is entirely fictional ✓. Contact emails masked on pages and in the audit log ✓. Showing one in full is a deliberate button, recorded in the audit log as `unmask` ✓ (with sign-in, it would also check permission). No export or erasure route yet |
 | 1.5 Cold storage archiving | ✗ | Not designed. A candidate is evidence that has expired, kept for history |
-| 2.1 Audit log | partial | Every create, update and delete writes an entry **in the same transaction** ✓: who (demo role), what (before → after, emails masked), when (UTC), where from (IP). Append-only, enforced by database triggers ✓. Charities see answer history ✓. Admin view at `/audit` ✓. Gaps: no real user or session ID until sign-in; failed attempts aren't recorded |
+| 2.1 Audit log | partial | Every create, update and delete (including supplier sign-up, publishing and unpublishing profiles and Trust Centres) writes an entry **in the same transaction** ✓: who (demo role), what (before → after, emails masked), when (UTC), where from (IP). Append-only, enforced by database triggers ✓. Charities see answer history ✓. Admin view at `/audit` ✓. Gaps: no real user or session ID until sign-in; failed attempts aren't recorded |
 | 2.2 Login alerts | ✗ | No accounts (role switcher). The invite and account flow is now **designed** in `docs/flows.md`, with the device registry, login events and notification service. Not built |
 | 2.3 Session timeouts | ✗ | No sessions |
 | 2.4 Activity history | ✗ | No sign-ins to show |

@@ -38,3 +38,11 @@ Answer history isn't a separate store: charities see earlier versions of an answ
 - **Export:** a supplier contact gets their row plus the audit entries where they are the actor. ◌
 - **Erasure:** the contact email is cleared. Audit entries keep the masked form, which can't identify the person on its own. ◌
 - **Requests are logged** in the audit log. ◌
+
+## Open trust layer (added 4 Dec 2026)
+| Data | Kept | Then |
+|---|---|---|
+| Published supplier profile | While published | Unpublishing removes it from the site and future downloads at once. *Planned:* auto-unpublish after 12 months without an update, warning at 11 months. Copies already downloaded under CC BY-SA can't be recalled; publishers are told this before agreeing |
+| Published Trust Centre | While published | Unpublishing removes the page at once |
+| Self-signed-up supplier (never published) | Same as other supplier records | *Planned:* delete after 90 days if the email is never confirmed |
+| `open-data.json` | Generated on request, not stored | — |

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_open.html" import licence_note, ce_badges %}
+{% block title %}{{ p.name }} · Supplier Check-Up{% endblock %}
+{% block content %}
+<p class="eyebrow"><a href="/directory">Find an IT supplier</a> › public profile</p>
+<h1>{{ p.name }}</h1>
+<p class="lead">{{ p.services }}</p>
+<p>{{ ce_badges(p) }}</p>
+<p class="small muted">Works in: {{ p.regions or 'not stated' }} · Published {{ p.published_at }}{% if p.self_signed_up %} · Joined Supplier Check-Up directly{% endif %}</p>
+
+<h2>Evidence</h2>
+<table class="ev"><thead><tr><th>Evidence</th><th>Reference</th><th>Expires</th><th>Status</th></tr></thead><tbody>
+{% for e in p.evidence %}<tr><td>{{ e.type }}</td><td>{{ e.reference or '—' }}</td><td>{{ e.expires or '—' }}</td><td><span class="badge ev-{{ e.status }}">{{ e.status | capitalize }}</span></td></tr>
+{% else %}<tr><td colspan="4" class="muted">None published.</td></tr>{% endfor %}
+</tbody></table>
+<p class="small muted">Documents themselves are only shared with charities the supplier works with.</p>
+
+<h2>Answers to the shared question bank <span class="muted">({{ p.answered }} of {{ p.questions }})</span></h2>
+{% for a in p.answers %}
+<article class="q compact"><div class="q-meta"><span class="badge topic">{{ a.topic }}</span></div>
+  <h4>{{ a.text }}</h4><blockquote class="answer">{{ a.body }}<footer>Answered {{ a.answered_at[:10] }}</footer></blockquote></article>
+{% else %}<p class="muted">No answers published yet.</p>{% endfor %}
+<p class="small muted">Only answers shared with every charity are public. Answers written for one charity stay private.</p>
+{{ licence_note(licence) }}
+{% endblock %}

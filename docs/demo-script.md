@@ -41,6 +41,11 @@ Everything shown is fictional: two made-up charities, two made-up suppliers.
 - Riverside's **Board report**: one page for trustees' papers. The concern you flagged in step 2 and the expired restore test are at the top, under "For the board to act on". "Print or save as PDF" makes it A4.
 - "This is how a trustee who isn't technical finds out what to ask at the next board meeting. The Trustee Guide's cyber page tells them to ask for it."
 
+### 5c. An open layer of trust (25s, optional) · `/directory`, `/trust/1`
+- The **directory**: suppliers who chose to publish, filtered by region and certification. "Facts and dates, not ratings. Nobody can pay to rank higher."
+- Riverside's **Trust Centre**: "1 of 2 suppliers holds current Cyber Essentials", built from evidence, updates itself. Suppliers aren't named by default, which makes them harder to impersonate.
+- Everything published is open data under **CC BY-SA 4.0**: `/open-data.json`. Private verdicts and tailored answers never leave the private layer, and there are tests for that.
+
 ### 6. Where it goes next (25s) · tab 6
 ![Invite first diagram](../checkup/static/diagrams/invite-first.svg)
 

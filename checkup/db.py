@@ -180,6 +180,19 @@ def init(reset: bool = False) -> None:
             print(f"orphan sweep: deleted {swept} file(s)")
 
 
+def migrate_open_trust(conn: sqlite3.Connection) -> None:
+    """Open trust layer columns (docs/open-trust.md). Publishing is opt-in, per organisation."""
+    sup = {r["name"] for r in conn.execute("PRAGMA table_info(suppliers)")}
+    for col, decl in [("regions", "TEXT"), ("published_at", "TEXT"), ("licence_accepted_at", "TEXT"),
+                      ("self_signed_up", "INTEGER NOT NULL DEFAULT 0")]:
+        if col not in sup:
+            conn.execute(f"ALTER TABLE suppliers ADD COLUMN {col} {decl}")
+    cha = {r["name"] for r in conn.execute("PRAGMA table_info(charities)")}
+    for col, decl in [("trust_published_at", "TEXT"), ("trust_names_suppliers", "INTEGER NOT NULL DEFAULT 0")]:
+        if col not in cha:
+            conn.execute(f"ALTER TABLE charities ADD COLUMN {col} {decl}")
+
+
 def sync_baseline(conn: sqlite3.Connection) -> None:
     """Bring the baseline question bank in a database up to date with questions.py.
 
@@ -187,6 +200,7 @@ def sync_baseline(conn: sqlite3.Connection) -> None:
     database without a reset. Matches on key; databases from before keys
     existed are matched once on the question text.
     """
+    migrate_open_trust(conn)
     cols = {r["name"] for r in conn.execute("PRAGMA table_info(questions)")}
     if "key" not in cols:
         conn.execute("ALTER TABLE questions ADD COLUMN key TEXT")
@@ -254,7 +268,23 @@ def seed(conn: sqlite3.Connection) -> None:
         4: "MFA is enforced on all Microsoft 365 accounts we manage, including our own admin accounts.",
         10: "You own your Microsoft 365 tenant and domain. We hold delegated admin access only, and our contract includes a 30-day handover plan.",
     }
-    audit(conn, "demo", "seed", "demo_data", after={"charities": 2, "suppliers": 2})
+    migrate_open_trust(conn)
+    conn.execute("UPDATE suppliers SET regions = 'London, South East England', published_at = ?, "
+                 "licence_accepted_at = ? WHERE id = 1", (ts, ts))
+    conn.execute("UPDATE suppliers SET regions = 'UK-wide' WHERE id = 2")
+    conn.execute(
+        "INSERT INTO suppliers (id, name, services, contact_email, regions, published_at, licence_accepted_at, self_signed_up) "
+        "VALUES (3, 'Oakfield Digital Co-op', 'Managed IT, Google Workspace, cyber training', 'hello@oakfield.example', "
+        "'Wales, North West England', ?, ?, 1)", (ts, ts))
+    conn.execute("INSERT INTO evidence (supplier_id, kind, title, ref, issued, expires, uploaded_at) VALUES "
+                 "(3, 'cyber_essentials_plus', 'Cyber Essentials Plus', 'DEMO-CEP-20931', ?, ?, ?)",
+                 (str(today - timedelta(days=90)), str(today + timedelta(days=275)), ts))
+    for qid, body in {2: "Yes, Cyber Essentials Plus (DEMO-CEP-20931), independently tested in September.",
+                      4: "2-step verification is enforced on every Google Workspace account we manage."}.items():
+        conn.execute("INSERT INTO answers (supplier_id, question_id, charity_id, body, answered_at) "
+                     "VALUES (3,?,NULL,?,?)", (qid, body, ts))
+    conn.execute("UPDATE charities SET trust_published_at = ? WHERE id = 1", (ts,))
+    audit(conn, "demo", "seed", "demo_data", after={"charities": 2, "suppliers": 3})
     # The backups answer has a history: Larkspur first answered in the summer, then
     # added its restore testing when the demo starts. Charities can see the earlier version.
     earlier = datetime.now(timezone.utc) - timedelta(days=150)

@@ -86,3 +86,11 @@ Rule numbers (R1.3, R2.1 …) point to the service rules in `../CLAUDE.md`. Flow
 - [ ] **Next** Publish the question bank and guide as a CAST Shared Digital Guide
 - [ ] **Later** Local infrastructure bodies (CVS, umbrella groups) sponsor their member charities and see anonymised, aggregate patterns, never individual verdicts
 - [ ] **Later** An open licence and a read-only API for the question bank
+
+## Open trust layer (requested 4 Dec 2026, afternoon)
+- [x] **Built (slice)** Supplier sign-up (`/join`) and the shared question pool on the supplier page
+- [x] **Built (slice)** Public supplier profiles and directory search by service, region and certification
+- [x] **Built (slice)** Charity Trust Centre, suppliers named only with both consents
+- [x] **Built (slice)** `open-data.json` under CC BY-SA 4.0, publish needs licence agreement, audited
+- [ ] **Next** Domain and company-number verification badges; report a listing
+- [ ] **Pilot** Read-only API, monthly snapshots, auto-unpublish after 12 months

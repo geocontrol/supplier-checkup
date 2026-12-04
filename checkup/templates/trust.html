@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_open.html" import licence_note %}
+{% block title %}Trust Centre · {{ t.charity }}{% endblock %}
+{% block content %}
+<p class="eyebrow">Trust Centre</p>
+<h1>{{ t.charity }}: how we look after our IT</h1>
+<p class="lead">We use {{ t.suppliers | length }} IT supplier{{ 's' if t.suppliers | length != 1 }}. <strong>{{ t.certified }} of {{ t.suppliers | length }}</strong> hold a current Cyber Essentials certificate, and <strong>{{ t.backups }}</strong> {{ 'has' if t.backups == 1 else 'have' }} a backup restore test from the last year.</p>
+<div class="grid2">
+{% for s in t.suppliers %}
+  <div class="card">
+    <h3>{% if s.name %}<a href="/suppliers/{{ s.id }}">{{ s.name }}</a>{% else %}IT supplier {{ loop.index }}{% endif %}</h3>
+    <ul class="plain">
+      <li>{% if s.cyber_essentials %}<span class="badge win">✓ Cyber Essentials</span> <span class="small muted">until {{ s.expires }}</span>{% else %}<span class="badge warn">No current Cyber Essentials</span>{% endif %}</li>
+      <li>{% if s.backup_test %}<span class="badge win">✓ Backup restore tested</span>{% else %}<span class="badge warn">No recent restore test</span>{% endif %}</li>
+    </ul>
+  </div>
+{% endfor %}
+</div>
+<p class="small muted">Built automatically from our suppliers' evidence on Supplier Check-Up, so it changes when a certificate expires. Checked {{ checked }}. {% if not t.suppliers or not t.suppliers[0].name %}Supplier names are not shown, which makes it harder for anyone to impersonate them.{% endif %} Facts are self-declared by suppliers; verification is <span class="tagp">PLANNED</span>.</p>
+{{ licence_note(licence) }}
+{% endblock %}

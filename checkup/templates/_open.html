@@ -1,0 +1,8 @@
+{% macro licence_note(licence) -%}
+<p class="small muted licence">Open data: published by each organisation under <a href="{{ licence.url }}" rel="noopener license">{{ licence.name }}</a>. Reuse it, credit the source, and share what you build on it under the same licence. <a href="/open-data.json">Download it all (JSON)</a>.</p>
+{%- endmacro %}
+{% macro ce_badges(p) -%}
+{% if p.cyber_essentials_plus %}<span class="badge win">Cyber Essentials Plus</span>{% elif p.cyber_essentials %}<span class="badge win">Cyber Essentials</span>{% else %}<span class="badge warn">No current Cyber Essentials</span>{% endif %}
+{% if p.backup_test %}<span class="badge win">Backup restore tested</span>{% endif %}
+<span class="badge" title="Domain and company number checks are planned">Self-declared</span>
+{%- endmacro %}
