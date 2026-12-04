@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import guidance %}
+{% from "_macros.html" import guidance, ncsc_tag %}
 {% block title %}Question guide · Supplier Check-Up{% endblock %}
 {% block content %}
 <h1>Questions to ask your IT supplier</h1>
@@ -20,11 +20,12 @@
   {% for q in qs %}
   <article class="q">
     <h3>{{ q.text }}</h3>
+    {{ ncsc_tag(q) }}
     {% if q.raised_by %}<span class="badge raised">Raised by {{ q.raised_by_name }}</span>{% endif %}
     {{ guidance(q, open=true) }}
   </article>
   {% endfor %}
 </section>
 {% endfor %}
-<p class="muted small">Based on the Cyber Essentials controls and NCSC guidance for small organisations, rewritten in plain English for the hack day.</p>
+<p class="muted small">Based on the Cyber Essentials controls and NCSC guidance for small organisations, rewritten in plain English for the hack day. Each question is tagged with the area of the <a href="{{ ncsc_url }}">NCSC's supplier assurance questions</a> it covers.</p>
 {% endblock %}

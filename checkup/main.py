@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from . import db
-from .questions import EVIDENCE_KINDS
+from .questions import EVIDENCE_KINDS, NCSC_SUPPLIER_QUESTIONS_URL
 
 HERE = Path(__file__).resolve().parent
 MAX_UPLOAD = 10 * 1024 * 1024
@@ -20,6 +20,7 @@ KIND_LABELS = dict(EVIDENCE_KINDS)
 app = FastAPI(title="Supplier Check-Up")
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 templates = Jinja2Templates(directory=HERE / "templates")
+templates.env.globals["ncsc_url"] = NCSC_SUPPLIER_QUESTIONS_URL
 db.init()
 
 

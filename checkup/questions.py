@@ -5,6 +5,10 @@ the plain question to ask, why it matters, what a good answer sounds like, and
 what should worry you.
 """
 
+# Each question maps to an area of the NCSC's supplier assurance questions, so
+# a charity can see the plain-English bank lines up with government guidance.
+NCSC_SUPPLIER_QUESTIONS_URL = "https://www.ncsc.gov.uk/guidance/supplier-assurance-questions"
+
 EVIDENCE_KINDS = [
     ("cyber_essentials", "Cyber Essentials"),
     ("cyber_essentials_plus", "Cyber Essentials Plus"),
@@ -16,9 +20,12 @@ EVIDENCE_KINDS = [
     ("dpa", "Data processing agreement"),
 ]
 
+# key: stable id for syncing the bank into existing databases; never change it
 BASELINE_QUESTIONS = [
     {
         "topic": "Backups",
+        "key": "backups-restore",
+        "ncsc": "Incidents and recovery",
         "text": "When did you last test restoring our data from a backup, and what happened?",
         "why": "Backups that have never been restored often fail at the moment you need them, such as after ransomware, an accidental deletion or a stolen laptop. Taking backups is only half the job.",
         "good": "A restore was tested in the last three months, with a written result. At least one copy is kept separately or offline so ransomware can't reach it. They can tell you how long a full restore would take.",
@@ -26,6 +33,8 @@ BASELINE_QUESTIONS = [
     },
     {
         "topic": "Accreditation",
+        "key": "accreditation",
+        "ncsc": "Contract and certifications",
         "text": "Do you hold Cyber Essentials or Cyber Essentials Plus, and does it cover the services you provide to us?",
         "why": "Cyber Essentials is the UK government-backed baseline for basic security controls. It is quick to check and many funders and contracts now expect it.",
         "good": "A current certificate whose scope includes the systems that hold your data. You can check the certificate on the IASME register.",
@@ -33,6 +42,8 @@ BASELINE_QUESTIONS = [
     },
     {
         "topic": "Updates",
+        "key": "updates",
+        "ncsc": "Protecting their network",
         "text": "How quickly do you install security updates on our laptops, servers and network equipment?",
         "why": "Most attacks use weaknesses that already have a fix. Unsupported software never gets fixed at all.",
         "good": "Critical and high-risk updates are installed within 14 days (the Cyber Essentials standard), mostly automatically, and they can show you a report. Nothing out of support is still in use.",
@@ -40,6 +51,8 @@ BASELINE_QUESTIONS = [
     },
     {
         "topic": "Access",
+        "key": "mfa",
+        "ncsc": "Protecting their network",
         "text": "Is multi-factor authentication (MFA) switched on for all our email and admin accounts?",
         "why": "Stolen or guessed passwords are the most common way into a charity's email. MFA, a code or app prompt on top of the password, stops most of these attacks.",
         "good": "Yes, for every user and every admin account, including the supplier's own accounts that manage your systems.",
@@ -47,6 +60,8 @@ BASELINE_QUESTIONS = [
     },
     {
         "topic": "Access",
+        "key": "supplier-access",
+        "ncsc": "Protecting their network",
         "text": "Who at your company can access our systems, and how is that access removed when they leave?",
         "why": "Your IT provider usually holds the keys to everything. You should know who has them.",
         "good": "Named individuals with their own accounts, protected by MFA and logged. Access is removed the day someone leaves, and they can tell you how they check.",
@@ -54,6 +69,8 @@ BASELINE_QUESTIONS = [
     },
     {
         "topic": "Access",
+        "key": "leavers",
+        "ncsc": None,
         "text": "What happens to accounts when one of our staff or volunteers leaves?",
         "why": "Accounts left open after people leave are an easy way in, and a data protection risk.",
         "good": "A simple leaver process: accounts are disabled the same day you ask, files are handed over, and accounts are reviewed regularly (for example every quarter).",
@@ -61,6 +78,8 @@ BASELINE_QUESTIONS = [
     },
     {
         "topic": "Incidents",
+        "key": "incident-response",
+        "ncsc": "Incidents and recovery",
         "text": "If we are hacked or hit by ransomware, what will you do, how quickly, and what will it cost us?",
         "why": "The first hours matter. You don't want to be negotiating response times and charges in the middle of a crisis.",
         "good": "A written incident plan, an out-of-hours contact, response times in the contract, clear charges, and they know you may need to report to the ICO within 72 hours.",
@@ -68,6 +87,8 @@ BASELINE_QUESTIONS = [
     },
     {
         "topic": "Data",
+        "key": "data-location",
+        "ncsc": "Offshoring and personal data",
         "text": "Where is our data stored, and which other companies can access it?",
         "why": "Under UK GDPR, your charity is responsible for personal data even when a supplier holds it.",
         "good": "Stored in the UK or another country with adequate protection. A list of subcontractors (sub-processors). A data processing agreement in your contract.",
@@ -75,6 +96,8 @@ BASELINE_QUESTIONS = [
     },
     {
         "topic": "Supply chain",
+        "key": "supply-chain",
+        "ncsc": "Contract and certifications",
         "text": "Which other companies do you rely on to deliver our service, and how do you check their security?",
         "why": "Many attacks come through a supplier's supplier, such as remote-management tools or cloud hosting. Your risk includes theirs.",
         "good": "They can name their key providers and explain how they check them, for example by requiring Cyber Essentials or ISO 27001.",
@@ -82,6 +105,8 @@ BASELINE_QUESTIONS = [
     },
     {
         "topic": "Exit",
+        "key": "exit",
+        "ncsc": "Contract and certifications",
         "text": "If we leave you, how do we get our data, passwords and admin access back?",
         "why": "Some charities find their supplier owns their Microsoft 365 or Google admin account, or their domain name, which makes leaving very hard.",
         "good": "A documented handover. Your charity owns the admin accounts and the domain name, and the supplier is just given access to them.",
@@ -89,6 +114,8 @@ BASELINE_QUESTIONS = [
     },
     {
         "topic": "Monitoring",
+        "key": "monitoring",
+        "ncsc": "Protecting their network",
         "text": "How would you know if someone was attacking our systems right now?",
         "why": "Antivirus alone isn't enough. Someone needs to be watching for warning signs and acting on them.",
         "good": "Security software is monitored centrally, alerts are reviewed by a person, and they can give a recent example of something they caught.",
@@ -96,9 +123,30 @@ BASELINE_QUESTIONS = [
     },
     {
         "topic": "Insurance",
+        "key": "insurance",
+        "ncsc": None,
         "text": "Do you have professional indemnity and cyber insurance that would cover a mistake of yours affecting us?",
         "why": "If a supplier's error causes a breach, you need to know they can pay to put it right.",
         "good": "Current professional indemnity and cyber insurance, with cover levels they will share.",
         "red": "No insurance, or they won't tell you.",
     },
+    {
+        "key": "breaches",
+        "ncsc": "Incidents and recovery",
+        "topic": "Incidents",
+        "text": "Have you had any security breaches in the last three years that we should know about, and what did you change afterwards?",
+        "why": "A supplier that has had an incident isn't automatically a bad choice, but one that hides it is. How they handled it, and what they changed, tells you a lot.",
+        "good": "An honest answer: either none, or a short account of what happened, how quickly affected customers were told, and what changed as a result.",
+        "red": "Evasive answers or \"we can't discuss that\". Finding out about a breach from someone else.",
+    },
+    {
+        "key": "devices",
+        "ncsc": "Protecting data",
+        "topic": "Devices",
+        "text": "Are our laptops and phones encrypted, and how do you wipe or destroy old devices and disks?",
+        "why": "Lost and stolen laptops are one of the most common ways charities lose personal data. Old devices sold or recycled without being wiped can leak years of records.",
+        "good": "Encryption (such as BitLocker or FileVault) is switched on and checked on every device they manage. Lost devices can be wiped remotely. Old disks are wiped or destroyed, with a certificate to prove it.",
+        "red": "Only some devices are encrypted. No remote wipe. Old laptops are passed on or recycled with no record of wiping.",
+    },
 ]
+

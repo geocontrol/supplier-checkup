@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import ev_badge, guidance %}
+{% from "_macros.html" import ev_badge, guidance, ncsc_tag %}
 {% block title %}{{ supplier.name }} · {{ charity.name }}{% endblock %}
 {% block content %}
 <p class="eyebrow"><a href="/c/{{ charity.id }}">{{ charity.name }}</a> › IT supplier</p>
@@ -42,6 +42,7 @@
     <div class="q-meta">
       <span class="badge topic">{{ q.topic }}</span>
       {% if q.raised_by %}<span class="badge raised">Raised by {{ 'you' if q.raised_by == charity.id else q.raised_by_name }}</span>{% endif %}
+      {{ ncsc_tag(q) }}
       {% if q.askers > 1 %}<span class="badge">Asked by {{ q.askers }} charities</span>{% endif %}
     </div>
     <h4>{{ q.text }}</h4>
@@ -82,7 +83,7 @@
   <p class="small muted">Your question is added to the shared bank. Other charities can ask it too, and when {{ supplier.name }} answers, every charity it works with can see the answer.</p>
   <label>Topic <input name="topic" list="topics" placeholder="e.g. Backups"></label>
   <datalist id="topics">{% for t in topics %}<option value="{{ t }}">{% endfor %}</datalist>
-  <label>Question <textarea name="text" rows="2" required placeholder="e.g. Do you encrypt our laptops in case they're lost or stolen?"></textarea></label>
+  <label>Question <textarea name="text" rows="2" required placeholder="e.g. Can you train our staff and volunteers to spot phishing emails?"></textarea></label>
   <button class="btn">Ask and share</button>
 </form>
 {% endblock %}

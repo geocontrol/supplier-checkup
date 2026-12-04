@@ -68,6 +68,7 @@ table.ev { width: 100%; border-collapse: collapse; background: var(--surface); b
 .badge { display: inline-block; font-size: .75rem; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: var(--ink); margin: 2px 4px 2px 0; }
 .badge.topic { background: var(--brand); color: var(--brand-ink); }
 .badge.raised { background: var(--warn-bg); color: var(--warn); }
+.badge.ncsc { background: transparent; border: 1px solid var(--line); color: var(--muted); text-decoration: none; }
 .badge.win { background: var(--ok-bg); color: var(--ok); }
 .ev-valid { background: var(--ok-bg); color: var(--ok); }
 .ev-expiring { background: var(--warn-bg); color: var(--warn); }

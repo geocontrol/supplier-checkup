@@ -32,8 +32,9 @@ CREATE TABLE evidence (
 );
 CREATE TABLE questions (
     id INTEGER PRIMARY KEY,
+    key TEXT UNIQUE,  -- baseline questions only
     topic TEXT NOT NULL, text TEXT NOT NULL,
-    why TEXT, good TEXT, red TEXT,
+    why TEXT, good TEXT, red TEXT, ncsc TEXT,
     raised_by INTEGER REFERENCES charities(id),
     created_at TEXT NOT NULL
 );
@@ -80,21 +81,48 @@ def init(reset: bool = False) -> None:
     UPLOAD_DIR.mkdir(exist_ok=True)
     if reset and DB_PATH.exists():
         DB_PATH.unlink()
-    if DB_PATH.exists():
-        return
+    fresh = not DB_PATH.exists()
     with connect() as conn:
-        conn.executescript(SCHEMA)
-        seed(conn)
+        if fresh:
+            conn.executescript(SCHEMA)
+        sync_baseline(conn)
+        if fresh:
+            seed(conn)
+
+
+def sync_baseline(conn: sqlite3.Connection) -> None:
+    """Bring the baseline question bank in a database up to date with questions.py.
+
+    Runs on every start, so edits and new questions reach an existing demo
+    database without a reset. Matches on key; databases from before keys
+    existed are matched once on the question text.
+    """
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(questions)")}
+    if "key" not in cols:
+        conn.execute("ALTER TABLE questions ADD COLUMN key TEXT")
+        conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS questions_key ON questions(key)")
+    if "ncsc" not in cols:
+        conn.execute("ALTER TABLE questions ADD COLUMN ncsc TEXT")
+    for q in BASELINE_QUESTIONS:
+        conn.execute(
+            "UPDATE questions SET key = ? WHERE key IS NULL AND raised_by IS NULL AND text = ?",
+            (q["key"], q["text"]),
+        )
+        fields = (q["topic"], q["text"], q["why"], q["good"], q["red"], q["ncsc"])
+        updated = conn.execute(
+            "UPDATE questions SET topic = ?, text = ?, why = ?, good = ?, red = ?, ncsc = ? WHERE key = ?",
+            (*fields, q["key"]),
+        ).rowcount
+        if not updated:
+            conn.execute(
+                "INSERT INTO questions (topic, text, why, good, red, ncsc, key, created_at) VALUES (?,?,?,?,?,?,?,?)",
+                (*fields, q["key"], now()),
+            )
 
 
 def seed(conn: sqlite3.Connection) -> None:
     """Entirely fictional organisations: no real data, per hack day rules."""
     ts = now()
-    for q in BASELINE_QUESTIONS:
-        conn.execute(
-            "INSERT INTO questions (topic, text, why, good, red, created_at) VALUES (?,?,?,?,?,?)",
-            (q["topic"], q["text"], q["why"], q["good"], q["red"], ts),
-        )
     conn.executemany(
         "INSERT INTO charities (id, name, reg_no, size) VALUES (?,?,?,?)",
         [

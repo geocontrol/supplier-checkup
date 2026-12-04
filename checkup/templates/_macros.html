@@ -2,6 +2,10 @@
 <span class="badge ev-{{ status }}">{{ {'valid':'Valid','expiring':'Expiring soon','expired':'Expired'}[status] }}</span>
 {%- endmacro %}
 
+{% macro ncsc_tag(q) -%}
+{% if q.ncsc %}<a class="badge ncsc" href="{{ ncsc_url }}" title="Matches this area of the NCSC's supplier assurance questions">NCSC: {{ q.ncsc }}</a>{% endif %}
+{%- endmacro %}
+
 {% macro guidance(q, open=false) -%}
 {% if q.why or q.good or q.red %}
 <details class="guidance" {% if open %}open{% endif %}>
