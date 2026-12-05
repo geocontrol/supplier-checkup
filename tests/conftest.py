@@ -29,3 +29,14 @@ def q(client):
         with db.connect() as conn:
             return [tuple(r) for r in conn.execute(sql, args).fetchall()]
     return query
+
+
+@pytest.fixture(autouse=True)
+def no_claude(monkeypatch):
+    """No test ever reaches the network: by default analysis behaves as if it isn't switched on.
+    Tests that need a reply put a fake client in place of plancheck.make_client."""
+    from checkup import plancheck
+
+    def off():
+        raise plancheck.NotSwitchedOn()
+    monkeypatch.setattr(plancheck, "make_client", off)

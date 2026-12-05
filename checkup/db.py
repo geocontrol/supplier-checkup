@@ -90,6 +90,22 @@ CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit
     BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
 """
 
+# "Check your plans" (checkup/plancheck.py). Only the report and file metadata are kept,
+# never document text. Kept outside SCHEMA so existing demo databases gain it on start.
+PLAN_SCHEMA = """
+CREATE TABLE IF NOT EXISTS plan_checks (
+    id INTEGER PRIMARY KEY,
+    charity_id INTEGER NOT NULL REFERENCES charities(id),
+    created_at TEXT NOT NULL,      -- UTC
+    delete_after TEXT NOT NULL,    -- UTC, created_at + 365 days (docs/retention.md)
+    files_json TEXT NOT NULL,      -- [{name, kind, bytes}], never content
+    report_json TEXT NOT NULL,
+    model TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS plan_checks_charity ON plan_checks(charity_id);
+"""
+PLAN_CHECK_DAYS = 365
+
 MASKED = {"contact_email"}
 
 
@@ -145,6 +161,15 @@ def sweep_orphans(conn: sqlite3.Connection, grace_hours: int = 24) -> int:
     return n
 
 
+def sweep_plan_checks(conn: sqlite3.Connection) -> int:
+    """R1.1: hard-delete plan checks past their 12-month retention. Safe to run twice.
+    The audit entry records a count, never content."""
+    n = conn.execute("DELETE FROM plan_checks WHERE delete_after < ?", (utcnow(),)).rowcount
+    if n:
+        audit(conn, "system", "delete", "plan_check", after={"expired_deleted": n, "reason": "retention: 12 months"})
+    return n
+
+
 def now() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
@@ -169,6 +194,7 @@ def init(reset: bool = False) -> None:
         if fresh:
             conn.executescript(SCHEMA)
         conn.executescript(AUDIT_SCHEMA)
+        conn.executescript(PLAN_SCHEMA)
         sync_baseline(conn)
         if fresh:
             seed(conn)
@@ -178,6 +204,9 @@ def init(reset: bool = False) -> None:
         swept = sweep_orphans(conn)
         if swept:
             print(f"orphan sweep: deleted {swept} file(s)")
+        expired = sweep_plan_checks(conn)
+        if expired:
+            print(f"plan check sweep: deleted {expired} expired report(s)")
 
 
 def migrate_open_trust(conn: sqlite3.Connection) -> None:

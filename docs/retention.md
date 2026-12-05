@@ -19,6 +19,7 @@
 | `answers` | Supplier answers: baseline or tailored for one charity | None by design | While the supplier is active. Prompt to re-confirm after 12 months | Archived with the supplier, then deleted | ◌ |
 | `requests` | Which charity asked which supplier which question | None | Until answered + 12 months, or until the link ends | Hard delete | ◌ |
 | `assessments` | A charity's private verdicts and notes | None by design, but free-text notes **could** contain a name | 30 days after the charity disconnects from the supplier | Hard delete | ◌ |
+| `plan_checks` | A charity's "Check your plans" report (JSON) and the name, type and size of each document checked. **Never document text** | None by design: the prompt tells the model to use roles, not names, and the upload form asks charities to remove personal details first. A file name could contain a name | **12 months** from creation, or until the charity deletes it | Hard delete. Each run of the sweep writes one audit entry with a count | ✓ sweep on start-up · ✓ delete button · ✓ cleared by demo reset · ◌ daily schedule |
 | `audit` | Who changed what, when, from where, before → after (R2.1) | *Personal*: user ID and IP address. Emails masked | **12 months** (R1.2 default). No regulator asks for longer | Hard delete, and the pruning run is itself audited | ◌ monthly prune · append-only ✓ |
 
 ## Files, logs and copies
@@ -27,6 +28,8 @@
 |---|---|---|---|---|---|
 | `data/uploads/` | Evidence files, under random names | Possibly (names on certificates) | Exactly as long as its `evidence` row | Deleted when the row is replaced or removed ✓, on demo reset ✓, when a save fails ✓, and by the orphan sweep after 24 hours ✓ | ✓ sweep on start-up · ◌ daily schedule |
 | Temp files | Uploads in progress | Possibly | End of request | Deleted. Today uploads are held in memory, so no temp files are written | ◌ hourly sweep when there are any |
+| Plan check documents | Strategy, policies, minutes and so on uploaded to "Check your plans" | Possibly, despite the request to remove names | **End of request.** Never written to disk or the database. Held in memory, sent to Anthropic's Claude API, then dropped. Requests over about 27 MB are refused before reading, using the size the browser declares, so they can't spill into a temporary file. A client that hides the size could still cause a temporary file, which the web framework deletes at the end of the request | Discarded | ✓ by design (tested: the test suite searches the whole data folder for document sentences) |
+| Copies held by Anthropic | Documents and reports passing through the Claude API | Possibly | Set by Anthropic's API terms | Outside this service | ◌ confirm terms in the DPIA before real data |
 | Application logs | Uvicorn access logs (method, path, status, IP) | *Personal* (IP) | **30 days** | Pruned | ◌ (stdout only in the demo; never stored) |
 | Backups | None in the demo | — | Pilot: 35 days, then expire | Never restored into live use without re-applying deletions | ◌ with hosting |
 

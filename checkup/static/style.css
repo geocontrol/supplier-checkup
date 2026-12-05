@@ -154,3 +154,41 @@ label.inline { display: flex; gap: .5rem; align-items: flex-start; font-weight: 
 .listing p { margin: .3rem 0; }
 .route ol, .route ul { padding-left: 1.2rem; }
 .route li { margin: .35rem 0; }
+
+/* check your plans */
+.roles .menu a.sub { padding: 2px 8px 6px 22px; font-size: .85rem; }
+h2.tight { margin-top: 0; }
+.small-h { font-size: 1rem; margin: 1rem 0 .3rem; }
+.plan-cta { border-left: 4px solid var(--brand); margin-top: 1.2rem; }
+.plan-cta table { margin-top: .5rem; }
+.callout.error { background: var(--bad-bg); color: var(--ink); border-left: 4px solid var(--bad); }
+.callout.warn-box { background: var(--warn-bg); color: var(--ink); border-left: 4px solid var(--warn); }
+.example-banner { background: var(--warn-bg); border: 2px dashed var(--warn); color: var(--ink); }
+.consent { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.consent input { width: auto; margin-top: .3rem; }
+td.actions { display: flex; gap: .6rem; align-items: center; }
+.badge.low { background: var(--accent); color: var(--ink); border: 1px solid var(--line); }
+.gap-card { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 12px 0; }
+.gap-card.sev-high { border-left-color: var(--bad); }
+.gap-card.sev-medium { border-left-color: var(--warn); }
+.gap-card h3 { margin: 0; font-size: 1.05rem; }
+.gap-card p { margin: .45rem 0; }
+.gap-card .evidence { border-left: 3px solid var(--line); padding-left: 10px; }
+.gap-card .first-step { background: var(--accent); border-radius: 6px; padding: 6px 10px; }
+.needs li, .supplier-qs li, .resources li { margin: .45rem 0; }
+.supplier-qs p { margin: .2rem 0; }
+.supplier-qs form { margin: .3rem 0 .8rem; }
+.head-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.print-url { display: none; }
+@media print {
+  .gap-card, .supplier-qs li, .needs li { break-inside: avoid; }
+  .gap-card, .example-banner { border-color: #000; background: #fff; }
+  .badge { border: 1px solid #000; background: #fff !important; color: #000 !important; }
+  .print-url { display: inline; font-size: 9pt; color: #333; }
+  .plan-report h2 { break-after: avoid; }
+}
+
+/* Talking IT guide */
+.talking-it { max-width: 46rem; }
+.talking-it table.phrasebook { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.talking-it table.phrasebook th, .talking-it table.phrasebook td { text-align: left; vertical-align: top; padding: .5rem; border-bottom: 1px solid #ddd; }

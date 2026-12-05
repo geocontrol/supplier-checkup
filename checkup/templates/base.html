@@ -10,16 +10,18 @@
 <header class="top">
   <a class="brand" href="/">Supplier Check-Up</a>
   <nav>
+    {% if charity is defined and charity.id %}<a href="/c/{{ charity.id }}/plan-check">Check your plans</a>{% endif %}
     <a href="/how-it-works">How it works</a>
     <a href="/directory">Find a supplier</a>
     <a href="/slides">Slides</a>
     <a href="/guide">Question guide</a>
+    <a href="/talking-it">Talking IT</a>
     <a href="/audit">Audit log</a>
     <details class="roles">
       <summary>View as…</summary>
       <div class="menu">
         <span class="menu-h">Charities</span>
-        {% for c in nav_charities %}<a href="/c/{{ c.id }}">{{ c.name }}</a>{% endfor %}
+        {% for c in nav_charities %}<a href="/c/{{ c.id }}">{{ c.name }}</a><a class="sub" href="/c/{{ c.id }}/plan-check">Check your plans</a>{% endfor %}
         <span class="menu-h">IT suppliers</span>
         {% for s in nav_suppliers %}<a href="/s/{{ s.id }}">{{ s.name }}</a>{% endfor %}
       </div>

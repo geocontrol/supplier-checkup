@@ -5,6 +5,20 @@
 <h1>{{ charity.name }}</h1>
 <p class="muted">{{ charity.size }}</p>
 
+<section class="card plan-cta" id="plan-checks">
+  <div class="row-between">
+    <div>
+      <h2 class="tight">Check your plans</h2>
+      <p class="small">Upload your strategy, policies, risk register or board minutes. You'll get plain-English advice on the IT and cyber support you need, gaps in your plans and questions to ask your suppliers.</p>
+    </div>
+    <a class="btn" href="/c/{{ charity.id }}/plan-check">Check your plans →</a>
+  </div>
+  {% if checks %}
+  <h3 class="small-h">Your past checks</h3>
+  {% include "_plan_checks.html" %}
+  {% endif %}
+</section>
+
 <div class="row-between"><h2>Your IT suppliers</h2>{% if suppliers %}<a class="btn" href="/c/{{ charity.id }}/report">Board report →</a>{% endif %}</div>
 {% if not suppliers %}<p>No suppliers yet. Add one below.</p>{% endif %}
 <div class="grid2">

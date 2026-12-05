@@ -33,6 +33,35 @@ The same diagrams are in the app at **/how-it-works**, with the steps written ou
 - Replacing evidence deletes the old file **after** the new row commits, so a failed save never loses the old certificate.
 - Retention periods for every store: `docs/retention.md`.
 
+## 8. Check your plans: advice from a charity's own documents (built)
+
+```
+Charity                     Supplier Check-Up                          Anthropic Claude API
+-------                     -----------------                          --------------------
+Choose up to 5 files  --->  Check consent box is ticked
+(or paste text, or          Check type (PDF, DOCX, TXT, MD) and size
+ use the samples)           Read into memory. DOCX: text taken out
+                            PDF: sent as it is                   --->  Reads the documents as data,
+                                                                       returns a report as JSON
+                            Check the report's shape            <---
+                            Drop unknown question keys and links
+                            Discard the documents
+                            Save report + file names and sizes
+                            Audit entry: counts only
+See the report        <---
+  "Ask my suppliers"  --->  Same helpers as the supplier page's Ask buttons:
+                            a bank question, or a new one added to the bank,
+                            requested from every linked supplier (audited)
+  Delete              --->  Hard delete + audit entry (counts only)
+                            After 12 months: deleted by the start-up sweep
+```
+
+- **Consent comes first.** The form says the documents go to Anthropic's Claude API, aren't stored here, and only the report is kept for 12 months or until deleted. It asks people to remove personal details about named people before uploading.
+- **Nothing is written to disk.** Uploads stay in memory, and only the report and each file's name, type and size are saved (`plan_checks` in `docs/retention.md`).
+- **The report** runs in this order: summary, gaps (with severity badges in words), needs grouped by priority, strengths, questions to ask your suppliers, free resources, caveats, and what happened to your documents. It prints to A4 like the board report.
+- **Without credentials** (no `ant auth login` profile or `ANTHROPIC_API_KEY`), the page says analysis isn't switched on. If the charity chose the sample documents, it shows a hand-written example report (`samples/riverside/example-report.json`), bannered as an example.
+- **Planned:** a daily sweep schedule (today it runs on start-up), and confirming Anthropic's retention terms in the data protection impact assessment.
+
 ---
 
 ## Design notes: invite once, then an account

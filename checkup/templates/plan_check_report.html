@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Plan check · {{ charity.name }}{% endblock %}
+{% set sev_label = {'high': 'High priority', 'medium': 'Medium priority', 'low': 'Low priority'} %}
+{% set sev_class = {'high': 'bad', 'medium': 'warn', 'low': 'low'} %}
+{% block content %}
+<div class="report plan-report">
+<div class="report-head">
+  <div>
+    <p class="eyebrow">Check your plans · IT and cyber security</p>
+    <h1>{{ charity.name }}</h1>
+    <p class="muted small">Checked {{ created }} · {{ files | length }} document{{ 's' if files | length != 1 }} · This report will be deleted on {{ delete_after }}</p>
+  </div>
+  <div class="no-print head-actions">
+    <button class="btn" onclick="window.print()">Print or save as PDF</button>
+    <a class="btn secondary" href="/c/{{ charity.id }}/plan-check">New check</a>
+  </div>
+</div>
+
+{% if example %}
+<div class="callout example-banner" role="note"><strong>Example report, written by hand to show the format. Live analysis isn't switched on here.</strong> It's based on the fictional sample documents, not on anything you uploaded.</div>
+{% endif %}
+
+<section>
+  <h2>Summary</h2>
+  <p>{{ r.organisation_summary }}</p>
+  {% if r.documents_read %}
+  <h3 class="small-h">What we read</h3>
+  <ul class="plain docs-read">
+    {% for d in r.documents_read %}<li><span class="badge">{{ doc_kinds.get(d.kind, d.kind) }}</span> <strong>{{ d.name }}</strong>: {{ d.what_it_told_us }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Gaps in your plans</h2>
+  {% if r.gaps %}
+  <p class="small muted">Most important first. "{{ not_mentioned }}" means none of your documents talk about it; anything else is quoted from your documents.</p>
+  {% for g in r.gaps %}
+  <article class="gap-card sev-{{ g.severity }}">
+    <div class="row-between"><h3>{{ g.title }}</h3><span class="badge {{ sev_class[g.severity] }}">{{ sev_label[g.severity] }}</span></div>
+    <p>{{ g.what_we_found }}</p>
+    <p class="evidence">{% if g.evidence == not_mentioned %}<em>{{ not_mentioned }}</em>{% else %}<span class="small muted">From your documents:</span> “{{ g.evidence }}”{% endif %}</p>
+    <p><strong>Why it matters.</strong> {{ g.why_it_matters }}</p>
+    <p class="first-step"><strong>First step:</strong> {{ g.first_step }}</p>
+  </article>
+  {% endfor %}
+  {% else %}<p class="ok-text">We didn't find any gaps in what your documents cover.</p>{% endif %}
+</section>
+
+<section>
+  <h2>The support you're likely to need</h2>
+  {% for p in ['high', 'medium', 'low'] if needs[p] %}
+  <h3 class="small-h"><span class="badge {{ sev_class[p] }}">{{ sev_label[p] }}</span></h3>
+  <ul class="needs">
+    {% for n in needs[p] %}<li><strong>{{ areas.get(n.area, n.area) }}:</strong> {{ n.what_you_need }} <span class="muted">{{ n.why }}</span></li>{% endfor %}
+  </ul>
+  {% else %}<p class="muted">No particular needs found.</p>
+  {% endfor %}
+</section>
+
+{% if r.strengths %}
+<section>
+  <h2>What you already do well</h2>
+  <ul class="flags">{% for s in r.strengths %}<li class="ok">{{ s }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<section>
+  <h2>Questions to ask your IT suppliers</h2>
+  {% if asked is not none %}<p class="callout notice-ok no-print" role="status">{% if asked == '0' %}Your suppliers already had this question, or you have no suppliers linked yet.{% else %}Asked {{ asked }} supplier{{ 's' if asked != '1' }}. Their answers will appear on each supplier's page.{% endif %}</p>{% endif %}
+  {% if suppliers %}<p class="small muted no-print">"Ask my suppliers" sends the question to {{ suppliers | map(attribute='name') | join(' and ') }}. Questions that aren't in the question bank yet are added to it, so other charities can ask them too.</p>{% endif %}
+  <ol class="supplier-qs">
+  {% for q in r.supplier_questions %}
+    <li id="sq{{ loop.index0 }}">
+      <strong>{{ q.question }}</strong>
+      <p class="small">{{ q.why }}</p>
+      {% if q.question_key and bank.get(q.question_key) %}<p class="small muted">From the question bank: “{{ bank[q.question_key] }}” <a class="no-print" href="/guide">See the guidance</a></p>{% elif not q.question_key %}<p class="small muted">A new question, not yet in the question bank.</p>{% endif %}
+      {% if suppliers %}
+      <form class="no-print" method="post" action="/c/{{ charity.id }}/plan-check/{{ check.id }}/ask">
+        <input type="hidden" name="index" value="{{ loop.index0 }}">
+        <button class="btn small secondary">Ask my suppliers</button>
+      </form>
+      {% endif %}
+    </li>
+  {% else %}<li class="muted">No questions this time.</li>
+  {% endfor %}
+  </ol>
+</section>
+
+{% if resources %}
+<section>
+  <h2>Free help and guidance</h2>
+  <ul class="resources">
+    {% for res in resources %}<li><a href="{{ res.url }}" rel="noopener">{{ res.title }}</a>: {{ res.what }} <span class="print-url">{{ res.url }}</span></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section>
+  <h2>Things to bear in mind</h2>
+  <ul>
+    {% for c in r.caveats %}<li>{{ c }}</li>{% endfor %}
+    <li>This report is not legal or professional advice.</li>
+  </ul>
+</section>
+
+<section class="report-foot">
+  <h2>What happened to your documents</h2>
+  {% if example %}
+  <p>Nothing was sent anywhere. Live analysis isn't switched on here, so this is a hand-written example based on the fictional sample documents.</p>
+  {% else %}
+  <p>Your documents were read in memory and sent to Anthropic's Claude API (model <span class="mono">{{ check.model }}</span>) to be analysed. This service did not save them to disk or to its database, and they were discarded when the check finished.</p>
+  {% endif %}
+  <p>We kept only this report and the name, type and size of each file:</p>
+  <ul class="plain small">{% for f in files %}<li>{{ f.name }} · {{ f.kind | upper }} · {{ '%.0f' | format((f.bytes / 1024) | round(0, 'ceil')) }} KB</li>{% endfor %}</ul>
+  <p>This report will be deleted automatically on <strong>{{ delete_after }}</strong>. You can delete it sooner:</p>
+  <form class="no-print" method="post" action="/c/{{ charity.id }}/plan-check/{{ check.id }}/delete" onsubmit="return confirm('Delete this report? This can\'t be undone.')">
+    <button class="btn small secondary">Delete this report now</button>
+  </form>
+</section>
+</div>
+{% endblock %}
