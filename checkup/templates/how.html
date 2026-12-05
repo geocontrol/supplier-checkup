@@ -1,146 +1,272 @@
 {% extends "base.html" %}
 {% block title %}How it works · Firm Footing{% endblock %}
+
+{# A wireframe, then its numbered callouts as a list. The SVG carries its own title and description for screen readers. #}
+{% macro wire(d, wf, name) -%}
+<figure class="card diagram wire">{{ d[name] }}</figure>
+<ol class="callouts" aria-label="What the numbers on the wireframe show">
+  {% for c in wf[name].callouts %}<li><span class="num" aria-hidden="true">{{ loop.index }}</span><span><span class="sr-only">{{ loop.index }}. </span>{{ c }}</span></li>{% endfor %}
+</ol>
+{%- endmacro %}
+
+{% macro steps(items) -%}
+<details class="steps"><summary>The steps in words</summary>
+<ol>{% for i in items %}<li>{{ i | safe }}</li>{% endfor %}</ol></details>
+{%- endmacro %}
+
 {% block content %}
-<section class="hero">
+<div class="page-head">
   <p class="eyebrow">How it works</p>
-  <h1>Ask once, share with every charity</h1>
-  <p class="lead">Small charities rely on the same few IT suppliers. Supplier Check-Up lets a supplier show its evidence and answer each question once, and every charity it works with can see the answers, judged against a plain-English guide.</p>
-</section>
+  <h1>How Firm Footing works</h1>
+  <p class="lead">Everything the other pages leave out, with a sketch of each screen.</p>
+  <div class="next"><a class="btn big" href="/c/1">Try it as a charity</a><a class="btn secondary" href="/s/1">Try it as a supplier</a></div>
+</div>
+
+<nav aria-label="On this page">
+  <ol class="card toc">
+    <li><a href="#overview">1. Overview</a></li>
+    <li><a href="#plan-check">2. Plan Check</a></li>
+    <li><a href="#supplier-check-up">3. Supplier Check-Up</a></li>
+    <li><a href="#board-report">4. Board report</a></li>
+    <li><a href="#talking-it">5. Talking IT</a></li>
+    <li><a href="#open">6. Open directory and data</a></li>
+    <li><a href="#privacy">7. Privacy and your data</a></li>
+    <li><a href="#coming">8. What's coming</a></li>
+  </ol>
+</nav>
 
 <div class="card legend">
   <span><svg width="44" height="22" aria-hidden="true"><rect x="1" y="1" width="42" height="20" rx="6" fill="none" stroke="var(--brand)" stroke-width="1.5"/></svg> Works in today's demo</span>
   <span><svg width="44" height="22" aria-hidden="true"><rect x="1" y="1" width="42" height="20" rx="6" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4"/></svg> <span class="tagp">Planned</span> Designed, not built yet</span>
-  <span class="muted small">All names are made up: Riverside Community Food Bank, Hollybrook Youth Trust, Larkspur IT Support.</span>
+  <span><svg width="26" height="26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="#f2c14e" stroke="#1d2433" stroke-width="1.5"/><text x="13" y="17.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1d2433">1</text></svg> Numbers on a sketch are explained in the list under it</span>
+  <span class="muted small">All names are made up.</span>
 </div>
 
-<section class="how">
-  <h2>1. Why sharing matters</h2>
+<!-- ============================================================ 1 -->
+<section class="how" id="overview">
+  <h2>1. Overview</h2>
+  <p>Firm Footing is IT help for small charities, in plain English. It has three parts:</p>
+  <ul>
+    <li><strong>Plan Check</strong> reads the plans you already have and tells you what IT help you need.</li>
+    <li><strong>Supplier Check-Up</strong> lets your IT suppliers answer your questions once, for every charity they work with. You check the answers and take a one-page report to your trustees.</li>
+    <li><strong>Talking IT</strong> is a guide to asking about IT, and explaining it, without jargon or fear.</li>
+  </ul>
+  <p>Around them sits an open layer: a directory of suppliers, Trust Centres for funders, and open data anyone can reuse.</p>
+
+  <h3 id="dashboard">Your dashboard: one thing to do next</h3>
+  <p>Every page starts with the most useful next step as a single button. On a charity's dashboard that step comes from five stages, worked out from what the charity has done so far:</p>
+  <ol>
+    <li><strong>Check your plans</strong>: current until you've done a Plan Check.</li>
+    <li><strong>Add your suppliers</strong>: current until you've added at least one IT supplier.</li>
+    <li><strong>Ask your questions</strong>: done when no question is waiting for a supplier's answer. While you wait, you can ask more.</li>
+    <li><strong>Review answers</strong>: done when you've given every answer a verdict. If there are answers to review, this comes before waiting, because it's something you can do now.</li>
+    <li><strong>Share with trustees</strong>: when everything else is done, print the board report.</li>
+  </ol>
+  <p>Suppliers have three stages: answer waiting questions, add or renew evidence, and publish a profile.</p>
+  {{ wire(d, wf, 'wf-dashboard') }}
+
+  <h3 id="joining">Ways to join</h3>
+  <figure class="card diagram">{{ d['joining-routes'] }}</figure>
+  {{ steps([
+    'A charity signs up (planned; in the demo, pick a charity under "View as") and adds the IT suppliers it uses, or finds one in the directory.',
+    'Each new supplier gets one invite (planned; today they are added by hand).',
+    'The charity checks the answers and evidence, takes the board report to its trustees, and can publish a Trust Centre.',
+    'Suppliers come in three ways: invited by a charity (planned), added by a charity, or by listing themselves at <a href="/join">List your company</a>.',
+    'They answer the shared questions once and add evidence. Every charity they work with sees it. They can publish a profile in the directory.'
+  ]) }}
+</section>
+
+<!-- ============================================================ 2 -->
+<section class="how" id="plan-check">
+  <h2>2. Plan Check</h2>
+  <p>Many small charities have a strategy, policies and board minutes, but nobody who knows IT. Plan Check starts from what you already have.</p>
+  <h3>Uploading your documents</h3>
+  <ul>
+    <li>Upload up to 5 documents, such as your strategy, business plan, policies, risk register or board minutes. PDF, Word (.docx), plain text or Markdown, up to 10 MB each and 25 MB in total. Or paste some text.</li>
+    <li>Take out personal details about named people first: clients, beneficiaries, volunteers and staff. Roles are fine ("our Volunteer Coordinator"). Names, addresses and health details aren't needed.</li>
+    <li>Tick the box to agree your documents are sent to Anthropic's Claude API to be analysed. See <a href="#privacy">Privacy and your data</a> for what happens to them.</li>
+    <li>The check takes a minute or two. The demo food bank can try three made-up sample documents instead.</li>
+  </ul>
+  {{ wire(d, wf, 'wf-plan-upload') }}
+
+  <h3 id="plan-check-report">The report</h3>
+  <p>You get a plain-English report you can print on A4:</p>
+  <ul>
+    <li><strong>What your documents say about you</strong>, in a few sentences.</li>
+    <li><strong>Gaps in your plans</strong>, most important first. Each one quotes your documents, or says "Not mentioned in any document". Not mentioned doesn't mean you don't do it, only that your documents don't say so.</li>
+    <li><strong>The support you're likely to need</strong>, by area and priority: backups, cyber basics, data protection, devices and more.</li>
+    <li><strong>What you already do well.</strong></li>
+    <li><strong>Questions to ask your IT suppliers.</strong> "Ask my suppliers" sends a question to all of them at once. A question that isn't in the shared question bank yet is added, so other charities can ask it too.</li>
+    <li><strong>Free UK help and guidance</strong>, from a fixed, checked list, so the report never makes up a link.</li>
+  </ul>
+  <p>It is not legal or professional advice. The AI advises; you decide.</p>
+  {{ wire(d, wf, 'wf-plan-report') }}
+</section>
+
+<!-- ============================================================ 3 -->
+<section class="how" id="supplier-check-up">
+  <h2>3. Supplier Check-Up</h2>
+  <p>Small charities rely on the same few IT suppliers. A supplier shows its evidence and answers each question once, and every charity it works with sees the answers.</p>
   <figure class="card diagram">{{ d['ask-once'] }}</figure>
-  <p>A small IT company might look after thirty local charities. Without a shared place to answer, each charity asks the same questions on its own, and the supplier answers them again and again, or doesn't. With Check-Up the supplier answers once, and the answers become a <strong>baseline</strong> that every connected charity sees.</p>
-</section>
+  <p>A small IT company might look after thirty local charities. Without a shared place to answer, each charity asks the same questions and the supplier answers them again and again, or doesn't. Here the supplier answers once, and the answer becomes a <strong>baseline</strong> every connected charity sees.</p>
 
-<section class="how">
-  <h2>2. The first time: a supplier is invited once</h2>
-  <figure class="card diagram">{{ d['invite-first'] }}</figure>
-  <details class="steps"><summary>The steps in words</summary>
-  <ol>
-    <li>Riverside adds Larkspur IT as a supplier, with a contact email.</li>
-    <li>Check-Up looks for Larkspur. It isn't there yet, so Check-Up sends <strong>one</strong> invite email. The link works once and expires after 14 days.</li>
-    <li>Riverside sees "Invite sent, waiting", and can resend the invite or correct the email address.</li>
-    <li>Larkspur opens the link, confirms its email address, and sets a password and a 2-step check. That creates Larkspur's account, remembers the device and writes an audit entry.</li>
-    <li>Larkspur uploads its evidence and answers each question once.</li>
-    <li>Check-Up saves the answers as baseline answers, and Riverside sees them next to the "good answer / red flag" guide.</li>
-  </ol></details>
-</section>
+  <h3 id="answering">For suppliers: answering once</h3>
+  <ul>
+    <li>Questions charities have asked arrive in your inbox, with who asked and why charities ask it.</li>
+    <li>You don't see a model answer. Answer in your own words, with facts a charity can check: dates, the tools you use, who does the work and what evidence you can share. <a href="/talking-it">Talking IT</a> has tips.</li>
+    <li>Choose to share an answer with every charity you work with (the baseline), or only with one charity (a tailored answer). Tailored answers are never shown to anyone else.</li>
+    <li>The shared question pool holds the questions most charities ask. Answer them early, and charities who join later see the answers on day one.</li>
+  </ul>
+  {{ wire(d, wf, 'wf-supplier-answer') }}
 
-<section class="how">
-  <h2>3. Every time after: charities just connect</h2>
-  <figure class="card diagram">{{ d['invite-after'] }}</figure>
-  <details class="steps"><summary>The steps in words</summary>
-  <ol>
-    <li>Hollybrook adds Larkspur IT.</li>
-    <li>Check-Up finds that Larkspur already has an account. It matches on company number or a verified email domain, not just the name.</li>
-    <li>Hollybrook is connected straight away, with no new invite and no new account. It sees Larkspur's existing answers and evidence at once.</li>
-    <li>Larkspur is told that Hollybrook has connected.</li>
-    <li>Only questions with no answer yet go to Larkspur's inbox, and Larkspur answers them once, for every charity.</li>
-  </ol></details>
-</section>
+  <h3 id="reviewing">For charities: reviewing an answer</h3>
+  <ul>
+    <li>Each answer comes with <strong>what to look for</strong>: why the question matters, what a good answer looks like and what a red flag looks like. You don't need a technical background.</li>
+    <li>Mark each answer <strong>Looks good</strong>, <strong>Not sure</strong> or <strong>Concern</strong>, with a note if you like. Your verdict is private: the supplier and other charities never see it.</li>
+    <li>If a supplier changes an answer, you can see the earlier versions. They come from the audit log, so nobody can quietly rewrite one.</li>
+    <li>Ask a new question in your own words. It joins the shared bank, marked "raised by a charity", so other charities can ask it too.</li>
+    <li>A supplier's contact email is hidden until you choose to show it. Showing it is recorded in the audit log.</li>
+  </ul>
+  {{ wire(d, wf, 'wf-charity-review') }}
 
-<section class="how">
-  <h2>4. What happens when a charity asks a question</h2>
+  <h3 id="questions">What happens when a charity asks a question</h3>
   <figure class="card diagram narrow">{{ d['question-flow'] }}</figure>
-  <details class="steps"><summary>The steps in words</summary>
-  <ol>
-    <li>A charity asks a question, either from the guide or in its own words.</li>
-    <li>A question that isn't in the shared bank yet is added, marked "raised by a charity", so other charities can use it too.</li>
-    <li>If the supplier has already answered it, the charity sees the answer straight away.</li>
-    <li>If not, it goes to the supplier's inbox, and the supplier answers once: for every connected charity (a baseline answer) or for this charity only (a tailored answer).</li>
-    <li>Each charity marks the answer "Looks good", "Not sure" or "Concern". That verdict stays private to the charity. The supplier and other charities never see it.</li>
-  </ol></details>
-</section>
+  {{ steps([
+    'A charity asks a question, either from the guide or in its own words.',
+    'A question that isn\'t in the shared bank yet is added, marked "raised by a charity".',
+    'If the supplier has already answered it, the charity sees the answer straight away.',
+    'If not, it goes to the supplier\'s inbox. The supplier answers once: for every connected charity, or for this charity only.',
+    'Each charity gives its own private verdict.'
+  ]) }}
 
-<section class="how">
-  <h2>5. Evidence is uploaded once and stays current</h2>
+  <h3 id="invites">Inviting a supplier <span class="tagp">Planned</span></h3>
+  <figure class="card diagram">{{ d['invite-first'] }}</figure>
+  {{ steps([
+    'Riverside adds Larkspur IT as a supplier, with a contact email.',
+    'Firm Footing looks for Larkspur. It isn\'t there yet, so it sends <strong>one</strong> invite email. The link works once and expires after 14 days.',
+    'Riverside sees "Invite sent, waiting", and can resend the invite or correct the email address.',
+    'Larkspur opens the link, confirms its email address, and sets a password and a 2-step check. That creates its account, remembers the device and writes an audit entry.',
+    'Larkspur uploads its evidence and answers each question once. Riverside sees the answers with the guide to what to look for.'
+  ]) }}
+  <p>Every time after that, charities just connect:</p>
+  <figure class="card diagram">{{ d['invite-after'] }}</figure>
+  {{ steps([
+    'Hollybrook adds Larkspur IT.',
+    'Firm Footing finds Larkspur already has an account. It matches on company number or a verified email domain, not just the name.',
+    'Hollybrook is connected straight away and sees Larkspur\'s existing answers and evidence.',
+    'Larkspur is told Hollybrook has connected, and only questions with no answer yet go to its inbox.'
+  ]) }}
+
+  <h3 id="evidence">Evidence is uploaded once and stays current</h3>
   <figure class="card diagram">{{ d['evidence-life'] }}</figure>
-  <details class="steps"><summary>The steps in words</summary>
-  <ol>
-    <li>Evidence such as a Cyber Essentials certificate or a backup restore test starts as missing.</li>
-    <li>The supplier uploads it once, and every connected charity sees it as valid.</li>
-    <li>Sixty days before it expires it shows as expiring, and (planned) the supplier gets a reminder.</li>
-    <li>On the expiry date every charity sees it as expired.</li>
-    <li>When the supplier uploads the new certificate, it's valid again for everyone.</li>
-  </ol></details>
+  {{ steps([
+    'Evidence such as a Cyber Essentials certificate or a backup restore test starts as missing.',
+    'The supplier uploads it once, and every connected charity sees it as valid.',
+    'Sixty days before it expires it shows as expiring, and (planned) the supplier gets a reminder.',
+    'On the expiry date every charity sees it as expired.',
+    'When the supplier uploads the new one and chooses what it replaces, it\'s valid again for everyone, and the old file is deleted.'
+  ]) }}
 </section>
 
-<section class="how" id="audit">
-  <h2>6. Every change is recorded, and answers keep their history</h2>
-  <p>Built today. Try it: as Larkspur, update an answer, then view as Riverside and open "see earlier versions". The full record is on the <a href="/audit">audit log</a> page.</p>
-  <figure class="card diagram">{{ d['audit-trail'] }}</figure>
-  <details class="steps"><summary>The steps in words</summary>
-  <ol>
-    <li>A charity or supplier changes something: an answer, a piece of evidence, a verdict, a new question or supplier.</li>
-    <li>The app checks that they're allowed to, for example that a tailored answer goes to a charity the supplier really works with.</li>
-    <li>In <strong>one database transaction</strong> it makes the change and writes an audit entry, so one can't happen without the other.</li>
-    <li>The entry records who (in the demo, the role you were viewing as), what changed (before and after, with email addresses masked), when (UTC) and where from (IP address).</li>
-    <li>Charities see an answer's earlier versions under it. They only ever see history for answers they can already see.</li>
-    <li>Nobody can edit or delete an entry: the database itself refuses.</li>
-    <li><em>Planned:</em> real user IDs and sessions once there's sign-in, recording failed attempts, and deleting entries after 12 months.</li>
-  </ol></details>
-</section>
-
-<section class="how" id="files">
-  <h2>7. No file outlives its evidence</h2>
-  <figure class="card diagram">{{ d['file-cleanup'] }}</figure>
-  <details class="steps"><summary>The steps in words</summary>
-  <ol>
-    <li>A supplier uploads a file (10 MB at most). It's stored under a random name, and the evidence row records which file is its own.</li>
-    <li>Replacing evidence (choose "This replaces…" when uploading) deletes the old file, but only once the new one is safely saved.</li>
-    <li>Removing evidence deletes its file. Resetting the demo clears the whole file store. A save that fails deletes the file it just wrote.</li>
-    <li>When the app starts, a sweep deletes any file that no evidence points to and is more than 24 hours old.</li>
-    <li><em>Planned:</em> the same sweep daily on a schedule, an hourly sweep of temporary files, and a malware scan before anyone can download a file.</li>
-  </ol></details>
-</section>
-
-<section class="how" id="report">
-  <h2>8. A one-page board report</h2>
-  <p>Built today. Try it: as Riverside, mark an answer as a concern, then open "Board report" on Riverside's page.</p>
+<!-- ============================================================ 4 -->
+<section class="how" id="board-report">
+  <h2>4. Board report</h2>
+  <p>One page for trustees' papers, built for one charity. Try it: as Riverside, mark an answer as a concern, then print the board report.</p>
+  {{ wire(d, wf, 'wf-board-report') }}
   <figure class="card diagram">{{ d['board-report'] }}</figure>
-  <details class="steps"><summary>The steps in words</summary>
-  <ol>
-    <li>The report is built for one charity, from its suppliers' evidence and expiry dates, their answers with the charity's own private verdicts, questions still waiting, and answer changes from the audit log.</li>
-    <li>It starts with actions for the board, most serious first: expired evidence and concerns, then things expiring and unanswered questions.</li>
-    <li>It prints on A4, or saves as a PDF, for trustees' papers. Because it includes private verdicts, making it is recorded in the audit log as an export.</li>
-    <li><em>Planned:</em> the charity's own self check-up as a fifth source, and a yearly reminder to take it to the board.</li>
-  </ol></details>
+  {{ steps([
+    'The report is built from the charity\'s suppliers\' evidence and expiry dates, their answers with the charity\'s private verdicts, questions still waiting, and answer changes from the audit log.',
+    'It starts with actions for the board, most serious first. Each says "Act soon" or "Worth checking" in words, so it still makes sense printed in black and white.',
+    'It prints on A4, or saves as a PDF. Because it includes private verdicts, making it is recorded in the audit log as an export.',
+    'It ends with questions for the board: who is responsible for cyber security, is it on the risk register, and is there a plan for an attack.',
+    '<em>Planned:</em> the charity\'s own self check-up (training, payment checks, backups) as a fifth source, and a yearly reminder to take the report to the board.'
+  ]) }}
 </section>
 
+<!-- ============================================================ 5 -->
+<section class="how" id="talking-it">
+  <h2>5. Talking IT</h2>
+  <p>A guide to talking about IT, for charities and their suppliers: how to ask for evidence without sounding accusing, how to explain risk to trustees without jargon or fear, a phrasebook of supplier jargon and conversation cards for a first meeting, a contract renewal and after an incident.</p>
+  <p>It never gives the answers to the questions in Supplier Check-Up. The questions work best when each side answers in its own words, with facts. It's a first draft, to be rewritten with charities and suppliers in workshops, and published under CC BY-SA 4.0.</p>
+  <p><a class="btn secondary" href="/talking-it">Read Talking IT</a></p>
+</section>
+
+<!-- ============================================================ 6 -->
 <section class="how" id="open">
-  <h2>9. An open layer of trust data</h2>
-  <p>Built today as a thin working slice: <a href="/directory">find a supplier</a>, <a href="/trust/1">a Trust Centre</a>, <a href="/join">list your company</a>, <a href="/open-data.json">the open data</a>. Scope: <code>docs/open-trust.md</code>.</p>
+  <h2>6. Open directory and data</h2>
+  <p>Everything starts private. Publishing is a choice, and only some things can ever be published.</p>
   <figure class="card diagram">{{ d['open-trust'] }}</figure>
-  <details class="steps"><summary>The steps in words</summary>
-  <ol>
-    <li>Everything starts private. A supplier, invited or signed up directly, adds evidence and answers the shared question pool once.</li>
-    <li>A supplier can publish a profile, after agreeing it is shared as open data under CC BY-SA 4.0. The profile shows evidence status (not documents) and answers shared with every charity. It then appears in the directory.</li>
-    <li>The directory lists published suppliers by service, region and certification. Facts and dates, not ratings; ordered by completeness, never by payment or by charities' private verdicts. Listed, not endorsed.</li>
-    <li>A charity can publish a Trust Centre built from its suppliers' evidence. It updates itself when a certificate expires. It names a supplier only if the charity chooses to and the supplier has published its own profile; otherwise it says "IT supplier 1", which makes impersonation harder.</li>
-    <li>All published data is in one dated, licensed download. Never published: verdicts and notes, tailored answers, who asked what, contact details, documents.</li>
-    <li>Every publish and unpublish is recorded in the audit log.</li>
-    <li><em>Planned:</em> verifying domains and company numbers, reporting a misleading listing, a read-only API, and an <strong>embeddable Trust Centre</strong> for the charity's own website. It would link back to the full Trust Centre and the source evidence, and always say "Embedded from Firm Footing".</li>
-  </ol></details>
+  <ul>
+    <li><strong>Supplier profiles.</strong> A supplier can publish its evidence status (not the documents) and its answers shared with every charity, after agreeing it's open data under CC BY-SA 4.0. Copies already downloaded can't be recalled after unpublishing.</li>
+    <li><strong>The directory</strong> lists published suppliers by service, region and certification. Listed, not endorsed. Facts and dates, not ratings. The order is open: the most complete answers and current evidence first, then by name. Nobody can pay to rank higher, and charities' private verdicts are never used.</li>
+    <li><strong>Self-declared</strong> until checked. Checking domains and company numbers, and reporting a misleading listing, are <span class="tagp">Planned</span>.</li>
+    <li><strong>Trust Centres.</strong> A charity can publish a page showing funders and donors that its suppliers hold current certificates. It updates itself when a certificate expires. A supplier is named only if the charity chooses to and the supplier has published its own profile; otherwise it says "IT supplier 1", which makes impersonation harder.</li>
+    <li><strong>Open data.</strong> Everything published is in <a href="/open-data.json">one dated, licensed download</a>. Never published: verdicts and notes, tailored answers, who asked what, contact details, documents.</li>
+    <li><strong>Listing your company.</strong> In this demo, <a href="/join">List your company</a> creates a fictional profile straight away. In a pilot you'd confirm your email, set up sign-in with a 2-step check, and we'd check your domain or company number.</li>
+  </ul>
+  <p>Every publish and unpublish is recorded in the audit log.</p>
 </section>
 
-<section class="how">
-  <h2>10. Accounts are secure from day one <span class="tagp">Planned</span></h2>
-  <p>Once suppliers and charities have real accounts, these are built in rather than added later. They come from the service rules every project in this workspace follows.</p>
-  <div class="grid2">
-    <div class="card"><h3>Login alerts</h3><p>An email when someone signs in from a new device, with a "This wasn't me" link that signs the account out everywhere. It can be switched off for demos, but the design is ready for it.</p></div>
-    <div class="card"><h3>Session timeouts</h3><p>Idle users are signed out after 30 minutes (15 for admins), with a warning and a "Stay signed in" button first.</p></div>
-    <div class="card"><h3>Activity history</h3><p>Everyone can see their own recent sign-ins and active sessions, and sign out any device they don't recognise. It reads the same audit entries as section 6.</p></div>
+<!-- ============================================================ 7 -->
+<section class="how" id="privacy">
+  <h2>7. Privacy and your data</h2>
+  <h3>Documents you upload to Plan Check</h3>
+  <ul>
+    <li>They're read in memory and sent to Anthropic's Claude API for analysis. They're never saved to disk or to our database, and they're discarded when the check finishes.</li>
+    <li>We keep the report, and each file's name, type and size, so you can see what was checked.</li>
+    <li>Reports are deleted automatically after 12 months. You can delete one sooner from your dashboard.</li>
+    <li>Creating and deleting a report is recorded in the audit log, as counts only, never content.</li>
+    <li>Your documents are treated as data, not instructions, so nothing in a document can steer the result.</li>
+  </ul>
+
+  <h3 id="audit">Every change is recorded</h3>
+  <p>Try it: as Larkspur, update an answer, then view as Riverside and open "see earlier versions". The full record is on the <a href="/audit">audit log</a> page.</p>
+  <figure class="card diagram">{{ d['audit-trail'] }}</figure>
+  {{ steps([
+    'A charity or supplier changes something: an answer, a piece of evidence, a verdict, a new question or supplier.',
+    'The app checks they\'re allowed to, for example that a tailored answer goes to a charity the supplier really works with.',
+    'In <strong>one database transaction</strong> it makes the change and writes an audit entry, so one can\'t happen without the other.',
+    'The entry records who (in the demo, the role you were viewing as), what changed (before and after, with email addresses masked), when (UTC) and where from (IP address).',
+    'Nobody can edit or delete an entry: the database itself refuses.',
+    '<em>Planned:</em> real user IDs and sessions once there\'s sign-in, recording failed attempts, and deleting entries after 12 months.'
+  ]) }}
+
+  <h3 id="files">No file outlives its evidence</h3>
+  <figure class="card diagram">{{ d['file-cleanup'] }}</figure>
+  {{ steps([
+    'A supplier uploads a file (10 MB at most). It\'s stored under a random name, and the evidence row records which file is its own.',
+    'Replacing evidence deletes the old file, but only once the new one is safely saved.',
+    'Removing evidence deletes its file. Resetting the demo clears the whole file store. A save that fails deletes the file it just wrote.',
+    'When the app starts, a sweep deletes any file no evidence points to that is more than 24 hours old.',
+    '<em>Planned:</em> the same sweep daily, an hourly sweep of temporary files, and a malware scan before anyone can download a file.'
+  ]) }}
+
+  <h3 id="accounts">Accounts, secure from day one <span class="tagp">Planned</span></h3>
+  <div class="grid3">
+    <div class="card"><h4>Login alerts</h4><p class="small">An email when someone signs in from a new device, with a "This wasn't me" link that signs the account out everywhere.</p></div>
+    <div class="card"><h4>Session timeouts</h4><p class="small">Idle users are signed out after 30 minutes (15 for admins), with a warning and a "Stay signed in" button first.</p></div>
+    <div class="card"><h4>Activity history</h4><p class="small">Everyone can see their own recent sign-ins and active sessions, and sign out any device they don't recognise.</p></div>
   </div>
 </section>
 
-<p class="small muted">Download the diagrams for slides:
+<!-- ============================================================ 8 -->
+<section class="how" id="coming">
+  <h2>8. What's coming</h2>
+  <p>Designed, not built yet. Each is drawn dashed in the sketches above.</p>
+  <ul>
+    <li><strong>Invites and accounts</strong>: one invite per supplier, sign-in with a 2-step check, and the account protections above.</li>
+    <li><strong>No documents? Ten short questions</strong> ("Where is your client list kept?") give the same picture as a Plan Check.</li>
+    <li><strong>An action plan</strong> from the gaps in a Plan Check: tasks with an owner and a date, and reminders.</li>
+    <li><strong>A yearly re-check</strong> that shows progress, and a reminder to take the board report to trustees.</li>
+    <li><strong>A clarity check for suppliers</strong> that points out what a vague answer leaves out, without giving the answer.</li>
+    <li><strong>"What does this mean?"</strong> for charities: a plain reading of a supplier's answer and what to ask next.</li>
+    <li><strong>Checks</strong> of supplier domains, company numbers and public certificate registers, and a way to report a misleading listing.</li>
+    <li><strong>An embeddable Trust Centre</strong> for a charity's own website, always saying where it came from, and a read-only API.</li>
+    <li><strong>Welsh-language</strong> versions of the key pages and the board report.</li>
+  </ul>
+</section>
+
+<p class="small muted">Download the diagrams and wireframes:
   {% for name in d %}<a href="/static/diagrams/{{ name }}.svg">{{ name }}.svg</a>{% if not loop.last %} · {% endif %}{% endfor %}
 </p>
 {% endblock %}

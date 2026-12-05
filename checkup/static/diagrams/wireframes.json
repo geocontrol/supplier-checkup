@@ -1,0 +1,73 @@
+{
+  "wf-dashboard": {
+    "title": "Wireframe: the charity dashboard with its stage tracker",
+    "desc": "A charity's dashboard. At the top: a heading saying what to do next, one sentence, and one prominent button, here 'Review 4 answers', with smaller buttons and a 'How this works' link beside it. Below, five stages in a row, each marked Done, Next or To do in words. Then one card per IT supplier, the Plan Check history and a form to add a supplier. A yearly re-check reminder is planned.",
+    "callouts": [
+      "The next thing to do. It's worked out from your data, and it's the only button that stands out.",
+      "Other things you can do, and a link to the right part of How it works.",
+      "Five stages. Each one says Done, Next or To do in words, so it never relies on colour.",
+      "One card per supplier: answers, waiting questions and evidence at a glance. Open one to review its answers.",
+      "Your past Plan Checks, and a quick way to add the suppliers you use.",
+      "Planned: a yearly reminder to check your plans again and take the report to your board."
+    ]
+  },
+  "wf-plan-upload": {
+    "title": "Wireframe: Plan Check, uploading your documents",
+    "desc": "The Plan Check page. A heading 'Check your plans', one sentence and a prominent 'Choose your documents' button. Below, a form: a yellow box asking you to take out names first, a file picker for up to 5 files, an optional box to paste text, a consent tick box saying the documents go to Claude to be analysed and are not stored, and a 'Check my plans' button, with 'Use the sample documents' for the demo food bank. A planned alternative is ten short questions for charities without documents.",
+    "callouts": [
+      "The page opens with one clear step: choose the documents you already have.",
+      "A reminder to take out people's names first. Roles are fine.",
+      "Up to 5 files: PDF, Word, plain text or Markdown. Or paste some text instead.",
+      "You must tick this box first. It says where your documents go and what is kept.",
+      "Check my plans sends them for analysis. The demo food bank can try made-up sample documents.",
+      "Planned: a ten-question conversation for charities that don't have written plans."
+    ]
+  },
+  "wf-plan-report": {
+    "title": "Wireframe: the Plan Check report",
+    "desc": "A Plan Check report. A heading with the charity's name, when it was checked, how many documents, and the date it will be deleted. A prominent 'Ask your suppliers 5 questions' button, with 'Print or save as PDF' beside it. Then a short summary; gaps in your plans, most important first, each with a priority word, a quote from your documents or 'Not mentioned', and a first step; and a list of questions for your suppliers, each with an 'Ask my suppliers' button. A planned action plan would turn the gaps into tasks.",
+    "callouts": [
+      "When it was checked, what was read, and when the report will be deleted.",
+      "The next step: send the questions this report raises to your IT suppliers.",
+      "Gaps, most important first. Each has a priority in words, and a quote from your documents or 'Not mentioned'.",
+      "One first step for each gap, and who can do it.",
+      "Each question goes to all your suppliers in one click, and joins the shared question bank.",
+      "Planned: an action plan with an owner and a date for each gap, and reminders."
+    ]
+  },
+  "wf-supplier-answer": {
+    "title": "Wireframe: the supplier inbox, answering a question",
+    "desc": "A supplier's inbox. A heading '2 questions waiting for you', one sentence and a prominent 'Answer 2 questions' button. Three stages: Answer waiting questions (Next), Add or renew evidence (Done), Publish your profile (Done). Then a question card showing the topic, which charities asked, the question and why charities ask it, with no model answer. A box for the answer, a choice to share it with every charity or only one, and a 'Send this answer' button. A clarity check that points out vague answers is planned.",
+    "callouts": [
+      "How many questions are waiting, and one button to start answering.",
+      "Three stages for suppliers, each marked in words.",
+      "Who asked, the question, and why charities ask it. Suppliers never see a model answer.",
+      "Answer with facts a charity can check: dates, tools and who does the work.",
+      "Share with every charity you work with, or tailor it for one charity only.",
+      "Planned: a clarity check that points out what a vague answer leaves out, without giving the answer."
+    ]
+  },
+  "wf-charity-review": {
+    "title": "Wireframe: a charity reviewing a supplier's answer",
+    "desc": "A charity's page for one supplier. A heading with the supplier's name, one sentence and a prominent 'Review 4 answers' button. A row of numbers: answered, to review, waiting, expired evidence and concerns. Then an answer card: the question, the supplier's answer, whether it is shared or just for you, a link to earlier versions, a 'What to look for' section with why it matters, a good answer and a red flag, and three verdict buttons: Looks good, Not sure, Concern. The verdict is private. A plain-English reading of the answer is planned.",
+    "callouts": [
+      "The next thing to do with this supplier.",
+      "The numbers at a glance, each with a label.",
+      "The supplier's answer: shared with every charity, or just for you, with its earlier versions.",
+      "Why it matters, what a good answer looks like, and what a red flag looks like.",
+      "Your verdict. It stays private: the supplier and other charities never see it.",
+      "Planned: a plain-English reading of the answer, saying what it covers, what it leaves out and what to ask next."
+    ]
+  },
+  "wf-board-report": {
+    "title": "Wireframe: the board report",
+    "desc": "A one-page board report for trustees. A heading with the charity's name, the date it was made, how many suppliers, and 'Confidential to the board'. A prominent 'Print or save as PDF' button. A numbered list of actions for the board, most serious first, each starting with 'Act soon' or 'Worth checking'. A table with one row per supplier showing answers, Cyber Essentials, backup restore test and concerns, in words. Then a short section on each supplier. The charity's own self check-up and a yearly reminder are planned.",
+    "callouts": [
+      "Made for one charity's trustees. It includes your private verdicts, so making it is recorded in the audit log.",
+      "Prints on one or two sides of A4 for the board papers.",
+      "Actions first, most serious first. Each starts with a word, so it still works printed in black and white.",
+      "One row per supplier. Every status is a word, not just a colour.",
+      "Planned: your charity's own self check-up as part of the report, and a yearly reminder to take it to the board."
+    ]
+  }
+}

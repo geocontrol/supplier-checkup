@@ -74,7 +74,9 @@ h2.tight { margin-top: 0; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
 .card h3 { margin-top: 0; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
-.row-between { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.row-between { display: flex; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; flex-wrap: wrap; }
+section > .row-between { margin-top: 2em; }
+.row-between > h2 { margin: 0 0 .5em; }
 
 /* buttons */
 .btn { display: inline-block; background: var(--brand); color: var(--brand-ink); border: 2px solid var(--brand); border-radius: 8px; padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; line-height: 1.3; }
@@ -146,7 +148,7 @@ label.inline select { display: inline-block; width: auto; max-width: 100%; }
 table.ev { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
 .ev th, .ev td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--soft-line); vertical-align: top; }
 .ev th { font-size: .85rem; color: var(--muted); }
-.badge { display: inline-block; font-size: .8rem; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: var(--ink); margin: 2px 4px 2px 0; }
+.badge { display: inline-block; white-space: nowrap; font-size: .8rem; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: var(--ink); margin: 2px 4px 2px 0; }
 .badge.topic { background: var(--brand); color: var(--brand-ink); }
 .badge.raised { background: var(--warn-bg); color: var(--warn); }
 .badge.ncsc { background: transparent; border: 1px solid var(--line); color: var(--muted); text-decoration: none; }
@@ -210,6 +212,7 @@ table.audit del { opacity: .75; }
 .toc li { counter-increment: toc; }
 .legend { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; margin: 8px 0 0; }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend svg { flex: none; }
 .tagp { font-size: .75rem; font-weight: 700; color: var(--warn); background: var(--warn-bg); border: 1px dashed var(--warn); border-radius: 9px; padding: 1px 7px; vertical-align: middle; }
 .how { scroll-margin-top: 16px; }
 .how h3 { margin-top: 1.6em; }
