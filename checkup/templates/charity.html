@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ charity.name }} · Supplier Check-Up{% endblock %}
+{% block title %}{{ charity.name }} · Firm Footing{% endblock %}
 {% block content %}
 <p class="eyebrow">Charity view</p>
 <h1>{{ charity.name }}</h1>
@@ -37,7 +37,7 @@
       {% if m.expired %}<li class="bad">{{ m.expired }} evidence item(s) expired</li>{% endif %}
       {% if m.concerns %}<li class="bad">{{ m.concerns }} answer(s) you flagged as a concern</li>{% endif %}
     </ul>
-    <p class="muted small">Shared with {{ item.sharing }} charit{{ 'y' if item.sharing == 1 else 'ies' }} on Supplier Check-Up</p>
+    <p class="muted small">Shared with {{ item.sharing }} charit{{ 'y' if item.sharing == 1 else 'ies' }} on Firm Footing</p>
   </a>
 {% endfor %}
 </div>
@@ -55,7 +55,7 @@
 <div class="grid2">
   {% if others %}
   <form class="card" method="post" action="/c/{{ charity.id }}/suppliers">
-    <h3>Already on Supplier Check-Up</h3>
+    <h3>Already on Firm Footing</h3>
     <p class="small muted">Their evidence and baseline answers will be available straight away.</p>
     <label>Supplier <select name="supplier_id">{% for s in others %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
     <label>What do they do for you? <input name="services" placeholder="e.g. Managed IT and email"></label>

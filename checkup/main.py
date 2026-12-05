@@ -22,7 +22,7 @@ MAX_UPLOAD = 10 * 1024 * 1024
 EXPIRING_DAYS = 60
 KIND_LABELS = dict(EVIDENCE_KINDS)
 
-app = FastAPI(title="Supplier Check-Up")
+app = FastAPI(title="Firm Footing", description="IT help for small charities. IT, in plain English.")
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.globals["ncsc_url"] = NCSC_SUPPLIER_QUESTIONS_URL
@@ -774,7 +774,7 @@ def evidence_file(eid: int):
 LICENCE = {
     "name": "Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)",
     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "attribution": "Supplier Check-Up open trust data, contributed by the suppliers and charities listed",
+    "attribution": "Firm Footing open trust data, contributed by the suppliers and charities listed",
 }
 
 

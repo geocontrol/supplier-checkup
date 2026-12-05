@@ -1,26 +1,35 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Supplier Check-Up{% endblock %}</title>
+<title>{% block title %}Firm Footing · IT help for small charities{% endblock %}</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/">Supplier Check-Up</a>
-  <nav>
-    {% if charity is defined and charity.id %}<a href="/c/{{ charity.id }}/plan-check">Check your plans</a>{% endif %}
-    <a href="/how-it-works">How it works</a>
+  <a class="brand" href="/">
+    {# the stepping-stones mark (branding.md, Steady Ground); the wordmark beside it names the link #}
+    <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <rect class="mark-stone" x="4" y="42" width="16" height="14" rx="5" opacity="0.55"/>
+      <rect class="mark-stone" x="24" y="32" width="16" height="24" rx="5" opacity="0.8"/>
+      <rect class="mark-stone" x="44" y="18" width="16" height="38" rx="5"/>
+      <path d="M47.5 27.5 l3.5 3.5 l6 -7" fill="none" stroke="#f2c14e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="brand-text"><span class="brand-name">Firm Footing</span><span class="brand-desc">IT help for small charities</span></span>
+  </a>
+  <nav aria-label="Main">
+    {% if charity is defined and charity.id %}<a href="/c/{{ charity.id }}">Dashboard</a><a href="/c/{{ charity.id }}/plan-check">Plan Check</a>{% endif %}
     <a href="/directory">Find a supplier</a>
-    <a href="/guide">Question guide</a>
     <a href="/talking-it">Talking IT</a>
+    <a href="/how-it-works">How it works</a>
+    <a href="/guide">Question guide</a>
     <a href="/audit">Audit log</a>
     <details class="roles">
       <summary>View as…</summary>
       <div class="menu">
         <span class="menu-h">Charities</span>
-        {% for c in nav_charities %}<a href="/c/{{ c.id }}">{{ c.name }}</a><a class="sub" href="/c/{{ c.id }}/plan-check">Check your plans</a>{% endfor %}
+        {% for c in nav_charities %}<a href="/c/{{ c.id }}">{{ c.name }}</a><a class="sub" href="/c/{{ c.id }}/plan-check">Plan Check</a>{% endfor %}
         <span class="menu-h">IT suppliers</span>
         {% for s in nav_suppliers %}<a href="/s/{{ s.id }}">{{ s.name }}</a>{% endfor %}
       </div>
@@ -28,6 +37,9 @@
   </nav>
 </header>
 <main>{% block content %}{% endblock %}</main>
-<footer>Hack day prototype · Charity Tools Hack Day #1, Newspeak House · All organisations and data are fictional.</footer>
+<footer class="site">
+  <p><strong>Firm Footing</strong> · IT, in plain English.</p>
+  <p>A demo, first built at Charity Tools Hack Day #1 as Supplier Check-Up. Every organisation and all the data here are fictional.</p>
+</footer>
 </body>
 </html>

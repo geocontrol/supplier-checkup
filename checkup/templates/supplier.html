@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% from "_macros.html" import ev_badge %}
-{% block title %}{{ supplier.name }} · Supplier inbox{% endblock %}
+{% block title %}{{ supplier.name }} · Supplier inbox · Firm Footing{% endblock %}
 {% block content %}
 <p class="eyebrow">Supplier view</p>
 <h1>{{ supplier.name }}</h1>
-<p class="muted">Working with {{ charities | length }} charit{{ 'y' if charities | length == 1 else 'ies' }} on Supplier Check-Up: {{ charities | map(attribute='name') | join(', ') }}</p>
+<p class="muted">Working with {{ charities | length }} charit{{ 'y' if charities | length == 1 else 'ies' }} on Firm Footing: {{ charities | map(attribute='name') | join(', ') }}</p>
 
 {% if welcome %}<div class="card notice-ok">Your profile is set up. Next: answer the shared questions below, add your evidence, then publish your profile if you'd like to appear in the directory.</div>{% endif %}
 <h2>Questions waiting for you <span class="muted">({{ inbox | length }})</span></h2>
@@ -35,7 +35,7 @@
 {% endfor %}
 
 <h2 id="evidence">Your evidence</h2>
-<p class="small muted">Upload once. Every charity you work with on Supplier Check-Up can see it.</p>
+<p class="small muted">Upload once. Every charity you work with on Firm Footing can see it.</p>
 <table class="ev">
   <thead><tr><th>Evidence</th><th>Reference</th><th>Expires</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
   <tbody>
