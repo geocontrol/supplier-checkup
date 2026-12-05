@@ -2,7 +2,7 @@ import json
 import re
 import uuid
 from collections import OrderedDict
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
@@ -10,8 +10,11 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
+from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import UploadFile as StarletteUpload
+from starlette.formparsers import MultiPartParser
 
-from . import db
+from . import db, plancheck
 from .questions import EVIDENCE_KINDS, NCSC_SUPPLIER_QUESTIONS_URL
 
 HERE = Path(__file__).resolve().parent
@@ -25,13 +28,18 @@ templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.globals["ncsc_url"] = NCSC_SUPPLIER_QUESTIONS_URL
 db.init()
 
+# Plan check uploads must stay in memory (docs/decisions.md). Starlette spools uploads over
+# 1 MB to a temporary file, so raise that threshold above the plan check's 25 MB total.
+# Larger requests are refused before the form is read (see plan_check_submit).
+MultiPartParser.spool_max_size = plancheck.MAX_TOTAL_BYTES + 1024 * 1024
 
-def render(request: Request, name: str, **ctx):
+
+def render(request: Request, name: str, status_code: int = 200, **ctx):
     with db.connect() as conn:
         ctx["nav_charities"] = conn.execute("SELECT id, name FROM charities ORDER BY id").fetchall()
         ctx["nav_suppliers"] = conn.execute("SELECT id, name FROM suppliers ORDER BY id").fetchall()
     ctx["kind_labels"] = KIND_LABELS
-    return templates.TemplateResponse(request, name, ctx)
+    return templates.TemplateResponse(request, name, ctx, status_code=status_code)
 
 
 def ip(request: Request) -> str | None:
@@ -213,7 +221,8 @@ def charity_home(request: Request, cid: int):
             "SELECT * FROM suppliers WHERE id NOT IN (SELECT supplier_id FROM links WHERE charity_id = ?) ORDER BY name",
             (cid,),
         ).fetchall()
-    return render(request, "charity.html", charity=charity, suppliers=suppliers, others=others)
+        checks = plan_check_list(conn, cid)
+    return render(request, "charity.html", charity=charity, suppliers=suppliers, others=others, checks=checks)
 
 
 def lc(label: str) -> str:
@@ -326,15 +335,41 @@ def reveal_contact(request: Request, cid: int, sid: int):
     return supplier_page(request, cid, sid, reveal=True)
 
 
+def ask_question(conn, request: Request, cid: int, sid: int, question_id: int) -> bool:
+    """Ask a linked supplier a question from the bank. Returns True if this is a new request."""
+    one(conn, "SELECT 1 FROM links WHERE charity_id = ? AND supplier_id = ?", cid, sid)
+    one(conn, "SELECT id FROM questions WHERE id = ?", question_id)
+    if conn.execute(
+        "INSERT OR IGNORE INTO requests VALUES (?,?,?,?)", (cid, sid, question_id, db.now())
+    ).rowcount:
+        db.audit(conn, f"charity:{cid}", "create", "request", f"{cid}:{sid}:{question_id}",
+                 after={"question_id": question_id, "supplier_id": sid}, ip=ip(request))
+        return True
+    return False
+
+
+def add_charity_question(conn, request: Request, cid: int, text: str, topic: str = "Other") -> int:
+    """A new question raised by a charity joins the shared bank. If this charity already
+    raised the same wording, that question is reused rather than duplicated."""
+    text, topic = text.strip(), topic.strip() or "Other"
+    if not text:
+        raise HTTPException(400, "Question text required")
+    row = conn.execute("SELECT id FROM questions WHERE raised_by = ? AND text = ?", (cid, text)).fetchone()
+    if row:
+        return row["id"]
+    qid = conn.execute(
+        "INSERT INTO questions (topic, text, raised_by, created_at) VALUES (?,?,?,?)",
+        (topic, text, cid, db.now()),
+    ).lastrowid
+    db.audit(conn, f"charity:{cid}", "create", "question", qid,
+             after={"topic": topic, "text": text}, ip=ip(request))
+    return qid
+
+
 @app.post("/c/{cid}/s/{sid}/ask")
 def ask_existing(request: Request, cid: int, sid: int, question_id: int = Form(...)):
     with db.connect() as conn:
-        one(conn, "SELECT 1 FROM links WHERE charity_id = ? AND supplier_id = ?", cid, sid)
-        if conn.execute(
-            "INSERT OR IGNORE INTO requests VALUES (?,?,?,?)", (cid, sid, question_id, db.now())
-        ).rowcount:
-            db.audit(conn, f"charity:{cid}", "create", "request", f"{cid}:{sid}:{question_id}",
-                     after={"question_id": question_id, "supplier_id": sid}, ip=ip(request))
+        ask_question(conn, request, cid, sid, question_id)
     return back(f"/c/{cid}/s/{sid}#q{question_id}")
 
 
@@ -344,15 +379,8 @@ def ask_new(request: Request, cid: int, sid: int, text: str = Form(...), topic: 
         raise HTTPException(400, "Question text required")
     with db.connect() as conn:
         one(conn, "SELECT 1 FROM links WHERE charity_id = ? AND supplier_id = ?", cid, sid)
-        qid = conn.execute(
-            "INSERT INTO questions (topic, text, raised_by, created_at) VALUES (?,?,?,?)",
-            (topic.strip() or "Other", text.strip(), cid, db.now()),
-        ).lastrowid
-        conn.execute("INSERT INTO requests VALUES (?,?,?,?)", (cid, sid, qid, db.now()))
-        db.audit(conn, f"charity:{cid}", "create", "question", qid,
-                 after={"topic": topic.strip() or "Other", "text": text.strip()}, ip=ip(request))
-        db.audit(conn, f"charity:{cid}", "create", "request", f"{cid}:{sid}:{qid}",
-                 after={"question_id": qid, "supplier_id": sid}, ip=ip(request))
+        qid = add_charity_question(conn, request, cid, text, topic)
+        ask_question(conn, request, cid, sid, qid)
     return back(f"/c/{cid}/s/{sid}#q{qid}")
 
 
@@ -374,6 +402,182 @@ def assess(request: Request, cid: int, sid: int, question_id: int = Form(...), v
         db.audit(conn, f"charity:{cid}", "update" if old else "create", "assessment",
                  f"{cid}:{sid}:{question_id}", before=dict(old) if old else None, after=new, ip=ip(request))
     return back(f"/c/{cid}/s/{sid}#q{question_id}")
+
+
+# ---------- check your plans (checkup/plancheck.py) ----------
+# Documents are read into memory, sent to Claude, and dropped when the request ends.
+# Only the report and file metadata (name, type, size) are stored. Never document text.
+
+def plan_check_list(conn, cid: int) -> list[dict]:
+    rows = conn.execute("SELECT * FROM plan_checks WHERE charity_id = ? ORDER BY created_at DESC, id DESC",
+                        (cid,)).fetchall()
+    out = []
+    for r in rows:
+        report = json.loads(r["report_json"])
+        out.append({"id": r["id"], "created": r["created_at"][:10], "delete_after": r["delete_after"][:10],
+                    "example": r["model"] == plancheck.EXAMPLE_MODEL, "files": len(json.loads(r["files_json"])),
+                    "gaps": len(report["gaps"])})
+    return out
+
+
+def plan_check_form(request: Request, charity, error: str | None = None, status_code: int = 200, pasted: str = ""):
+    with db.connect() as conn:
+        checks = plan_check_list(conn, charity["id"])
+    return render(request, "plan_check.html", status_code=status_code, charity=charity, checks=checks,
+                  error=error, pasted=pasted, samples=charity["id"] == plancheck.SAMPLE_CHARITY_ID,
+                  limits={"files": plancheck.MAX_FILES, "file_mb": plancheck.MAX_FILE_BYTES // 2**20,
+                          "total_mb": plancheck.MAX_TOTAL_BYTES // 2**20})
+
+
+@app.get("/c/{cid}/plan-check")
+def plan_check_page(request: Request, cid: int):
+    with db.connect() as conn:
+        charity = one(conn, "SELECT * FROM charities WHERE id = ?", cid)
+    return plan_check_form(request, charity)
+
+
+@app.post("/c/{cid}/plan-check")
+async def plan_check_submit(request: Request, cid: int):
+    with db.connect() as conn:
+        charity = one(conn, "SELECT * FROM charities WHERE id = ?", cid)
+
+    def fail(msg: str, code: int = 400, pasted: str = ""):
+        return plan_check_form(request, charity, error=msg, status_code=code, pasted=pasted)
+
+    too_big = (f"That's too much to upload at once. The limit is {plancheck.MAX_TOTAL_BYTES // 2**20} MB "
+               f"in total and {plancheck.MAX_FILE_BYTES // 2**20} MB for each file.")
+    if int(request.headers.get("content-length") or 0) > plancheck.MAX_TOTAL_BYTES + 2 * 2**20:
+        return fail(too_big, 413)
+    try:
+        form = await request.form(max_files=plancheck.MAX_FILES + 5, max_part_size=2 * 2**20)
+    except Exception:
+        return fail("We couldn't read that upload. Please try again with fewer or smaller files.")
+    pasted = str(form.get("pasted") or "")
+    use_samples = bool(form.get("use_samples"))
+    uploads = [f for f in form.getlist("files") if isinstance(f, StarletteUpload) and f.filename]
+    try:
+        if not form.get("consent"):
+            return fail("Please tick the box to say you agree to your documents being sent to Claude for analysis.",
+                        pasted=pasted)
+        if use_samples:
+            if cid != plancheck.SAMPLE_CHARITY_ID:
+                return fail("The sample documents belong to the demo food bank, so they're only offered there.")
+            docs, pasted = plancheck.sample_files(), ""
+        else:
+            if len(uploads) > plancheck.MAX_FILES:
+                return fail(f"Please choose up to {plancheck.MAX_FILES} files.", pasted=pasted)
+            for f in uploads:  # check every type before reading anything
+                plancheck.kind_of(f.filename)
+            docs, total = [], len(pasted.encode())
+            for f in uploads:
+                data = await f.read(plancheck.MAX_FILE_BYTES + 1)
+                if len(data) > plancheck.MAX_FILE_BYTES:
+                    return fail(f"“{plancheck.clean_name(f.filename)}” is over "
+                                f"{plancheck.MAX_FILE_BYTES // 2**20} MB.", 413, pasted)
+                total += len(data)
+                if total > plancheck.MAX_TOTAL_BYTES:
+                    return fail(too_big, 413, pasted)
+                docs.append((f.filename, data))
+        blocks = [plancheck.to_block(name, data) for name, data in docs]
+        meta = [{"name": plancheck.clean_name(name), "kind": plancheck.kind_of(name), "bytes": len(data)}
+                for name, data in docs]
+        if pasted.strip():
+            blocks.append(plancheck.text_block("Pasted text", pasted))
+            meta.append({"name": "Pasted text", "kind": "text", "bytes": len(pasted.encode())})
+        if not blocks:
+            return fail("Please choose at least one document, paste some text, or use the sample documents.")
+    except plancheck.PlanCheckError as e:
+        return fail(str(e), pasted=pasted)
+    finally:
+        for f in uploads:
+            await f.close()
+
+    try:
+        report, model = await run_in_threadpool(plancheck.analyse, blocks), plancheck.MODEL
+    except plancheck.NotSwitchedOn as e:
+        if not use_samples:
+            return fail(str(e), 503, pasted)
+        report, model = plancheck.example_report(), plancheck.EXAMPLE_MODEL
+    except plancheck.PlanCheckError as e:
+        return fail(str(e), 502, pasted)
+    finally:
+        del blocks, docs  # the documents go no further than this request
+
+    created = datetime.now(timezone.utc)
+    with db.connect() as conn:
+        pid = conn.execute(
+            "INSERT INTO plan_checks (charity_id, created_at, delete_after, files_json, report_json, model) "
+            "VALUES (?,?,?,?,?,?)",
+            (cid, created.isoformat(timespec="seconds"),
+             (created + timedelta(days=db.PLAN_CHECK_DAYS)).isoformat(timespec="seconds"),
+             json.dumps(meta), json.dumps(report), model),
+        ).lastrowid
+        # counts only: the audit log never holds document content or report text
+        db.audit(conn, f"charity:{cid}", "create", "plan_check", pid,
+                 after={"files": len(meta), "gaps": len(report["gaps"]), "needs": len(report["needs"]),
+                        "model": model}, ip=ip(request))
+    return back(f"/c/{cid}/plan-check/{pid}")
+
+
+def load_plan_check(conn, cid: int, pid: int):
+    # scoped to the charity: another charity's id gives a 404, not someone else's report
+    return one(conn, "SELECT * FROM plan_checks WHERE id = ? AND charity_id = ?", pid, cid)
+
+
+@app.get("/c/{cid}/plan-check/{pid}")
+def plan_check_report(request: Request, cid: int, pid: int):
+    with db.connect() as conn:
+        charity = one(conn, "SELECT * FROM charities WHERE id = ?", cid)
+        row = load_plan_check(conn, cid, pid)
+        suppliers = conn.execute(
+            "SELECT s.id, s.name FROM links l JOIN suppliers s ON s.id = l.supplier_id WHERE l.charity_id = ? "
+            "ORDER BY s.name", (cid,)).fetchall()
+        bank = {r["key"]: r["text"] for r in conn.execute("SELECT key, text FROM questions WHERE key IS NOT NULL")}
+    report = json.loads(row["report_json"])
+    needs = {p: [n for n in report["needs"] if n["priority"] == p] for p in plancheck.LEVELS}
+    return render(
+        request, "plan_check_report.html", charity=charity, check=row, r=report, needs=needs,
+        files=json.loads(row["files_json"]), suppliers=suppliers, bank=bank,
+        resources=[plancheck.RESOURCES[k] for k in report["resources"] if k in plancheck.RESOURCES],
+        areas=plancheck.NEED_AREAS, doc_kinds=plancheck.DOC_KIND_LABELS, not_mentioned=plancheck.NOT_MENTIONED,
+        example=row["model"] == plancheck.EXAMPLE_MODEL,
+        created=date.fromisoformat(row["created_at"][:10]).strftime("%-d %B %Y"),
+        delete_after=date.fromisoformat(row["delete_after"][:10]).strftime("%-d %B %Y"),
+        asked=request.query_params.get("asked"), asked_q=request.query_params.get("q"),
+    )
+
+
+@app.post("/c/{cid}/plan-check/{pid}/delete")
+def plan_check_delete(request: Request, cid: int, pid: int):
+    with db.connect() as conn:
+        row = load_plan_check(conn, cid, pid)
+        report = json.loads(row["report_json"])
+        conn.execute("DELETE FROM plan_checks WHERE id = ?", (pid,))
+        db.audit(conn, f"charity:{cid}", "delete", "plan_check", pid,
+                 before={"files": len(json.loads(row["files_json"])), "gaps": len(report["gaps"]),
+                         "needs": len(report["needs"]), "model": row["model"]},
+                 after={"reason": "deleted by charity"}, ip=ip(request))
+    return back(f"/c/{cid}#plan-checks")
+
+
+@app.post("/c/{cid}/plan-check/{pid}/ask")
+def plan_check_ask(request: Request, cid: int, pid: int, index: int = Form(...)):
+    """Ask every linked supplier one of the report's questions, through the same helpers
+    as the supplier page's ask and ask-new routes."""
+    with db.connect() as conn:
+        row = load_plan_check(conn, cid, pid)
+        questions = json.loads(row["report_json"])["supplier_questions"]
+        if not 0 <= index < len(questions):
+            raise HTTPException(400, "Unknown question")
+        sq = questions[index]
+        sids = [r["supplier_id"] for r in conn.execute("SELECT supplier_id FROM links WHERE charity_id = ?", (cid,))]
+        asked = 0
+        if sids:
+            bank = conn.execute("SELECT id FROM questions WHERE key = ?", (sq["question_key"],)).fetchone() \
+                if sq["question_key"] else None
+            qid = bank["id"] if bank else add_charity_question(conn, request, cid, sq["question"])
+            asked = sum(ask_question(conn, request, cid, sid, qid) for sid in sids)
+    return back(f"/c/{cid}/plan-check/{pid}?asked={asked}&q={index}#sq{index}")
 
 
 # ---------- supplier side ----------

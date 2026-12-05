@@ -1,0 +1,19 @@
+<table class="ev">
+  <thead><tr><th>Checked</th><th>Files</th><th>Gaps found</th><th>Deleted on</th><th></th></tr></thead>
+  <tbody>
+  {% for c in checks %}
+  <tr>
+    <td><a href="/c/{{ charity.id }}/plan-check/{{ c.id }}">{{ c.created }}</a>{% if c.example %} <span class="badge warn">Example</span>{% endif %}</td>
+    <td>{{ c.files }}</td>
+    <td>{{ c.gaps }}</td>
+    <td class="small">{{ c.delete_after }}</td>
+    <td class="actions">
+      <a class="btn small secondary" href="/c/{{ charity.id }}/plan-check/{{ c.id }}">View</a>
+      <form method="post" action="/c/{{ charity.id }}/plan-check/{{ c.id }}/delete" onsubmit="return confirm('Delete this report? This can\'t be undone.')">
+        <button class="link">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>

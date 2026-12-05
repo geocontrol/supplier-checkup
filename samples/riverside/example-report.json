@@ -1,0 +1,184 @@
+{
+  "organisation_summary": "Riverside Community Food Bank gives emergency food, and help to find longer-term support, to people in crisis across four local wards. It has 12 staff and about 80 volunteers, and demand is growing fast. Over the next three years it plans to open a second centre, add advice sessions and move referrals online, which will mean holding much more client information on computers and in the cloud.",
+  "documents_read": [
+    {
+      "name": "board-minutes-october-2026.md",
+      "kind": "minutes",
+      "what_it_told_us": "How referrals and client records are handled today, how backups work, that no one leads on IT, and that the IT support contract is about to renew without a review."
+    },
+    {
+      "name": "data-protection-policy-2017.md",
+      "kind": "policy",
+      "what_it_told_us": "The charity's data protection rules, written in 2017 under the old Data Protection Act 1998 and not reviewed since."
+    },
+    {
+      "name": "strategy-2026-2029.md",
+      "kind": "strategy",
+      "what_it_told_us": "The plans to grow, add an online referral form and move client records into a new system, and that IT is handled informally."
+    }
+  ],
+  "needs": [
+    {
+      "area": "data_protection",
+      "what_you_need": "An up-to-date data protection policy and a named person who leads on data protection.",
+      "why": "You hold sensitive details about people in crisis, including health information, and your policy is from 2017 and names a role that is now empty.",
+      "priority": "high"
+    },
+    {
+      "area": "backups_recovery",
+      "what_you_need": "Backups that are tested, with one copy kept away from the office.",
+      "why": "Your client spreadsheet is backed up to a hard drive in the same office, and nobody has ever tried getting the data back from it.",
+      "priority": "high"
+    },
+    {
+      "area": "devices_accounts",
+      "what_you_need": "Clear rules for phones and the shared laptop: personal sign-ins, passcodes, and client details deleted from phones once they are copied across.",
+      "why": "Client details sit in WhatsApp on volunteers' own phones, and the client spreadsheet is on a laptop with a shared sign-in.",
+      "priority": "high"
+    },
+    {
+      "area": "it_support_suppliers",
+      "what_you_need": "A review of your IT support contract before it renews, and security questions for any company that will host your online referral form.",
+      "why": "Your support contract renews for three years on 1 March 2027 with a 12% rise, and the online referral companies haven't been asked about security.",
+      "priority": "high"
+    },
+    {
+      "area": "continuity_incidents",
+      "what_you_need": "A short plan for what to do if you lose client data or are hit by a cyber attack.",
+      "why": "Your policy only says to tell the Chair, who decides what to do. Serious data breaches must be reported to the regulator within 72 hours.",
+      "priority": "medium"
+    },
+    {
+      "area": "cloud_software",
+      "what_you_need": "Help choosing a secure system for online referrals and client records.",
+      "why": "Moving referrals online is a big step and will put more sensitive data in one place.",
+      "priority": "medium"
+    },
+    {
+      "area": "digital_skills",
+      "what_you_need": "A yearly refresher for staff and volunteers on handling client data and spotting scams.",
+      "why": "Volunteer induction covers confidentiality, but nothing in the documents covers phones, messaging apps or phishing.",
+      "priority": "medium"
+    },
+    {
+      "area": "budget_funding",
+      "what_you_need": "A line in your budget and funding bids for IT, security and support.",
+      "why": "The strategy says you will look for a funder, but there is no budget yet, and funders may ask about your data protection and cyber security.",
+      "priority": "low"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "Client details on personal phones and WhatsApp",
+      "what_we_found": "Referrals, including names, addresses and some health details, arrive on volunteer coordinators' own phones by WhatsApp and text. Some messages stay there for months.",
+      "evidence": "Some messages stay on their phones for months.",
+      "why_it_matters": "If a phone is lost, stolen or shared, sensitive information about people in crisis could get out. It also means you can't easily find or delete someone's details if they ask.",
+      "first_step": "Ask coordinators to delete referral messages once they are copied into your records, and check every phone used for referrals has a passcode.",
+      "severity": "high"
+    },
+    {
+      "title": "Backups have never been tested",
+      "what_we_found": "The shared laptop is backed up to an external hard drive every Friday, kept in the office drawer. Nobody has tried getting data back from it.",
+      "evidence": "Nobody has ever tried restoring the spreadsheet from the hard drive",
+      "why_it_matters": "Untested backups often fail when you need them. A fire, break-in or ransomware attack could also take out the laptop and the drive together, because they are in the same room.",
+      "first_step": "Ask your IT support company to restore a copy of the spreadsheet from the backup as a test, and to keep one copy somewhere other than the office.",
+      "severity": "high"
+    },
+    {
+      "title": "No one leads on IT or data protection",
+      "what_we_found": "No one has held this role since 2023. IT problems go to whoever is in the office. The policy still names a Data Protection Officer post that no longer exists.",
+      "evidence": "Nobody holds this role since the previous Operations Manager left in 2023.",
+      "why_it_matters": "Without a named lead, jobs like checking backups, reviewing suppliers and updating policies fall through the gaps.",
+      "first_step": "At the January board meeting, name one trustee to oversee IT and data, and one member of staff to look after it day to day.",
+      "severity": "high"
+    },
+    {
+      "title": "Data protection policy is out of date",
+      "what_we_found": "The policy dates from 2017 and is based on the Data Protection Act 1998, which has been replaced. It says client records are kept forever and charges £10 for access requests, which is no longer allowed in most cases.",
+      "evidence": "Client records are kept **indefinitely**",
+      "why_it_matters": "Following an out-of-date policy could mean breaking the law today, such as keeping data for too long or charging people to see their own records.",
+      "first_step": "Use the ICO's free guidance for small organisations to draft a new policy, and decide how long you really need to keep client records.",
+      "severity": "high"
+    },
+    {
+      "title": "IT contract renewing without a review",
+      "what_we_found": "Your IT support contract renews automatically on 1 March 2027 for three years, with a 12% price rise. The board agreed to let it roll over.",
+      "evidence": "agreed there was no time this year and to **let the contract roll over**",
+      "why_it_matters": "Three years is a long time to be locked in without checking the service still fits your plans, especially as you move referrals online.",
+      "first_step": "Before February, ask your IT supplier the questions in this report, and check the contract for a notice period so you keep your options open.",
+      "severity": "medium"
+    },
+    {
+      "title": "Shared laptop with a shared sign-in",
+      "what_we_found": "The client spreadsheet, with every client since 2019, is on a shared office laptop that staff and some volunteers use with one shared account.",
+      "evidence": "Volunteers sign in with a shared account.",
+      "why_it_matters": "With a shared sign-in you can't tell who opened or changed what, and you can't remove one person's access when they leave.",
+      "first_step": "Ask your IT supplier to set up a separate sign-in for each person who needs the laptop, and limit who can open the client spreadsheet.",
+      "severity": "medium"
+    },
+    {
+      "title": "No plan for a data breach or cyber attack",
+      "what_we_found": "The only plan is for the Operations Manager to tell the Chair, who decides what to do.",
+      "evidence": "The Chair will decide what to do.",
+      "why_it_matters": "In a crisis there is little time to think. Some data breaches must be reported to the ICO within 72 hours.",
+      "first_step": "Write a one-page plan: who to call, how to reach your IT supplier out of hours, and when to tell the ICO. Try it out with the NCSC's free Exercise in a Box.",
+      "severity": "medium"
+    },
+    {
+      "title": "Online referral suppliers not yet checked",
+      "what_we_found": "You have spoken to two companies about hosting the online referral form and client records, but neither has been asked about security or where the data would be kept.",
+      "evidence": "Neither has been asked about security or where the data would be kept.",
+      "why_it_matters": "The new system will hold sensitive information about every client. Choosing a supplier without checking could be hard to undo later.",
+      "first_step": "Add Supplier Check-Up's standard questions to your request for quotes, and ask for their Cyber Essentials certificate.",
+      "severity": "medium"
+    }
+  ],
+  "strengths": [
+    "Every payment over £250 needs two people to approve it, and new bank details are checked by phone. This stopped a fake invoice in August.",
+    "Two-step sign-in is turned on for all staff email accounts.",
+    "Every volunteer signs a confidentiality agreement and has an induction that covers confidentiality.",
+    "The board is already asking good questions about lost phones, backups and who leads on IT.",
+    "Loss of client data is on your risk register, so the board knows it matters."
+  ],
+  "supplier_questions": [
+    {
+      "question_key": "backups-restore",
+      "question": "When did you last test restoring our data from a backup, and what happened?",
+      "why": "Your own laptop backup has never been tested. Check whether the Microsoft 365 backup your supplier runs has been."
+    },
+    {
+      "question_key": "devices",
+      "question": "Are our laptops and phones encrypted, and how do you wipe or destroy old devices and disks?",
+      "why": "You plan to replace the shared laptop, which holds every client record since 2019."
+    },
+    {
+      "question_key": "exit",
+      "question": "If we leave you, how do we get our data, passwords and admin access back?",
+      "why": "Your contract renews for three years in March. Knowing how to leave keeps your options open."
+    },
+    {
+      "question_key": "incident-response",
+      "question": "If we are hacked or hit by ransomware, what will you do, how quickly, and what will it cost us?",
+      "why": "You don't have an incident plan yet, so your supplier's answer is a good place to start one."
+    },
+    {
+      "question_key": "",
+      "question": "Can you help us set up a safe way for volunteer coordinators to receive referrals, so client details don't stay on their personal phones?",
+      "why": "Referrals with sensitive details currently arrive by WhatsApp on personal phones."
+    }
+  ],
+  "resources": [
+    "ico_small_orgs",
+    "ncsc_small_orgs",
+    "ncsc_byod",
+    "ncsc_backups",
+    "ncsc_exercise_in_a_box",
+    "charity_commission_cyber",
+    "digital_candle"
+  ],
+  "caveats": [
+    "This is a hand-written example to show the format. A live report is written by Claude from your own documents.",
+    "This report is not legal or professional advice. For data protection decisions, check the ICO's guidance or ask a qualified adviser.",
+    "We only know what your documents say. You may already be doing things they don't mention."
+  ]
+}
