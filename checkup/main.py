@@ -299,7 +299,8 @@ def charity_stage(cid: int, checks: list, suppliers: list[dict]) -> dict:
         secondary.append(report)
     if suppliers:
         secondary.append({"label": "Add a supplier", "href": "#add-supplier"})
-    return {"steps": steps, "now": now, "head": head, "line": line, "cta": cta, "secondary": secondary[:3],
+    # One secondary action at most, so the main button stands out. The rest are further down the page.
+    return {"steps": steps, "now": now, "head": head, "line": line, "cta": cta, "secondary": secondary[:1],
             "how": how, "waiting": n_wait}
 
 

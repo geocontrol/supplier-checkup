@@ -18,7 +18,7 @@ Rule numbers (R1.3, R2.1 …) point to the service rules in `../CLAUDE.md`. Flow
 ## 1. Accounts and the invite (the "invite once" flow)
 - [ ] **Pilot** Real sign-in for charities and suppliers, replacing the "view as" switcher. Password or passkey, with a 2-step check required for supplier accounts
 - [ ] **Pilot** One invite per supplier: a single-use link that expires in 14 days, stored as a hash, with reminders at day 3 and day 10. The charity sees its status and can resend or correct the email
-- [ ] **Pilot** "Already on Check-Up?" matching on company number or verified email domain. Name similarity only suggests a match
+- [ ] **Pilot** "Already on Firm Footing?" matching on company number or verified email domain. Name similarity only suggests a match
 - [ ] **Pilot** Supplier verification: verify the email domain or check the company number. Show an "unverified supplier" badge until it's done
 - [ ] **Next** Organisations with several users: the supplier admin invites colleagues, and charities add staff and read-only **trustee** access
 - [ ] **Next** A supplier can claim a profile that charities created before it joined
@@ -93,5 +93,5 @@ Rule numbers (R1.3, R2.1 …) point to the service rules in `../CLAUDE.md`. Flow
 - [x] **Built (slice)** Charity Trust Centre, suppliers named only with both consents
 - [x] **Built (slice)** `open-data.json` under CC BY-SA 4.0, publish needs licence agreement, audited
 - [ ] **Next** Domain and company-number verification badges; report a listing
-- [ ] **Next** **Embeddable Trust Centre** for a charity's own website: a copy-and-paste snippet showing the live Trust Centre, with links back to the full Trust Centre and the source evidence, and a visible note "Embedded from Supplier Check-Up". Design: `docs/open-trust.md` → Embeddable Trust Centre
+- [ ] **Next** **Embeddable Trust Centre** for a charity's own website: a copy-and-paste snippet showing the live Trust Centre, with links back to the full Trust Centre and the source evidence, and a visible note "Embedded from Firm Footing". Design: `docs/open-trust.md` → Embeddable Trust Centre
 - [ ] **Pilot** Read-only API, monthly snapshots, auto-unpublish after 12 months

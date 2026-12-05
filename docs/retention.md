@@ -1,4 +1,4 @@
-# Retention schedule: Supplier Check-Up
+# Retention schedule: Firm Footing
 
 *Service rule 1 (`../CLAUDE.md`). One row per data store. A new table or file store isn't finished until it has a row here.*
 *Written 4 Dec 2026 for the hack-day prototype. The periods are **proposals for a pilot**, each with a reason. The demo itself holds only fictional data and is wiped by "Reset demo data".*
