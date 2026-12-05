@@ -17,7 +17,7 @@
   </div>
   <h4>{{ q.text }}</h4>
   {% if q.why %}<p class="small muted"><strong>What charities want to understand:</strong> {{ q.why }}</p>{% endif %}
-  <p class="small muted">Answer with facts a charity can check: dates, the tools you use, who does the work, and what evidence you can share.</p>
+  <p class="small muted">Answer with facts a charity can check: dates, the tools you use, who does the work, and what evidence you can share. <a href="/talking-it">Talking IT</a> has tips on explaining to people who aren't technical.</p>
   <form method="post" action="/s/{{ supplier.id }}/answer">
     <input type="hidden" name="question_id" value="{{ q.id }}">
     <textarea name="body" rows="3" required></textarea>
@@ -88,7 +88,7 @@
 {% for q in pool %}
 <details class="q compact"><summary><span class="badge topic">{{ q.topic }}</span> {{ q.text }}</summary>
   {% if q.why %}<p class="small muted"><strong>What charities want to understand:</strong> {{ q.why }}</p>{% endif %}
-  <p class="small muted">Answer with facts a charity can check: dates, the tools you use, who does the work, and what evidence you can share.</p>
+  <p class="small muted">Answer with facts a charity can check: dates, the tools you use, who does the work, and what evidence you can share. <a href="/talking-it">Talking IT</a> has tips on explaining to people who aren't technical.</p>
   <form method="post" action="/s/{{ supplier.id }}/answer">
     <input type="hidden" name="question_id" value="{{ q.id }}"><input type="hidden" name="scope" value="baseline">
     <textarea name="body" rows="3" required></textarea><button class="btn small">Answer once, for everyone</button>

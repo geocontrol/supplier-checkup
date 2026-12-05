@@ -13,6 +13,7 @@ Small charities depend on outside IT providers but don't know what to ask. Here,
 - **Open trust layer** (`docs/open-trust.md`): a public **directory** of IT suppliers (`/directory`), supplier **sign-up** (`/join`) with a shared question pool, charity **Trust Centres** (`/trust/{id}`), and all published data as **open data under CC BY-SA 4.0** (`/open-data.json`). Publishing is opt-in, needs licence agreement and is audited; private verdicts, tailored answers, emails and documents are never published
 - **Board report** (`/c/{id}/report`): one page per charity for trustees' papers, actions first. Prints to A4 or PDF
 - **Check your plans** (`/c/{id}/plan-check`): see the section below
+- **Talking IT** (`/talking-it`): a guide to how charities and suppliers talk about IT, with a phrasebook and conversation cards. Draft 0, to be rewritten with charities and suppliers. Source `docs/talking-it.md`; rebuild the page with `python3 -I tools/talking_it.py`. Suppliers no longer see model answers: they get the reason for each question and a prompt to answer with checkable facts.
 - Decisions: `docs/decisions.md`
 - 3-minute demo: `docs/demo-script.md`
 

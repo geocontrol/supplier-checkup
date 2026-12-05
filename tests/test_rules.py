@@ -157,3 +157,11 @@ def test_supplier_page_never_shows_model_answers(client):
             assert qn["good"] not in r.text
         head = r.text.split("</title>")[0]
         assert "<form" not in head  # the page title holds only the title
+
+
+def test_talking_it_guide_renders_and_hands_out_no_model_answers(client):
+    from checkup.questions import BASELINE_QUESTIONS
+    r = client.get("/talking-it")
+    assert r.status_code == 200 and "Phrasebook" in r.text
+    for qn in BASELINE_QUESTIONS:
+        assert qn["good"] not in r.text

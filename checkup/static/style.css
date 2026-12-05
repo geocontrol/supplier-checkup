@@ -187,3 +187,8 @@ td.actions { display: flex; gap: .6rem; align-items: center; }
   .print-url { display: inline; font-size: 9pt; color: #333; }
   .plan-report h2 { break-after: avoid; }
 }
+
+/* Talking IT guide */
+.talking-it { max-width: 46rem; }
+.talking-it table.phrasebook { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.talking-it table.phrasebook th, .talking-it table.phrasebook td { text-align: left; vertical-align: top; padding: .5rem; border-bottom: 1px solid #ddd; }
