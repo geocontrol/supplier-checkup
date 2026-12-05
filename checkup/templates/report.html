@@ -1,21 +1,26 @@
 {% extends "base.html" %}
-{% from "_macros.html" import ev_badge %}
+{% from "_macros.html" import ev_badge, how_link %}
 {% block title %}Board report · {{ charity.name }}{% endblock %}
 {% block content %}
 <div class="report">
 <div class="report-head">
   <div>
-    <p class="eyebrow">Board report · IT suppliers and cyber security</p>
-    <h1>{{ charity.name }}</h1>
+    <p class="eyebrow no-print"><a href="/c/{{ charity.id }}">{{ charity.name }}</a> › Board report</p>
+    <p class="eyebrow print-only">Board report · IT suppliers and cyber security</p>
+    <h1>{{ charity.name }}: board report</h1>
     <p class="muted small">Generated {{ generated }} from Firm Footing · {{ rows | length }} supplier{{ 's' if rows | length != 1 }} · <strong>Confidential to the board</strong>: includes the charity's private verdicts.</p>
   </div>
-  <button class="btn no-print" onclick="window.print()">Print or save as PDF</button>
+</div>
+<div class="next no-print page-head">
+  <button class="btn big" onclick="window.print()">Print or save as PDF</button>
+  <a class="btn secondary" href="/c/{{ charity.id }}">Back to your dashboard</a>
+  {{ how_link('board-report') }}
 </div>
 
 <section class="report-actions">
   <h2>For the board to act on</h2>
   {% if actions %}
-  <ol>{% for level, text in actions %}<li class="{{ level }}">{{ text }}</li>{% endfor %}</ol>
+  <ol>{% for level, text in actions %}<li class="{{ level }}"><span class="level {{ level }}">{{ {'bad': 'Act soon:', 'warn': 'Worth checking:'}[level] }}</span> {{ text }}</li>{% endfor %}</ol>
   {% else %}<p class="ok-text">Nothing outstanding. Evidence is current, there are no concerns and every question is answered.</p>{% endif %}
 </section>
 
@@ -59,8 +64,7 @@
 
 <section class="report-foot small">
   <h4>Questions for the board</h4>
-  <p>Who on the board is responsible for cyber security? Is it on the risk register? Do we have a plan for an attack? The Trustee Guide's "Cyber security: the board's job" page has seven questions, with good answers and red flags, and the first 24 hours after an attack.</p>
-  <p class="muted">Not yet included <span class="tagp">Planned</span>: the charity's own self check-up (training, payment checks, backups), and a yearly reminder to bring this report to the board.</p>
+  <p>Who on the board is responsible for cyber security? Is it on the risk register? Do we have a plan for an attack? The Trustee Guide's "Cyber security: the board's job" page has more.</p>
 </section>
 </div>
 {% endblock %}

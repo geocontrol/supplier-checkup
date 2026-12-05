@@ -26,6 +26,14 @@ app = FastAPI(title="Firm Footing", description="IT help for small charities. IT
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.globals["ncsc_url"] = NCSC_SUPPLIER_QUESTIONS_URL
+
+
+def plural(n: int, word: str, many: str | None = None) -> str:
+    """'1 question', '3 questions'; many= for irregular words ('charity', 'charities')."""
+    return f"{n} {word if n == 1 else (many or word + 's')}"
+
+
+templates.env.filters["plural"] = plural
 db.init()
 
 # Plan check uploads must stay in memory (docs/decisions.md). Starlette spools uploads over
@@ -139,6 +147,7 @@ def summary(questions: list[dict], evidence: list[dict]) -> dict:
         "waiting": sum(q["state"] == "waiting" for q in questions),
         "total": len(questions),
         "concerns": sum(q["verdict"] == "concern" for q in questions),
+        "review": sum(q["state"] == "answered" and not q["verdict"] for q in questions),
         "valid": statuses.count("valid"),
         "expiring": statuses.count("expiring"),
         "expired": statuses.count("expired"),
@@ -166,8 +175,7 @@ def home(request: Request):
             "answers": conn.execute("SELECT COUNT(*) FROM answers").fetchone()[0],
             "evidence": conn.execute("SELECT COUNT(*) FROM evidence").fetchone()[0],
         }
-    routes = Markup((HERE / "static" / "diagrams" / "joining-routes.svg").read_text(encoding="utf-8"))
-    return render(request, "home.html", stats=stats, routes=routes)
+    return render(request, "home.html", stats=stats)
 
 
 @app.get("/guide")
@@ -227,7 +235,70 @@ def charity_home(request: Request, cid: int):
             (cid,),
         ).fetchall()
         checks = plan_check_list(conn, cid)
-    return render(request, "charity.html", charity=charity, suppliers=suppliers, others=others, checks=checks)
+    stage = charity_stage(cid, checks, suppliers)
+    return render(request, "charity.html", charity=charity, suppliers=suppliers, others=others, checks=checks,
+                  stage=stage)
+
+
+CHARITY_STAGES = ["Check your plans", "Add your suppliers", "Ask your questions", "Review answers",
+                  "Share with trustees"]
+
+
+def charity_stage(cid: int, checks: list, suppliers: list[dict]) -> dict:
+    """Where a charity is in the five stages, and the one thing to do next, worked out
+    from its own data:
+
+    1. no Plan Check yet                       -> Check your plans
+    2. no suppliers                            -> Add a supplier
+    4. answers it hasn't given a verdict on    -> Review answers
+    3. questions still waiting for an answer   -> waiting (ask more meanwhile)
+    5. otherwise                               -> Print board report
+
+    Review comes before waiting: when a charity has answers in front of it, checking them
+    is something it can do now, while waiting is not.
+    """
+    waiting = [(i["s"], i["sum"]["waiting"]) for i in suppliers if i["sum"]["waiting"]]
+    review = [(i["s"], i["sum"]["review"]) for i in suppliers if i["sum"]["review"]]
+    n_wait, n_review = sum(n for _, n in waiting), sum(n for _, n in review)
+    done = [bool(checks), bool(suppliers), bool(suppliers) and not waiting, bool(suppliers) and not review, False]
+    report = {"label": "Print board report", "href": f"/c/{cid}/report"}
+    if not checks:
+        now, cta = 0, {"label": "Check your plans", "href": f"/c/{cid}/plan-check"}
+        head, line = "Start with your plans", "Upload a plan or policy you already have, and we'll tell you what IT help you need."
+        how = "plan-check"
+    elif not suppliers:
+        now, cta = 1, {"label": "Add a supplier", "href": "#add-supplier"}
+        head, line = "Add your IT suppliers", "Tell us who looks after your IT, email or website."
+        how = "supplier-check-up"
+    elif review:
+        s_, n = review[0]
+        now, cta = 3, {"label": f"Review {plural(n, 'answer')}", "href": f"/c/{cid}/s/{s_['id']}#to-review"}
+        head = f"{plural(n_review, 'answer')} to review"
+        line = f"{s_['name']} has answered {plural(n, 'question')} you haven't checked yet."
+        how = "supplier-check-up"
+    elif waiting:
+        s_, n = waiting[0]
+        now, cta = 2, {"label": f"See {plural(n, 'waiting question')}", "href": f"/c/{cid}/s/{s_['id']}#waiting"}
+        head = "Waiting for answers"
+        line = f"{s_['name']} has {plural(n, 'question')} to answer. You can ask more while you wait."
+        how = "supplier-check-up"
+    else:
+        now, cta = 4, report
+        head, line = "Ready for your trustees", "Every answer is in and checked. Take the one-page report to your next board meeting."
+        how = "board-report"
+    steps = [{"name": name, "state": "now" if i == now else ("done" if done[i] else "todo")}
+             for i, name in enumerate(CHARITY_STAGES)]
+    secondary = []
+    if now != 0 and not checks:
+        secondary.append({"label": "Check your plans", "href": f"/c/{cid}/plan-check"})
+    if now != 3 and review:
+        secondary.append({"label": f"Review {plural(n_review, 'answer')}", "href": f"/c/{cid}/s/{review[0][0]['id']}#to-review"})
+    if suppliers and now != 4:
+        secondary.append(report)
+    if suppliers:
+        secondary.append({"label": "Add a supplier", "href": "#add-supplier"})
+    return {"steps": steps, "now": now, "head": head, "line": line, "cta": cta, "secondary": secondary[:3],
+            "how": how, "waiting": n_wait}
 
 
 def lc(label: str) -> str:
@@ -629,12 +700,54 @@ def supplier_home(request: Request, sid: int):
             "WHERE a.supplier_id = ? AND a.question_id = q.id AND a.charity_id IS NULL) "
             "AND q.id NOT IN (SELECT question_id FROM requests WHERE supplier_id = ?) ORDER BY q.id", (sid, sid),
         ).fetchall()
+    inbox = list(inbox.values())
     return render(
         request, "supplier.html",
-        supplier=supplier, inbox=list(inbox.values()), answered=answered,
+        supplier=supplier, inbox=inbox, answered=answered,
         charities=charities, evidence=ev, kinds=EVIDENCE_KINDS, pool=pool,
         welcome=request.query_params.get("welcome") == "1", licence=LICENCE,
+        stage=supplier_stage(supplier, inbox, ev, pool),
     )
+
+
+SUPPLIER_STAGES = ["Answer waiting questions", "Add or renew evidence", "Publish your profile"]
+
+
+def supplier_stage(supplier, inbox: list, evidence: list[dict], pool: list) -> dict:
+    """The supplier inbox's three stages, worked out from its data:
+
+    1. questions charities have asked and it hasn't answered -> Answer N questions
+    2. no evidence, or any expired or expiring               -> Add / renew evidence
+    3. profile not published                                 -> Publish your profile
+    otherwise all done                                       -> answer the shared pool, or view the profile
+    """
+    stale = [e for e in evidence if e["status"] != "valid"]
+    done = [not inbox, bool(evidence) and not stale, bool(supplier["published_at"])]
+    sid = supplier["id"]
+    if inbox:
+        now = 0
+        cta = {"label": f"Answer {plural(len(inbox), 'question')}", "href": f"#q{inbox[0]['q']['id']}"}
+        head = f"{plural(len(inbox), 'question')} waiting for you"
+        line = "Answer once, and every charity you work with sees it."
+    elif not evidence:
+        now, cta = 1, {"label": "Add your first evidence", "href": "#add-evidence"}
+        head, line = "Add your evidence", "A Cyber Essentials certificate or a backup restore test, uploaded once for every charity."
+    elif stale:
+        now, cta = 1, {"label": f"Renew {plural(len(stale), 'evidence item')}", "href": "#add-evidence"}
+        head = "Some evidence needs renewing"
+        when = {"expired": "has expired", "expiring": "expires soon"}[stale[0]["status"]]
+        line = f"{stale[0]['title'] or stale[0]['label']} {when}. Upload the new one and choose what it replaces."
+    elif not supplier["published_at"]:
+        now, cta = 2, {"label": "Publish your profile", "href": "#publish"}
+        head, line = "Get listed in the directory", "Charities looking for a supplier can find you. You choose what is public."
+    else:
+        now = 3
+        cta = ({"label": f"Answer {plural(len(pool), 'shared question')}", "href": "#pool"} if pool
+               else {"label": "See your public profile", "href": f"/suppliers/{sid}"})
+        head, line = "You're up to date", "Nothing waiting. Every charity you work with can see your answers."
+    steps = [{"name": name, "state": "now" if i == now else ("done" if done[i] else "todo")}
+             for i, name in enumerate(SUPPLIER_STAGES)]
+    return {"steps": steps, "now": now, "head": head, "line": line, "cta": cta}
 
 
 @app.post("/s/{sid}/answer")

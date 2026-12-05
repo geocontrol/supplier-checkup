@@ -251,7 +251,7 @@ td.actions { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
 .supplier-qs p { margin: .2rem 0; }
 .supplier-qs form { margin: .3rem 0 .8rem; }
 .head-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
-.print-url { display: none; }
+.print-url, .print-only { display: none; }
 
 /* Talking IT guide */
 .talking-it { max-width: 46rem; }
@@ -275,5 +275,6 @@ td.actions { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
   .gap-card, .example-banner { border-color: #000; background: #fff; }
   .badge { border: 1px solid #000; background: #fff !important; color: #000 !important; }
   .print-url { display: inline; font-size: 9pt; color: #333; }
+  .print-only { display: block; }
   .plan-report h2 { break-after: avoid; }
 }

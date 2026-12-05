@@ -1,10 +1,26 @@
 {% extends "base.html" %}
-{% from "_macros.html" import ev_badge, guidance, ncsc_tag %}
+{% from "_macros.html" import ev_badge, guidance, ncsc_tag, next_actions %}
 {% block title %}{{ supplier.name }} · {{ charity.name }} · Firm Footing{% endblock %}
 {% block content %}
-<p class="eyebrow"><a href="/c/{{ charity.id }}">{{ charity.name }}</a> › IT supplier</p>
-<h1>{{ supplier.name }}</h1>
-<p class="muted">{{ supplier.services }}</p>
+{% set first_review = (questions | selectattr('state', 'equalto', 'answered') | rejectattr('verdict') | first) %}
+<div class="page-head">
+  <p class="eyebrow"><a href="/c/{{ charity.id }}">{{ charity.name }}</a> › IT supplier</p>
+  <h1>{{ supplier.name }}</h1>
+  {% if sum.review %}
+  <p class="lead">{{ sum.review | plural('answer') }} to check. Tell us how each one looks to you: only you will see it.</p>
+  {{ next_actions({'label': 'Review ' ~ (sum.review | plural('answer')), 'href': '#to-review'},
+                  [{'label': 'Ask a new question', 'href': '#ask-new'}], 'reviewing') }}
+  {% elif sum.waiting %}
+  <p class="lead">Waiting for {{ supplier.name }} to answer {{ sum.waiting | plural('question') }}. You can ask more while you wait.</p>
+  {{ next_actions({'label': 'Ask a new question', 'href': '#ask-new'},
+                  [{'label': 'See what\'s waiting', 'href': '#waiting'}], 'supplier-check-up') }}
+  {% else %}
+  <p class="lead">Every answer is in and checked.</p>
+  {{ next_actions({'label': 'Print board report', 'href': '/c/' ~ charity.id ~ '/report'},
+                  [{'label': 'Ask a new question', 'href': '#ask-new'}], 'board-report') }}
+  {% endif %}
+</div>
+<p class="muted small">{{ supplier.services }}</p>
 {% if contact %}<form class="contact-line small" method="post" action="/c/{{ charity.id }}/s/{{ supplier.id }}/reveal-contact">
   Contact: <span class="mono">{{ contact }}</span>
   {% if not revealed %}<button class="link small" title="Showing the full address is recorded in the audit log">Show full email</button>
@@ -13,8 +29,8 @@
 
 <div class="stats">
   <div><strong>{{ sum.answered }}/{{ sum.total }}</strong><span>answered</span></div>
+  <div><strong>{{ sum.review }}</strong><span>for you to review</span></div>
   <div><strong>{{ sum.waiting }}</strong><span>waiting on supplier</span></div>
-  <div><strong>{{ sum.valid }}</strong><span>valid evidence</span></div>
   <div class="{{ 'bad' if sum.expired else '' }}"><strong>{{ sum.expired }}</strong><span>expired evidence</span></div>
   <div class="{{ 'bad' if sum.concerns else '' }}"><strong>{{ sum.concerns }}</strong><span>your concerns</span></div>
 </div>
@@ -41,9 +57,10 @@
 {% for section, label in [('answered','Answered'), ('waiting','Waiting for the supplier'), ('not_asked','Other questions in the shared bank')] %}
   {% set items = questions | selectattr('state', 'equalto', section) | list %}
   {% if items %}
-  <h3 class="section-h">{{ label }} <span class="muted">({{ items | length }})</span></h3>
+  <h3 class="section-h"{% if section == 'waiting' %} id="waiting"{% endif %}>{{ label }} <span class="muted">({{ items | length }})</span></h3>
   {% for q in items %}
-  <article class="q {{ 'v-' ~ q.verdict if q.verdict }}" id="q{{ q.id }}">
+  {% if first_review and q.id == first_review.id %}<span id="to-review"></span>{% endif %}
+  <article class="q {{ 'v-' ~ q.verdict if q.verdict }}{{ ' to-review' if q.state == 'answered' and not q.verdict }}" id="q{{ q.id }}">
     <div class="q-meta">
       <span class="badge topic">{{ q.topic }}</span>
       {% if q.raised_by %}<span class="badge raised">Raised by {{ 'you' if q.raised_by == charity.id else q.raised_by_name }}</span>{% endif %}
@@ -70,7 +87,7 @@
       {{ guidance(q) }}
       <form class="assess" method="post" action="/c/{{ charity.id }}/s/{{ supplier.id }}/assess">
         <input type="hidden" name="question_id" value="{{ q.id }}">
-        <span class="small">How does this answer look to you?</span>
+        <span class="small">{% if not q.verdict %}<strong>To review:</strong> {% endif %}How does this answer look to you?</span>
         {% for v, l in [('good','Looks good'), ('unsure','Not sure'), ('concern','Concern')] %}
           <button name="verdict" value="{{ v }}" class="chip {{ v }} {{ 'on' if q.verdict == v }}">{{ l }}</button>
         {% endfor %}
@@ -90,12 +107,12 @@
   {% endif %}
 {% endfor %}
 
-<h2>Ask something new</h2>
+<h2 id="ask-new">Ask a new question</h2>
 <form class="card" method="post" action="/c/{{ charity.id }}/s/{{ supplier.id }}/ask-new">
-  <p class="small muted">Your question is added to the shared bank. Other charities can ask it too, and when {{ supplier.name }} answers, every charity it works with can see the answer.</p>
+  <p class="small muted">Other charities can ask it too. <a href="/how-it-works#supplier-check-up">How questions are shared</a></p>
   <label>Topic <input name="topic" list="topics" placeholder="e.g. Backups"></label>
   <datalist id="topics">{% for t in topics %}<option value="{{ t }}">{% endfor %}</datalist>
   <label>Question <textarea name="text" rows="2" required placeholder="e.g. Can you train our staff and volunteers to spot phishing emails?"></textarea></label>
-  <button class="btn">Ask and share</button>
+  <button class="btn">Ask {{ supplier.name }}</button>
 </form>
 {% endblock %}

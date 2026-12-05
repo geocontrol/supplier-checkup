@@ -1,73 +1,78 @@
 {% extends "base.html" %}
+{% from "_macros.html" import next_actions, stage_tracker, how_link %}
 {% block title %}{{ charity.name }} · Firm Footing{% endblock %}
 {% block content %}
-<p class="eyebrow">Charity view</p>
-<h1>{{ charity.name }}</h1>
-<p class="muted">{{ charity.size }}</p>
+<div class="page-head">
+  <p class="eyebrow">{{ charity.name }} · Dashboard</p>
+  <h1>{{ stage.head }}</h1>
+  <p class="lead">{{ stage.line }}</p>
+  {{ next_actions(stage.cta, stage.secondary, stage.how) }}
+</div>
 
-<section class="card plan-cta" id="plan-checks">
-  <div class="row-between">
-    <div>
-      <h2 class="tight">Check your plans</h2>
-      <p class="small">Upload your strategy, policies, risk register or board minutes. You'll get plain-English advice on the IT and cyber support you need, gaps in your plans and questions to ask your suppliers.</p>
-    </div>
-    <a class="btn" href="/c/{{ charity.id }}/plan-check">Check your plans →</a>
-  </div>
-  {% if checks %}
-  <h3 class="small-h">Your past checks</h3>
-  {% include "_plan_checks.html" %}
-  {% endif %}
-</section>
+{{ stage_tracker(stage.steps, "Your progress") }}
 
-<div class="row-between"><h2>Your IT suppliers</h2>{% if suppliers %}<a class="btn" href="/c/{{ charity.id }}/report">Board report →</a>{% endif %}</div>
-{% if not suppliers %}<p>No suppliers yet. Add one below.</p>{% endif %}
+<div class="row-between"><h2 class="tight">Your IT suppliers</h2>{{ how_link("supplier-check-up") }}</div>
+{% if not suppliers %}<p>No suppliers yet. <a href="#add-supplier">Add your first one</a>.</p>{% endif %}
 <div class="grid2">
 {% for item in suppliers %}{% set s = item.s %}{% set m = item.sum %}
   <a class="card supplier-card" href="/c/{{ charity.id }}/s/{{ s.id }}">
     <h3>{{ s.name }}</h3>
     <p class="muted small">{{ s.used_for or s.services }}</p>
-    <div class="meter" title="{{ m.answered }} of {{ m.total }} questions answered">
-      <span style="width: {{ (100 * m.answered / m.total) | round }}%"></span>
-    </div>
-    <p class="small">{{ m.answered }}/{{ m.total }} questions answered{% if m.waiting %} · <strong>{{ m.waiting }} waiting</strong>{% endif %}</p>
+    <div class="meter" aria-hidden="true"><span style="width: {{ (100 * m.answered / m.total) | round }}%"></span></div>
+    <p class="small">{{ m.answered }} of {{ m.total }} answered{% if m.waiting %} · <strong>{{ m.waiting }} waiting</strong>{% endif %}{% if m.review %} · <strong>{{ m.review }} to review</strong>{% endif %}</p>
     <ul class="flags">
       <li class="{{ 'ok' if m.has_cyber_essentials else 'warn' }}">{{ 'Cyber Essentials on file' if m.has_cyber_essentials else 'No current Cyber Essentials' }}</li>
       <li class="{{ 'ok' if m.has_backup_test else 'warn' }}">{{ 'Recent backup restore test' if m.has_backup_test else 'No current backup restore test' }}</li>
-      {% if m.expiring %}<li class="warn">{{ m.expiring }} evidence item(s) expiring soon</li>{% endif %}
-      {% if m.expired %}<li class="bad">{{ m.expired }} evidence item(s) expired</li>{% endif %}
-      {% if m.concerns %}<li class="bad">{{ m.concerns }} answer(s) you flagged as a concern</li>{% endif %}
+      {% if m.expiring %}<li class="warn">{{ m.expiring | plural('evidence item') }} expiring soon</li>{% endif %}
+      {% if m.expired %}<li class="bad">{{ m.expired | plural('evidence item') }} expired</li>{% endif %}
+      {% if m.concerns %}<li class="bad">{{ m.concerns | plural('answer') }} you flagged as a concern</li>{% endif %}
     </ul>
-    <p class="muted small">Shared with {{ item.sharing }} charit{{ 'y' if item.sharing == 1 else 'ies' }} on Firm Footing</p>
+    <p class="muted small">Shared with {{ item.sharing | plural('charity', 'charities') }} on Firm Footing</p>
   </a>
 {% endfor %}
 </div>
 
-<h2 id="trust">Your Trust Centre</h2>
-<form class="card" method="post" action="/c/{{ charity.id }}/trust">
-  <p class="small">A public page showing donors, funders and partners that your IT suppliers hold current certifications. It's built from their evidence and updates itself when a certificate expires. Your private verdicts and notes are never shown.</p>
-  {% if charity.trust_published_at %}<p class="ok-text">Published: <a href="/trust/{{ charity.id }}">see your Trust Centre</a>.</p>{% endif %}
-  <label class="inline"><input type="checkbox" name="publish" value="1" {{ 'checked' if charity.trust_published_at }}> Publish our Trust Centre</label>
-  <label class="inline"><input type="checkbox" name="name_suppliers" value="1" {{ 'checked' if charity.trust_names_suppliers }}> Name our suppliers (only those who've published their own profile). Leaving names off makes it harder for anyone to impersonate them.</label>
-  <button class="btn small">Save</button>
-</form>
-
-<h2>Add a supplier</h2>
-<div class="grid2">
-  {% if others %}
-  <form class="card" method="post" action="/c/{{ charity.id }}/suppliers">
-    <h3>Already on Firm Footing</h3>
-    <p class="small muted">Their evidence and baseline answers will be available straight away.</p>
-    <label>Supplier <select name="supplier_id">{% for s in others %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
-    <label>What do they do for you? <input name="services" placeholder="e.g. Managed IT and email"></label>
-    <button class="btn">Add supplier</button>
-  </form>
+<section id="plan-checks">
+  <div class="row-between"><h2>Plan Check</h2>{{ how_link("plan-check") }}</div>
+  {% if checks %}
+  {% include "_plan_checks.html" %}
+  <p><a class="btn secondary small" href="/c/{{ charity.id }}/plan-check">Check another plan</a></p>
+  {% else %}
+  <p>No plans checked yet. <a href="/c/{{ charity.id }}/plan-check">Check your plans</a>.</p>
   {% endif %}
-  <form class="card" method="post" action="/c/{{ charity.id }}/suppliers">
-    <h3>Invite a new supplier</h3>
-    <label>Company name <input name="name" required></label>
-    <label>Contact email <input name="contact_email" type="email" placeholder="support@example.org"></label>
-    <label>What do they do for you? <input name="services" placeholder="e.g. Website hosting"></label>
-    <button class="btn secondary">Invite and send the standard questions</button>
+</section>
+
+<section id="add-supplier">
+  <h2>Add a supplier</h2>
+  <div class="grid2">
+    {% if others %}
+    <form class="card" method="post" action="/c/{{ charity.id }}/suppliers">
+      <h3>Already on Firm Footing</h3>
+      <p class="small muted">You'll see their answers straight away.</p>
+      <label>Supplier <select name="supplier_id">{% for s in others %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+      <label>What do they do for you? <input name="services" placeholder="e.g. Managed IT and email"></label>
+      <button class="btn">Add this supplier</button>
+    </form>
+    {% endif %}
+    <form class="card" method="post" action="/c/{{ charity.id }}/suppliers">
+      <h3>Someone new</h3>
+      <label>Company name <input name="name" required></label>
+      <label>Contact email <input name="contact_email" type="email" placeholder="support@example.org"></label>
+      <label>What do they do for you? <input name="services" placeholder="e.g. Website hosting"></label>
+      <button class="btn secondary">Invite them and send the questions</button>
+    </form>
+  </div>
+  <p class="small"><a href="/directory">Looking for a new supplier? Search the directory</a></p>
+</section>
+
+<section id="trust">
+  <div class="row-between"><h2>Your Trust Centre</h2>{{ how_link("open") }}</div>
+  <form class="card" method="post" action="/c/{{ charity.id }}/trust">
+    <p class="small">A public page showing funders your suppliers' certificates. Your verdicts and notes are never shown.</p>
+    {% if charity.trust_published_at %}<p class="ok-text">Published: <a href="/trust/{{ charity.id }}">see your Trust Centre</a>.</p>{% endif %}
+    <label class="inline"><input type="checkbox" name="publish" value="1" {{ 'checked' if charity.trust_published_at }}> Publish our Trust Centre</label>
+    <label class="inline"><input type="checkbox" name="name_suppliers" value="1" {{ 'checked' if charity.trust_names_suppliers }}> Name our suppliers (only those who've published their own profile)</label>
+    <button class="btn small">Save Trust Centre settings</button>
   </form>
-</div>
+</section>
 {% endblock %}
