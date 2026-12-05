@@ -165,3 +165,24 @@ def test_talking_it_guide_renders_and_hands_out_no_model_answers(client):
     assert r.status_code == 200 and "Phrasebook" in r.text
     for qn in BASELINE_QUESTIONS:
         assert qn["good"] not in r.text
+
+
+# ---------- the slides stay in the repo but are no longer served
+
+def test_slides_are_not_served(client):
+    assert client.get("/slides").status_code == 404
+    assert client.get("/static/slides.html").status_code == 404
+
+
+# ---------- every "How this works" link lands on a real section
+
+def test_how_it_works_links_point_at_real_sections(client):
+    import re
+    how = client.get("/how-it-works").text
+    ids = set(re.findall(r'id="([^"]+)"', how))
+    for anchor in ("overview", "plan-check", "supplier-check-up", "board-report", "talking-it", "open", "privacy", "coming"):
+        assert anchor in ids, anchor
+    pages = ["/", "/c/1", "/c/2", "/c/1/s/1", "/s/1", "/s/2", "/c/1/plan-check", "/c/1/report", "/directory", "/join"]
+    for url in pages:
+        for anchor in re.findall(r'href="/how-it-works#([^"]+)"', client.get(url).text):
+            assert anchor in ids, (url, anchor)

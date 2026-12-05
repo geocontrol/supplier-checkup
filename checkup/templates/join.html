@@ -1,15 +1,19 @@
 {% extends "base.html" %}
-{% block title %}List your company · Supplier Check-Up{% endblock %}
+{% block title %}List your company · Firm Footing{% endblock %}
+{% from "_macros.html" import how_link %}
 {% block content %}
-<p class="eyebrow">For IT suppliers</p>
-<h1>List your company</h1>
-<p class="lead">Answer the shared question bank once. Every charity you work with can see your answers, and you can choose to appear in the open directory for charities looking for a supplier.</p>
-<form class="card" method="post" action="/join">
+<div class="page-head">
+  <p class="eyebrow">For IT suppliers</p>
+  <h1>List your company</h1>
+  <p class="lead">Answer charities' questions once, and every charity you work with sees the answers.</p>
+  <div class="next"><a class="btn big" href="#profile">Start your profile</a><a class="btn secondary" href="/s/1">See an example inbox</a>{{ how_link('answering') }}</div>
+</div>
+<form class="card" id="profile" method="post" action="/join">
   <label>Company name <input name="name" required maxlength="120"></label>
   <label>What you do <input name="services" maxlength="200" placeholder="e.g. Managed IT, Microsoft 365, websites"></label>
   <label>Where you work <input name="regions" maxlength="120" placeholder="e.g. Wales, UK-wide"></label>
   <label>Contact email <input name="contact_email" type="email" maxlength="200"></label>
   <button class="btn">Create my profile</button>
-  <p class="small muted">Demo: this creates a fictional profile straight away. In a pilot you'd confirm your email, set up sign-in with a 2-step check, and we'd check your domain or company number <span class="tagp">PLANNED</span>. Nothing is public until you choose to publish.</p>
+  <p class="small muted">Nothing is public until you choose to publish. Demo: this makes a fictional profile straight away.</p>
 </form>
 {% endblock %}

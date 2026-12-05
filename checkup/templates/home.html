@@ -1,70 +1,64 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="hero">
-  <h1>Check your IT supplier once. Share the answers with every charity.</h1>
-  <p class="lead">Small charities rely on outside IT providers but often don't know what to ask. Supplier Check-Up gives you the plain questions, with what a good answer and a red flag look like. Each supplier uploads its evidence and answers each question <em>once</em>, and every charity it works with can see the answers.</p>
+  <p class="eyebrow">Firm Footing · IT help for small charities</p>
+  <h1>IT, in plain English.</h1>
+  <p class="lead">Know what IT help you need, check the suppliers you rely on, and explain it all to your trustees.</p>
 </section>
 
-<section class="grid3">
-  <div class="card">
-    <h3>1. Add your IT suppliers</h3>
-    <p>List who looks after your IT, email, website and data. They get a standard set of plain-English questions.</p>
+<section class="doors" aria-label="Choose where to start">
+  <div class="door">
+    <h2>I'm a charity</h2>
+    <p>See where you stand and what to do next.</p>
+    <a class="btn big" href="/c/1">Open your dashboard</a>
   </div>
-  <div class="card">
-    <h3>2. Suppliers answer once</h3>
-    <p>Certificates, backup tests and answers are shared with every charity that supplier works with, so nobody has to fill in the same form twice.</p>
-  </div>
-  <div class="card">
-    <h3>3. Know what good looks like</h3>
-    <p>Each answer comes with guidance: why it matters, what a good answer is and what should worry you. You don't need a technical background to use it.</p>
+  <div class="door">
+    <h2>I'm an IT supplier</h2>
+    <p>Answer charities' questions once, for all of them.</p>
+    <div class="next">
+      <a class="btn big" href="/join">List your company</a>
+      <a class="btn secondary" href="/s/1">See a supplier inbox</a>
+    </div>
   </div>
 </section>
 
-<section id="join">
-  <h2>Two ways to join</h2>
-  <div class="grid2">
-    <div class="card route">
-      <h3>I'm from a charity</h3>
-      <ol>
-        <li>Sign up for your charity <span class="tagp">PLANNED</span>. In this demo, pick a charity under "View as".</li>
-        <li>Add the IT suppliers you already use, or <a href="/directory">find one in the directory</a>. Each supplier gets one invite <span class="tagp">PLANNED</span>; today they're added by hand.</li>
-        <li>See their answers and evidence, with guidance on what good looks like. Mark anything that worries you; that stays private.</li>
-        <li>Take the one-page <strong>board report</strong> to your trustees.</li>
-        <li>Optional: publish a <a href="/trust/1">Trust Centre</a> for donors and funders.</li>
-      </ol>
-      <p><a class="btn" href="/c/1">Try it as Riverside Food Bank</a></p>
-    </div>
-    <div class="card route">
-      <h3>I'm an IT supplier</h3>
-      <p class="small muted">Three ways in:</p>
-      <ul>
-        <li><strong>List yourself</strong> directly. No invite needed.</li>
-        <li><strong>Be added</strong> by a charity you work with. You're connected straight away.</li>
-        <li><strong>Accept an invite</strong> from a charity <span class="tagp">PLANNED</span>.</li>
-      </ul>
-      <p>Then answer the shared questions <em>once</em> and add your evidence. Every charity you work with, now or later, sees the answers. Optional: publish a profile so charities looking for a supplier can find you.</p>
-      <p><a class="btn" href="/join">List your company</a> <a class="btn secondary" href="/s/1">Try it as Larkspur IT</a></p>
-    </div>
+<section class="grid3" aria-label="The three parts">
+  <div class="card feature">
+    <h3>Plan Check</h3>
+    <p>Upload the plans you already have. Get plain advice on the IT help you need.</p>
+    <a href="/how-it-works#plan-check">How Plan Check works</a>
   </div>
-  <details class="steps"><summary>See the routes as a diagram</summary>
-    <figure class="card diagram">{{ routes }}</figure>
-  </details>
+  <div class="card feature">
+    <h3>Supplier Check-Up</h3>
+    <p>Suppliers answer once. Every charity they serve sees the answers.</p>
+    <a href="/how-it-works#supplier-check-up">How Supplier Check-Up works</a>
+  </div>
+  <div class="card feature">
+    <h3>Talking IT</h3>
+    <p>How to ask about IT, and how to explain it, without jargon or fear.</p>
+    <a href="/talking-it">Read Talking IT</a>
+  </div>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <ol class="steps-mini">
+    <li><strong>Check your plans.</strong> Find the gaps in what you already have.</li>
+    <li><strong>Add your suppliers</strong> and ask them the questions that matter.</li>
+    <li><strong>Review their answers,</strong> with a guide to what a red flag looks like.</li>
+    <li><strong>Share with trustees</strong> in a one-page board report.</li>
+  </ol>
+  <p><a class="btn secondary" href="/how-it-works">See how it works, step by step</a></p>
 </section>
 
 <section>
   <h2>Try the demo</h2>
-  <div class="grid2">
-    <div class="card">
-      <h3>As a charity</h3>
-      {% for c in nav_charities %}<p><a class="btn" href="/c/{{ c.id }}">{{ c.name }}</a></p>{% endfor %}
-    </div>
-    <div class="card">
-      <h3>As an IT supplier</h3>
-      {% for s in nav_suppliers %}<p><a class="btn secondary" href="/s/{{ s.id }}">{{ s.name }}</a></p>{% endfor %}
-    </div>
+  <p class="small muted">Everything here is made up. Pick who to be:</p>
+  <div class="next">
+    {% for c in nav_charities %}<a class="btn secondary small" href="/c/{{ c.id }}">{{ c.name }}</a>{% endfor %}
+    {% for s in nav_suppliers %}<a class="btn secondary small" href="/s/{{ s.id }}">{{ s.name }}</a>{% endfor %}
   </div>
-  <p class="muted small">{{ stats.charities }} charities · {{ stats.suppliers }} suppliers · {{ stats.evidence }} evidence items · {{ stats.answers }} answers shared</p>
-  <p class="small">Open trust layer: <a href="/directory">find an IT supplier</a> · <a href="/trust/1">a charity Trust Centre</a> · <a href="/join">list your company</a> · <a href="/open-data.json">open data (CC BY-SA 4.0)</a></p>
+  <p class="muted small">{{ stats.charities }} charities · {{ stats.suppliers }} suppliers · {{ stats.evidence }} evidence items · {{ stats.answers }} answers shared · <a href="/directory">directory</a> · <a href="/trust/1">a Trust Centre</a> · <a href="/open-data.json">open data</a></p>
   <form method="post" action="/reset" onsubmit="return confirm('Reset all demo data?')"><button class="link">Reset demo data</button></form>
 </section>
 {% endblock %}

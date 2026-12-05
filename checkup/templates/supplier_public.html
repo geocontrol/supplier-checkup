@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% from "_open.html" import licence_note, ce_badges %}
-{% block title %}{{ p.name }} · Supplier Check-Up{% endblock %}
+{% block title %}{{ p.name }} · Firm Footing{% endblock %}
 {% block content %}
 <p class="eyebrow"><a href="/directory">Find an IT supplier</a> › public profile</p>
 <h1>{{ p.name }}</h1>
 <p class="lead">{{ p.services }}</p>
 <p>{{ ce_badges(p) }}</p>
-<p class="small muted">Works in: {{ p.regions or 'not stated' }} · Published {{ p.published_at }}{% if p.self_signed_up %} · Joined Supplier Check-Up directly{% endif %}</p>
+<p class="small muted">Works in: {{ p.regions or 'not stated' }} · Published {{ p.published_at }}{% if p.self_signed_up %} · Joined Firm Footing directly{% endif %}</p>
 
 <h2>Evidence</h2>
 <table class="ev"><thead><tr><th>Evidence</th><th>Reference</th><th>Expires</th><th>Status</th></tr></thead><tbody>

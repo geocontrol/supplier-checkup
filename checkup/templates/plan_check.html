@@ -1,23 +1,27 @@
 {% extends "base.html" %}
-{% block title %}Check your plans · {{ charity.name }}{% endblock %}
+{% block title %}Plan Check · {{ charity.name }}{% endblock %}
+{% from "_macros.html" import how_link %}
 {% block content %}
-<p class="eyebrow"><a href="/c/{{ charity.id }}">{{ charity.name }}</a> · Check your plans</p>
-<h1>Check your plans</h1>
-<p class="lead">Upload the documents you already have, such as your strategy, business plan, policies, risk register or board minutes. You'll get a plain-English report on the IT and cyber security support you're likely to need, the gaps in your plans, what you already do well, and questions to ask your IT suppliers.</p>
+<div class="page-head">
+  <p class="eyebrow"><a href="/c/{{ charity.id }}">{{ charity.name }}</a> › Plan Check</p>
+  <h1>Check your plans</h1>
+  <p class="lead">Upload a plan or policy you already have, and get plain-English advice on the IT help you need.</p>
+  <div class="next"><a class="btn big" href="#documents">Choose your documents</a>{% if samples %}<a class="btn secondary" href="#use-samples">Try the sample documents</a>{% endif %}{{ how_link('plan-check') }}</div>
+</div>
 
 {% if error %}<div class="callout error" role="alert"><strong>Something needs fixing.</strong> {{ error }}</div>{% endif %}
 
 <form class="card" method="post" action="/c/{{ charity.id }}/plan-check" enctype="multipart/form-data">
-  <h2 class="tight">1. Your documents</h2>
+  <h2 class="tight" id="documents">1. Your documents</h2>
   <div class="callout warn-box">
-    <strong>Before you upload:</strong> please remove personal details about named people, such as clients, beneficiaries, volunteers and staff. Roles are fine ("our Volunteer Coordinator"); names, addresses and health details aren't needed.
+    <strong>Before you upload:</strong> take out the names of clients, volunteers and staff. Roles are fine ("our Volunteer Coordinator").
   </div>
   <label>Choose up to {{ limits.files }} files
     <input type="file" name="files" multiple accept=".pdf,.docx,.txt,.md,application/pdf,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
   </label>
   <p class="small muted">PDF, Word (.docx), plain text (.txt) or Markdown (.md). Up to {{ limits.file_mb }} MB each and {{ limits.total_mb }} MB in total.</p>
   <label>Or paste some text (optional)
-    <textarea name="pasted" rows="6" placeholder="For example, a section of your risk register or a page of board minutes">{{ pasted }}</textarea>
+    <textarea name="pasted" rows="4" placeholder="For example, a section of your risk register or a page of board minutes">{{ pasted }}</textarea>
   </label>
 
   <h2>2. Your agreement</h2>
@@ -26,22 +30,16 @@
   </label>
 
   <div class="row">
-    <button class="btn" type="submit">Check our plans</button>
+    <button class="btn big" type="submit">Check my plans</button>
     {% if samples %}
-    <button class="btn secondary" type="submit" name="use_samples" value="1">Use the sample documents</button>
+    <button class="btn secondary" id="use-samples" type="submit" name="use_samples" value="1">Use the sample documents</button>
     {% endif %}
   </div>
-  {% if samples %}<p class="small muted">The sample documents are a made-up strategy, board minutes and an old data protection policy for this demo food bank. You still need to tick the box, because the samples are sent to Claude in the same way.</p>{% endif %}
-  <p class="small muted">The check takes a minute or two. Please keep this page open.</p>
+  {% if samples %}<p class="small muted">The samples are a made-up strategy, minutes and policy. Tick the box first: they're sent to Claude in the same way.</p>{% endif %}
+  <p class="small muted">It takes a minute or two. Please keep this page open.</p>
 </form>
 
-<h2>What happens to your documents</h2>
-<ul>
-  <li>They are read in memory and sent to Claude for analysis. They are never saved to disk or to our database.</li>
-  <li>We keep the report, plus each file's name, type and size, so you can see what was checked.</li>
-  <li>Reports are deleted automatically after 12 months. You can delete one sooner from your charity page.</li>
-  <li>Creating and deleting a report is recorded in the audit log, as counts only, never content.</li>
-</ul>
+<p class="small">Your documents are never stored. Only the report is kept, for 12 months. {{ how_link('privacy', 'What happens to your documents') }}</p>
 
 {% if checks %}
 <h2>Your past checks</h2>

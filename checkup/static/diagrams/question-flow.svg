@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 800" role="img" aria-labelledby="question-flow-t question-flow-d"><title id="question-flow-t">What happens when a charity asks a question</title><desc id="question-flow-d">A charity asks a question. If it isn&#x27;t in the shared question bank yet, it is added, marked as raised by a charity. If the supplier has already answered it, the charity sees the answer straight away. If not, it goes to the supplier&#x27;s inbox and the supplier answers once, either for every connected charity (a baseline answer) or just for this charity (a tailored answer). Each charity then marks the answer as looks good, not sure or concern, and that verdict stays private to the charity.</desc><style>
-.dg{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}
+.dg{font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px}
 .dg text{fill:var(--ink,#1d2433)}
 .dg .bg{fill:var(--surface,#fff)}
 .dg .t-muted{fill:var(--muted,#5d6475);font-size:12.5px}
@@ -21,8 +21,35 @@
 .dg .rule{stroke:var(--line,#e2dfd6);stroke-width:1.5;stroke-dasharray:4 4}
 .dg .head{fill:var(--muted,#5d6475)}
 .dg .tag{fill:var(--warn-bg,#fdf3dc);stroke:var(--warn,#8a5a00);stroke-width:1}
-.dg .tag-t{fill:var(--warn,#8a5a00);font-size:10.5px;font-weight:700;letter-spacing:.06em}
+.dg .tag-t{fill:var(--warn,#8a5a00);font-size:11px;font-weight:700}
 .dg .ok-t{fill:var(--ok,#1e7a46);font-weight:600}
 .dg .warn-t{fill:var(--warn,#8a5a00);font-weight:600}
 .dg .bad-t{fill:var(--bad,#a3271f);font-weight:600}
+.dg .wf-frame{fill:var(--surface,#fff);stroke:var(--muted,#5d6475);stroke-width:1.5}
+.dg .wf-bar{fill:var(--bg,#f7f6f2);stroke:var(--line,#c9c4b8)}
+.dg .wf-dot{fill:var(--line,#c9c4b8)}
+.dg .wf-box{fill:var(--bg,#f7f6f2);stroke:var(--line,#c9c4b8);stroke-width:1.2}
+.dg .wf-box.planned{fill:none;stroke:var(--muted,#5d6475);stroke-dasharray:6 4;stroke-width:1.5}
+.dg .wf-card{fill:var(--surface,#fff);stroke:var(--line,#c9c4b8);stroke-width:1.2}
+.dg .wf-line{fill:var(--line,#c9c4b8)}
+.dg .wf-t{font-size:13px}
+.dg .wf-s{font-size:12px;fill:var(--muted,#5d6475)}
+.dg .wf-h{font-weight:700;font-size:19px}
+.dg .wf-h2{font-weight:700;font-size:15px}
+.dg .wf-btn{fill:var(--brand,#1f5f5b)}
+.dg .wf-btn-t{fill:var(--brand-ink,#fff);font-weight:700;font-size:13px}
+.dg .wf-btn2{fill:var(--surface,#fff);stroke:var(--brand,#1f5f5b);stroke-width:1.5}
+.dg .wf-btn2-t{fill:var(--brand,#1f5f5b);font-weight:700;font-size:13px}
+.dg .wf-link{fill:var(--brand,#1f5f5b);font-size:12px;text-decoration:underline}
+.dg .wf-now{fill:var(--accent,#e9f2f1);stroke:var(--brand,#1f5f5b);stroke-width:3}
+.dg .wf-done{fill:var(--ok-bg,#e6f4ec);stroke:var(--ok,#1e7a46);stroke-width:1.2}
+.dg .wf-accent{fill:var(--accent,#e9f2f1)}
+.dg .wf-ok{fill:var(--ok-bg,#e6f4ec)}
+.dg .wf-warn{fill:var(--warn-bg,#fdf3dc);stroke:var(--warn,#8a5a00);stroke-width:1}
+.dg .wf-bad{fill:var(--bad-bg,#fbe7e5)}
+.dg .wf-edge-brand{fill:var(--brand,#1f5f5b)}
+.dg .wf-edge-bad{fill:var(--bad,#a3271f)}
+.dg .wf-edge-warn{fill:var(--warn,#8a5a00)}
+.dg .co{fill:#f2c14e;stroke:#1d2433;stroke-width:1.5}
+.dg .co-t{fill:#1d2433;font-weight:700;font-size:13px}
 </style><defs><marker id="ah-question-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="bg" width="960" height="800" rx="12"/><rect class="box fill" x="340" y="20" width="280" height="64" rx="10"/><text class="t-inv" text-anchor="middle"><tspan x="480.0" y="57.0">A charity asks a question</tspan></text><path class="edge" d="M480,84 L480,113" marker-end="url(#ah-question-flow)"/><polygon class="box" points="480,115.0 620.0,170 480,225.0 340.0,170"/><text class="" text-anchor="middle"><tspan x="480" y="166.0">Is it already in the</tspan><tspan x="480" y="184.0">shared question bank?</tspan></text><path class="edge" d="M620,170 L688,170" marker-end="url(#ah-question-flow)"/><text class="lbl" text-anchor="middle"><tspan x="654" y="165.0">No</tspan></text><rect class="box" x="690" y="140" width="230" height="60" rx="10"/><text class="" text-anchor="middle"><tspan x="805.0" y="166.0">Added to the bank, marked</tspan><tspan x="805.0" y="184.0">&#x27;raised by a charity&#x27;</tspan></text><path class="edge" d="M805,200 L805,300 L622,300" marker-end="url(#ah-question-flow)"/><path class="edge" d="M480,225 L480,243" marker-end="url(#ah-question-flow)"/><text class="lbl" text-anchor="middle"><tspan x="500" y="241.0">Yes</tspan></text><polygon class="box" points="480,245.0 620.0,300 480,355.0 340.0,300"/><text class="" text-anchor="middle"><tspan x="480" y="296.0">Has the supplier</tspan><tspan x="480" y="314.0">already answered it?</tspan></text><path class="edge" d="M340,300 L272,300" marker-end="url(#ah-question-flow)"/><text class="lbl" text-anchor="middle"><tspan x="306" y="295.0">Yes</tspan></text><rect class="box ok" x="40" y="270" width="230" height="60" rx="10"/><text class="" text-anchor="middle"><tspan x="155.0" y="296.0">The charity sees the</tspan><tspan x="155.0" y="314.0">answer straight away</tspan></text><path class="edge" d="M480,355 L480,388" marker-end="url(#ah-question-flow)"/><text class="lbl" text-anchor="middle"><tspan x="498" y="376.0">No</tspan></text><rect class="box" x="340" y="390" width="280" height="60" rx="10"/><text class="" text-anchor="middle"><tspan x="480.0" y="425.0">Goes to the supplier&#x27;s inbox</tspan></text><path class="edge" d="M480,450 L480,478" marker-end="url(#ah-question-flow)"/><rect class="box" x="340" y="480" width="280" height="60" rx="10"/><text class="" text-anchor="middle"><tspan x="480.0" y="515.0">The supplier answers it once</tspan></text><path class="edge" d="M480,540 L480,568" marker-end="url(#ah-question-flow)"/><polygon class="box" points="480,570.0 620.0,625 480,680.0 340.0,625"/><text class="" text-anchor="middle"><tspan x="480" y="621.0">For every charity,</tspan><tspan x="480" y="639.0">or just this one?</tspan></text><path class="edge" d="M340,625 L272,625" marker-end="url(#ah-question-flow)"/><text class="lbl" text-anchor="middle"><tspan x="306" y="618.0">Everyone</tspan></text><rect class="box" x="40" y="595" width="230" height="60" rx="10"/><text class="" text-anchor="middle"><tspan x="155.0" y="621.0">Baseline: every connected</tspan><tspan x="155.0" y="639.0">charity sees it</tspan></text><path class="edge" d="M620,625 L688,625" marker-end="url(#ah-question-flow)"/><text class="lbl" text-anchor="middle"><tspan x="654" y="618.0">Just them</tspan></text><rect class="box" x="690" y="595" width="230" height="60" rx="10"/><text class="" text-anchor="middle"><tspan x="805.0" y="621.0">Tailored: only this</tspan><tspan x="805.0" y="639.0">charity sees it</tspan></text><path class="edge" d="M155,655 L155,718" marker-end="url(#ah-question-flow)"/><path class="edge" d="M805,655 L805,718" marker-end="url(#ah-question-flow)"/><path class="edge" d="M40,300 L18,300 L18,750 L98,750" marker-end="url(#ah-question-flow)"/><rect class="box quiet" x="100" y="720" width="760" height="60" rx="10"/><text class="" text-anchor="middle"><tspan x="480.0" y="746.0">Each charity marks it: Looks good · Not sure · Concern</tspan><tspan x="480.0" y="764.0">Its verdict stays private to that charity</tspan></text></svg>

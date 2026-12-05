@@ -18,3 +18,28 @@
 <p class="muted small">Raised by a charity. No guidance has been written for this question yet.</p>
 {% endif %}
 {%- endmacro %}
+
+{# The opening of every working page: one primary action, then secondary ones, then a small "How this works" link. #}
+{% macro next_actions(cta, secondary=[], how=None) -%}
+<div class="next">
+  {% if cta %}<a class="btn big" href="{{ cta.href }}">{{ cta.label }}</a>{% endif %}
+  {% for a in secondary %}<a class="btn secondary" href="{{ a.href }}">{{ a.label }}</a>{% endfor %}
+  {% if how %}<a class="how-link" href="/how-it-works#{{ how }}">How this works</a>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro how_link(anchor, text="How this works") -%}
+<a class="how-link" href="/how-it-works#{{ anchor }}">{{ text }}</a>
+{%- endmacro %}
+
+{# Stage tracker: the state is a word ("Done", "Next", "To do"), so it never relies on colour. #}
+{% macro stage_tracker(steps, label) -%}
+<ol class="stages" aria-label="{{ label }}">
+  {% for st in steps %}
+  <li class="{{ st.state }}"{% if st.state == 'now' %} aria-current="step"{% endif %}>
+    <span class="st-name">{{ st.name }}</span>
+    <span class="st-state">{{ {'done': 'Done', 'now': 'Next', 'todo': 'To do'}[st.state] }}</span>
+  </li>
+  {% endfor %}
+</ol>
+{%- endmacro %}

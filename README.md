@@ -1,10 +1,16 @@
-# Supplier Check-Up
+# Firm Footing
 
-**Check your IT supplier once. Share the answers with every charity.**
+**IT help for small charities. IT, in plain English.**
 
-Built at Charity Tools Hack Day #1 (Newspeak House, 4 Dec 2026). It combines the *IT Provider Check Up* and *Cyber Resilience Explainer* challenges.
+Built at Charity Tools Hack Day #1 as Supplier Check-Up (Newspeak House, 4 Dec 2026), combining the *IT Provider Check Up* and *Cyber Resilience Explainer* challenges. Renamed Firm Footing on 5 Dec 2026 (see the workspace's branding research); "Supplier Check-Up" is now the name of one of its three parts.
 
-Small charities depend on outside IT providers but don't know what to ask. Here, a charity adds its IT suppliers. Each supplier uploads evidence (Cyber Essentials, ISO 27001, backup restore tests, insurance) and answers questions **once**, and every charity it works with can see them. Each question comes with plain-English guidance: why it matters, what a good answer looks like and what a red flag looks like.
+Small charities depend on outside IT suppliers but often don't know what to ask or what they need. Firm Footing has three parts:
+
+- **Plan Check** (`/c/{id}/plan-check`): upload your strategy, policies or board minutes and get plain-English advice on the IT support you need and the gaps in your plans.
+- **Supplier Check-Up**: each supplier uploads evidence (Cyber Essentials, backup restore tests, insurance) and answers questions **once**, and every charity it works with can see them. Charities record private verdicts, guided by why each question matters and what a red flag looks like, and print a one-page board report.
+- **Talking IT** (`/talking-it`): a guide to how charities and suppliers talk about IT.
+
+Around them sits an open layer: a supplier directory, charity Trust Centres and open data. The full explanation, with wireframes of every screen, is in the app at `/how-it-works`.
 
 - Concept and rules: `docs/concept.md`
 - How it works, with flow diagrams and the invite/account design: `docs/flows.md` (also in the app at `/how-it-works`)
@@ -12,15 +18,15 @@ Small charities depend on outside IT providers but don't know what to ask. Here,
 - Retention schedule: `docs/retention.md`
 - **Open trust layer** (`docs/open-trust.md`): a public **directory** of IT suppliers (`/directory`), supplier **sign-up** (`/join`) with a shared question pool, charity **Trust Centres** (`/trust/{id}`), and all published data as **open data under CC BY-SA 4.0** (`/open-data.json`). Publishing is opt-in, needs licence agreement and is audited; private verdicts, tailored answers, emails and documents are never published
 - **Board report** (`/c/{id}/report`): one page per charity for trustees' papers, actions first. Prints to A4 or PDF
-- **Check your plans** (`/c/{id}/plan-check`): see the section below
+- **Plan Check** (`/c/{id}/plan-check`): see the section below
 - **Talking IT** (`/talking-it`): a guide to how charities and suppliers talk about IT, with a phrasebook and conversation cards. Draft 0, to be rewritten with charities and suppliers. Source `docs/talking-it.md`; rebuild the page with `python3 -I tools/talking_it.py`. Suppliers no longer see model answers: they get the reason for each question and a prompt to answer with checkable facts.
 - Decisions: `docs/decisions.md`
 - 3-minute demo: `docs/demo-script.md`
 
-- **Slides** (`/slides`, linked in the menu): an 18-slide walkthrough of both apps, with diagrams and screenshots of the fictional demo data. Arrow keys to move, F for full screen. Built by the hack-day workspace's `slides/build.py`; the same file is in both apps.
+- **Slides**: an 18-slide walkthrough of both apps, kept in the repo at `slides/slides.html` (open the file in a browser; the app no longer serves it). Arrow keys to move, F for full screen. Built by the hack-day workspace's `slides/build.py`.
 
-## Check your plans
-Many small charities have a strategy, policies and board minutes but no one who knows IT. On a charity's page, **Check your plans** lets it upload up to 5 of those documents (PDF, Word, text or Markdown; 10 MB each, 25 MB in total) or paste text. Anthropic's Claude API reads them and writes a plain-English report: what the documents say about the charity, the IT and cyber support it likely needs, gaps in its plans, strengths, questions to ask its IT suppliers (each with an **Ask my suppliers** button), free UK resources and next steps. The report prints to A4.
+## Plan Check
+Many small charities have a strategy, policies and board minutes but no one who knows IT. On a charity's page, **Plan Check** lets it upload up to 5 of those documents (PDF, Word, text or Markdown; 10 MB each, 25 MB in total) or paste text. Anthropic's Claude API reads them and writes a plain-English report: what the documents say about the charity, the IT and cyber support it likely needs, gaps in its plans, strengths, questions to ask its IT suppliers (each with an **Ask my suppliers** button), free UK resources and next steps. The report prints to A4.
 
 - **Privacy:** the charity ticks a consent box first. Documents stay in memory and are never stored. Only the report and each file's name, type and size are kept, for 12 months or until the charity deletes it. Creating and deleting are audited with counts only. Details: `docs/decisions.md` (5 Dec 2026) and `docs/retention.md`.
 - **Switching it on:** sign in once with `ant auth login` (or set `ANTHROPIC_API_KEY`), then start the app. The model is `claude-opus-5-5` unless `CHECKUP_MODEL` says otherwise.
@@ -38,18 +44,19 @@ FastAPI + Jinja + SQLite (`data/checkup.db`, created and seeded with **fictional
 ```bash
 uv run pytest -q
 ```
-37 tests of the rules that matter most, run against a throwaway database: no answer or verdict leaks between charities, a supplier can't answer for a charity it doesn't serve, every change is audited and the audit log can't be edited, files are deleted with their records and on reset, emails stay masked until an audited reveal, and the open data layer never publishes anything private. For Check your plans: document text never reaches the database or disk, consent is required, other file types are rejected, reports stay with their charity, deletes and expiry work and are audited, and refusals or cut-off replies give a friendly error. Tests use a fake Claude client, so they never touch the network.
+40 tests of the rules that matter most, run against a throwaway database: no answer or verdict leaks between charities, a supplier can't answer for a charity it doesn't serve, every change is audited and the audit log can't be edited, files are deleted with their records and on reset, emails stay masked until an audited reveal, and the open data layer never publishes anything private. For Plan Check: document text never reaches the database or disk, consent is required, other file types are rejected, reports stay with their charity, deletes and expiry work and are audited, and refusals or cut-off replies give a friendly error. Tests use a fake Claude client, so they never touch the network. Also: the slides are no longer served, and every "How this works" link lands on a real section.
 
 ## Layout
 ```
 checkup/main.py        routes (charity side, supplier side, guide, audit log)
 checkup/db.py          schema, audit log, upload clean-up, fictional seed data
 checkup/questions.py   the question bank: why / good answer / red flag
-checkup/plancheck.py   Check your plans: document reading, Claude call, report schema
+checkup/plancheck.py   Plan Check: document reading, Claude call, report schema
 samples/riverside/     fictional sample documents and the hand-written example report
 checkup/templates/     Jinja templates
-checkup/static/diagrams/  explainer SVGs, generated by tools/diagrams.py (don't hand-edit)
-tools/diagrams.py      draws the diagrams: python3 -I tools/diagrams.py
+checkup/static/diagrams/  explainer SVGs, wireframes (wf-*.svg) and their callouts (wireframes.json), generated by tools/diagrams.py (don't hand-edit)
+tools/diagrams.py      draws the diagrams and wireframes: python3 -I tools/diagrams.py
+slides/slides.html     the hack-day walkthrough deck (kept here, not served by the app)
 ```
 
 Sister project: **trustee-guide** (Trustee Onboarding Guide). Its duties 4 and 5 link into this question bank.

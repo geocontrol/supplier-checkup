@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 860 640" role="img" aria-labelledby="wf-charity-review-t wf-charity-review-d"><title id="wf-charity-review-t">Wireframe: a charity reviewing a supplier&#x27;s answer</title><desc id="wf-charity-review-d">A charity&#x27;s page for one supplier. A heading with the supplier&#x27;s name, one sentence and a prominent &#x27;Review 4 answers&#x27; button. A row of numbers: answered, to review, waiting, expired evidence and concerns. Then an answer card: the question, the supplier&#x27;s answer, whether it is shared or just for you, a link to earlier versions, a &#x27;What to look for&#x27; section with why it matters, a good answer and a red flag, and three verdict buttons: Looks good, Not sure, Concern. The verdict is private. A plain-English reading of the answer is planned.</desc><style>
+.dg{font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px}
+.dg text{fill:var(--ink,#1d2433)}
+.dg .bg{fill:var(--surface,#fff)}
+.dg .t-muted{fill:var(--muted,#5d6475);font-size:12.5px}
+.dg .t-head{font-weight:700;font-size:15px}
+.dg .t-inv{fill:var(--brand-ink,#fff);font-weight:600}
+.dg .t-strong{font-weight:600}
+.dg .lbl{fill:var(--muted,#5d6475);font-size:12.5px;font-weight:600;paint-order:stroke;stroke:var(--surface,#fff);stroke-width:4px;stroke-linejoin:round}
+.dg .box{fill:var(--surface,#fff);stroke:var(--brand,#1f5f5b);stroke-width:1.5}
+.dg .box.planned{stroke:var(--muted,#5d6475);stroke-dasharray:6 4}
+.dg .box.ok{fill:var(--ok-bg,#e6f4ec);stroke:var(--ok,#1e7a46)}
+.dg .box.warn{fill:var(--warn-bg,#fdf3dc);stroke:var(--warn,#8a5a00)}
+.dg .box.bad{fill:var(--bad-bg,#fbe7e5);stroke:var(--bad,#a3271f)}
+.dg .box.fill{fill:var(--brand,#1f5f5b);stroke:none}
+.dg .box.quiet{fill:var(--bg,#f7f6f2);stroke:var(--line,#e2dfd6)}
+.dg .lane{fill:var(--accent,#e9f2f1)}
+.dg .lane.alt{fill:var(--bg,#f7f6f2)}
+.dg .edge{fill:none;stroke:var(--muted,#5d6475);stroke-width:1.6}
+.dg .edge.tangle{stroke-width:1.1;opacity:.6}
+.dg .rule{stroke:var(--line,#e2dfd6);stroke-width:1.5;stroke-dasharray:4 4}
+.dg .head{fill:var(--muted,#5d6475)}
+.dg .tag{fill:var(--warn-bg,#fdf3dc);stroke:var(--warn,#8a5a00);stroke-width:1}
+.dg .tag-t{fill:var(--warn,#8a5a00);font-size:11px;font-weight:700}
+.dg .ok-t{fill:var(--ok,#1e7a46);font-weight:600}
+.dg .warn-t{fill:var(--warn,#8a5a00);font-weight:600}
+.dg .bad-t{fill:var(--bad,#a3271f);font-weight:600}
+.dg .wf-frame{fill:var(--surface,#fff);stroke:var(--muted,#5d6475);stroke-width:1.5}
+.dg .wf-bar{fill:var(--bg,#f7f6f2);stroke:var(--line,#c9c4b8)}
+.dg .wf-dot{fill:var(--line,#c9c4b8)}
+.dg .wf-box{fill:var(--bg,#f7f6f2);stroke:var(--line,#c9c4b8);stroke-width:1.2}
+.dg .wf-box.planned{fill:none;stroke:var(--muted,#5d6475);stroke-dasharray:6 4;stroke-width:1.5}
+.dg .wf-card{fill:var(--surface,#fff);stroke:var(--line,#c9c4b8);stroke-width:1.2}
+.dg .wf-line{fill:var(--line,#c9c4b8)}
+.dg .wf-t{font-size:13px}
+.dg .wf-s{font-size:12px;fill:var(--muted,#5d6475)}
+.dg .wf-h{font-weight:700;font-size:19px}
+.dg .wf-h2{font-weight:700;font-size:15px}
+.dg .wf-btn{fill:var(--brand,#1f5f5b)}
+.dg .wf-btn-t{fill:var(--brand-ink,#fff);font-weight:700;font-size:13px}
+.dg .wf-btn2{fill:var(--surface,#fff);stroke:var(--brand,#1f5f5b);stroke-width:1.5}
+.dg .wf-btn2-t{fill:var(--brand,#1f5f5b);font-weight:700;font-size:13px}
+.dg .wf-link{fill:var(--brand,#1f5f5b);font-size:12px;text-decoration:underline}
+.dg .wf-now{fill:var(--accent,#e9f2f1);stroke:var(--brand,#1f5f5b);stroke-width:3}
+.dg .wf-done{fill:var(--ok-bg,#e6f4ec);stroke:var(--ok,#1e7a46);stroke-width:1.2}
+.dg .wf-accent{fill:var(--accent,#e9f2f1)}
+.dg .wf-ok{fill:var(--ok-bg,#e6f4ec)}
+.dg .wf-warn{fill:var(--warn-bg,#fdf3dc);stroke:var(--warn,#8a5a00);stroke-width:1}
+.dg .wf-bad{fill:var(--bad-bg,#fbe7e5)}
+.dg .wf-edge-brand{fill:var(--brand,#1f5f5b)}
+.dg .wf-edge-bad{fill:var(--bad,#a3271f)}
+.dg .wf-edge-warn{fill:var(--warn,#8a5a00)}
+.dg .co{fill:#f2c14e;stroke:#1d2433;stroke-width:1.5}
+.dg .co-t{fill:#1d2433;font-weight:700;font-size:13px}
+</style><defs><marker id="ah-wf-charity-review" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="bg" width="860" height="640" rx="12"/><rect class="wf-frame" x="10" y="10" width="840" height="620" rx="10"/><path class="wf-bar" d="M10,20 a10,10 0 0 1 10,-10 h820 a10,10 0 0 1 10,10 v18 h-840 z"/><circle class="wf-dot" cx="28" cy="24" r="4"/><circle class="wf-dot" cx="42" cy="24" r="4"/><circle class="wf-dot" cx="56" cy="24" r="4"/><rect class="wf-box" x="90" y="16" width="420" height="16" rx="8"/><text class="wf-s" text-anchor="start"><tspan x="100" y="29.0">firm-footing / c / 1 / s / 1</tspan></text><rect class="wf-btn" x="30" y="60" width="9" height="10" rx="3" opacity="0.55"/><rect class="wf-btn" x="41" y="54" width="9" height="16" rx="3" opacity="0.8"/><rect class="wf-btn" x="52" y="46" width="9" height="24" rx="3" opacity="1"/><text class="wf-h2" text-anchor="start"><tspan x="68" y="65.0">Firm Footing</tspan></text><rect class="wf-line" x="520" y="58" width="48" height="7" rx="3"/><rect class="wf-line" x="582" y="58" width="48" height="7" rx="3"/><rect class="wf-line" x="644" y="58" width="48" height="7" rx="3"/><rect class="wf-line" x="706" y="58" width="48" height="7" rx="3"/><rect class="wf-line" x="768" y="58" width="48" height="7" rx="3"/><line x1="10" y1="82" x2="850" y2="82" class="rule" style="stroke-dasharray:none"/><text class="wf-s" text-anchor="start"><tspan x="40" y="113.0">Riverside Community Food Bank › IT supplier</tspan></text><text class="wf-h" text-anchor="start"><tspan x="40" y="141.0">Larkspur IT Support</tspan></text><rect class="wf-line" x="40" y="152" width="380" height="7" rx="3"/><rect class="wf-btn" x="40" y="172" width="170" height="34" rx="7"/><text class="wf-btn-t" text-anchor="middle"><tspan x="125.0" y="194.0">Review 4 answers</tspan></text><rect class="wf-btn2" x="222" y="172" width="170" height="34" rx="7"/><text class="wf-btn2-t" text-anchor="middle"><tspan x="307.0" y="194.0">Ask a new question</tspan></text><circle class="co" cx="410" cy="189" r="12"/><text class="co-t" x="410" y="193.5" text-anchor="middle">1</text><rect class="wf-card" x="40" y="222" width="140" height="50" rx="8"/><text class="wf-h2" text-anchor="start"><tspan x="52" y="245.0">12/12</tspan></text><text class="wf-s" text-anchor="start"><tspan x="52" y="265.0">answered</tspan></text><rect class="wf-card" x="190" y="222" width="140" height="50" rx="8"/><text class="wf-h2" text-anchor="start"><tspan x="202" y="245.0">4</tspan></text><text class="wf-s" text-anchor="start"><tspan x="202" y="265.0">to review</tspan></text><rect class="wf-card" x="340" y="222" width="140" height="50" rx="8"/><text class="wf-h2" text-anchor="start"><tspan x="352" y="245.0">0</tspan></text><text class="wf-s" text-anchor="start"><tspan x="352" y="265.0">waiting</tspan></text><rect class="wf-card" x="490" y="222" width="140" height="50" rx="8"/><text class="wf-h2" text-anchor="start"><tspan x="502" y="245.0">0</tspan></text><text class="wf-s" text-anchor="start"><tspan x="502" y="265.0">expired evidence</tspan></text><rect class="wf-card" x="640" y="222" width="140" height="50" rx="8"/><text class="wf-h2" text-anchor="start"><tspan x="652" y="245.0">0</tspan></text><text class="wf-s" text-anchor="start"><tspan x="652" y="265.0">your concerns</tspan></text><circle class="co" cx="822" cy="247" r="12"/><text class="co-t" x="822" y="251.5" text-anchor="middle">2</text><rect class="wf-card" x="40" y="292" width="760" height="320" rx="10"/><rect class="wf-edge-brand" x="40" y="292" width="6" height="320" rx="2"/><text class="wf-h2" text-anchor="start"><tspan x="60" y="323.0">When did you last test restoring our data from backup?</tspan></text><rect class="wf-accent" x="60" y="334" width="600" height="66" rx="6"/><text class="wf-t" text-anchor="start"><tspan x="72" y="359.0">We tested a full restore on 14 October 2026. It took 3 hours.</tspan></text><text class="wf-s" text-anchor="start"><tspan x="72" y="389.0">Shared answer · 20 October 2026 · see 1 earlier version</tspan></text><circle class="co" cx="680" cy="367" r="12"/><text class="co-t" x="680" y="371.5" text-anchor="middle">3</text><text class="wf-h2" text-anchor="start"><tspan x="60" y="431.0">▸ What to look for</tspan></text><rect class="wf-line" x="80" y="442" width="520" height="7" rx="3"/><rect class="wf-line" x="80" y="456" width="460" height="7" rx="3"/><text class="wf-s" text-anchor="start"><tspan x="80" y="487.0">Good answer · Red flag</tspan></text><circle class="co" cx="620" cy="450" r="12"/><text class="co-t" x="620" y="454.5" text-anchor="middle">4</text><text class="wf-t" text-anchor="start"><tspan x="60" y="523.0">To review: how does this answer look to you?</tspan></text><rect class="wf-card" x="60" y="534" width="102" height="30" rx="15"/><text class="wf-t" text-anchor="middle"><tspan x="111" y="554.0">Looks good</tspan></text><rect class="wf-card" x="172" y="534" width="102" height="30" rx="15"/><text class="wf-t" text-anchor="middle"><tspan x="223" y="554.0">Not sure</tspan></text><rect class="wf-card" x="284" y="534" width="102" height="30" rx="15"/><text class="wf-t" text-anchor="middle"><tspan x="335" y="554.0">Concern</tspan></text><circle class="co" cx="408" cy="549" r="12"/><text class="co-t" x="408" y="553.5" text-anchor="middle">5</text><rect class="wf-box planned" x="450" y="520" width="330" height="70" rx="6"/><rect class="tag" x="716" y="511" width="60" height="18" rx="9"/><text class="tag-t" x="746" y="524" text-anchor="middle">Planned</text><text class="wf-t" text-anchor="start"><tspan x="466" y="551.0">What does this mean?</tspan></text><text class="wf-s" text-anchor="start"><tspan x="466" y="573.0">A plain reading of the answer</tspan></text><circle class="co" cx="822" cy="555" r="12"/><text class="co-t" x="822" y="559.5" text-anchor="middle">6</text></svg>

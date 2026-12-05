@@ -1,19 +1,25 @@
 {% extends "base.html" %}
-{% block title %}Plan check · {{ charity.name }}{% endblock %}
+{% block title %}Plan Check report · {{ charity.name }}{% endblock %}
 {% set sev_label = {'high': 'High priority', 'medium': 'Medium priority', 'low': 'Low priority'} %}
 {% set sev_class = {'high': 'bad', 'medium': 'warn', 'low': 'low'} %}
+{% from "_macros.html" import how_link %}
 {% block content %}
 <div class="report plan-report">
 <div class="report-head">
   <div>
-    <p class="eyebrow">Check your plans · IT and cyber security</p>
-    <h1>{{ charity.name }}</h1>
-    <p class="muted small">Checked {{ created }} · {{ files | length }} document{{ 's' if files | length != 1 }} · This report will be deleted on {{ delete_after }}</p>
+    <p class="eyebrow no-print"><a href="/c/{{ charity.id }}">{{ charity.name }}</a> › Plan Check report</p>
+    <p class="eyebrow print-only">Plan Check · IT and cyber security</p>
+    <h1>{{ charity.name }}: your Plan Check</h1>
+    <p class="muted small">Checked {{ created }} · {{ files | length }} document{{ 's' if files | length != 1 }} · Deleted on {{ delete_after }}</p>
   </div>
-  <div class="no-print head-actions">
-    <button class="btn" onclick="window.print()">Print or save as PDF</button>
-    <a class="btn secondary" href="/c/{{ charity.id }}/plan-check">New check</a>
-  </div>
+</div>
+<div class="next no-print page-head">
+  {% if suppliers and r.supplier_questions %}<a class="btn big" href="#questions">Ask your suppliers {{ r.supplier_questions | length | plural('question') }}</a>
+  {% elif not suppliers %}<a class="btn big" href="/c/{{ charity.id }}#add-supplier">Add a supplier to ask</a>
+  {% else %}<a class="btn big" href="/c/{{ charity.id }}">Back to your dashboard</a>{% endif %}
+  <button class="btn secondary" onclick="window.print()">Print or save as PDF</button>
+  <a class="btn secondary" href="/c/{{ charity.id }}/plan-check">Check another plan</a>
+  {{ how_link('plan-check-report') }}
 </div>
 
 {% if example %}
@@ -66,9 +72,9 @@
 {% endif %}
 
 <section>
-  <h2>Questions to ask your IT suppliers</h2>
+  <h2 id="questions">Questions to ask your IT suppliers</h2>
   {% if asked is not none %}<p class="callout notice-ok no-print" role="status">{% if asked == '0' %}Your suppliers already had this question, or you have no suppliers linked yet.{% else %}Asked {{ asked }} supplier{{ 's' if asked != '1' }}. Their answers will appear on each supplier's page.{% endif %}</p>{% endif %}
-  {% if suppliers %}<p class="small muted no-print">"Ask my suppliers" sends the question to {{ suppliers | map(attribute='name') | join(' and ') }}. Questions that aren't in the question bank yet are added to it, so other charities can ask them too.</p>{% endif %}
+  {% if suppliers %}<p class="small muted no-print">Each button asks {{ suppliers | map(attribute='name') | join(' and ') }}.</p>{% endif %}
   <ol class="supplier-qs">
   {% for q in r.supplier_questions %}
     <li id="sq{{ loop.index0 }}">
@@ -78,7 +84,7 @@
       {% if suppliers %}
       <form class="no-print" method="post" action="/c/{{ charity.id }}/plan-check/{{ check.id }}/ask">
         <input type="hidden" name="index" value="{{ loop.index0 }}">
-        <button class="btn small secondary">Ask my suppliers</button>
+        <button class="btn small">Ask my suppliers</button>
       </form>
       {% endif %}
     </li>

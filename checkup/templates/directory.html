@@ -1,18 +1,22 @@
 {% extends "base.html" %}
 {% from "_open.html" import licence_note, ce_badges %}
-{% block title %}Find an IT supplier · Supplier Check-Up{% endblock %}
+{% from "_macros.html" import how_link %}
+{% block title %}Find an IT supplier · Firm Footing{% endblock %}
 {% block content %}
-<p class="eyebrow">Open directory</p>
-<h1>Find an IT supplier</h1>
-<p class="lead">IT suppliers who have published their evidence and answers to the shared question bank. Facts and dates, not ratings.</p>
-<form class="filters-row" method="get">
-  <label>Service <input name="service" value="{{ service }}" placeholder="e.g. managed IT, website"></label>
-  <label>Region <input name="region" value="{{ region }}" placeholder="e.g. Wales"></label>
-  <label>Certification <select name="ce">
-    <option value="">any</option><option value="any" {{ 'selected' if ce == 'any' }}>Cyber Essentials or Plus</option>
-    <option value="plus" {{ 'selected' if ce == 'plus' }}>Cyber Essentials Plus</option></select></label>
-  <button class="btn small">Search</button>
-</form>
+<div class="page-head">
+  <p class="eyebrow">Open directory</p>
+  <h1>Find an IT supplier</h1>
+  <p class="lead">Suppliers who have published their answers and evidence: facts and dates, listed, not endorsed.</p>
+  <form class="filters-row" method="get" role="search">
+    <label>Service <input name="service" value="{{ service }}" placeholder="e.g. managed IT, website"></label>
+    <label>Region <input name="region" value="{{ region }}" placeholder="e.g. Wales"></label>
+    <label>Certification <select name="ce">
+      <option value="">any</option><option value="any" {{ 'selected' if ce == 'any' }}>Cyber Essentials or Plus</option>
+      <option value="plus" {{ 'selected' if ce == 'plus' }}>Cyber Essentials Plus</option></select></label>
+    <button class="btn big">Search suppliers</button>
+  </form>
+  <div class="next"><a class="btn secondary small" href="/join">IT supplier? List your company</a>{{ how_link('open', 'How this list works') }}</div>
+</div>
 {% for p in results %}
 <article class="card listing">
   <h2><a href="/suppliers/{{ p.id }}">{{ p.name }}</a></h2>
@@ -20,15 +24,6 @@
   <p class="small muted">Works in: {{ p.regions or 'not stated' }} · {{ p.answered }} of {{ p.questions }} shared questions answered · listed {{ p.published_at }}</p>
   <p>{{ ce_badges(p) }}</p>
 </article>
-{% else %}<p>No published suppliers match. Try fewer filters.</p>{% endfor %}
-<section class="card gap">
-  <h2>How this list works</h2>
-  <ul>
-    <li><strong>Listed, not endorsed.</strong> Being here means a supplier has published its answers and evidence, not that we recommend it.</li>
-    <li><strong>The order is open:</strong> the most complete answers and current evidence come first, then by name. Nobody can pay to rank higher, and charities' private verdicts are never used.</li>
-    <li><strong>Self-declared</strong> until checked. Checking domains and company numbers is <span class="tagp">PLANNED</span>, as is a way to report a misleading listing.</li>
-    <li>IT supplier? <a href="/join">List your company</a>.</li>
-  </ul>
-</section>
+{% else %}<p>No published suppliers match. <a href="/directory">Clear the filters</a>.</p>{% endfor %}
 {{ licence_note(licence) }}
 {% endblock %}
