@@ -920,9 +920,3 @@ def open_data():
             "verification": "Supplier facts are self-declared unless marked verified. Verification is planned.",
             "suppliers": suppliers, "question_bank": questions, "trust_centres": trusts}
 
-
-@app.get("/slides")
-def slides():
-    """Walkthrough deck for both apps. Built by the hack-day workspace's slides/build.py."""
-    from fastapi.responses import FileResponse
-    return FileResponse(HERE / "static" / "slides.html", media_type="text/html")

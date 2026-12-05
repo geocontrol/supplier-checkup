@@ -165,3 +165,10 @@ def test_talking_it_guide_renders_and_hands_out_no_model_answers(client):
     assert r.status_code == 200 and "Phrasebook" in r.text
     for qn in BASELINE_QUESTIONS:
         assert qn["good"] not in r.text
+
+
+# ---------- the slides stay in the repo but are no longer served
+
+def test_slides_are_not_served(client):
+    assert client.get("/slides").status_code == 404
+    assert client.get("/static/slides.html").status_code == 404

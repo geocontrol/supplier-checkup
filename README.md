@@ -17,7 +17,7 @@ Small charities depend on outside IT providers but don't know what to ask. Here,
 - Decisions: `docs/decisions.md`
 - 3-minute demo: `docs/demo-script.md`
 
-- **Slides** (`/slides`, linked in the menu): an 18-slide walkthrough of both apps, with diagrams and screenshots of the fictional demo data. Arrow keys to move, F for full screen. Built by the hack-day workspace's `slides/build.py`; the same file is in both apps.
+- **Slides**: an 18-slide walkthrough of both apps, kept in the repo at `slides/slides.html` (open the file in a browser; the app no longer serves it). Arrow keys to move, F for full screen. Built by the hack-day workspace's `slides/build.py`.
 
 ## Check your plans
 Many small charities have a strategy, policies and board minutes but no one who knows IT. On a charity's page, **Check your plans** lets it upload up to 5 of those documents (PDF, Word, text or Markdown; 10 MB each, 25 MB in total) or paste text. Anthropic's Claude API reads them and writes a plain-English report: what the documents say about the charity, the IT and cyber support it likely needs, gaps in its plans, strengths, questions to ask its IT suppliers (each with an **Ask my suppliers** button), free UK resources and next steps. The report prints to A4.
