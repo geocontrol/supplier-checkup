@@ -5,10 +5,10 @@ The same diagrams are in the app at **/how-it-works**, with the steps written ou
 **Key:** solid boxes are steps today's demo does. Dashed boxes tagged **PLANNED** are designed but not built. Today a "view as" switcher stands in for accounts, and adding a supplier simply creates it.
 
 ## 1. Why sharing matters
-![Without Check-Up, 3 charities × 12 questions = 36 conversations. With it, 12 answers given once.](../checkup/static/diagrams/ask-once.svg)
+![Without Supplier Check-Up, 3 charities × 12 questions = 36 conversations. With it, 12 answers given once.](../checkup/static/diagrams/ask-once.svg)
 
 ## 2. The first time: a supplier is invited once
-![Swimlane: charity adds supplier, Check-Up sends one invite, supplier creates an account, answers once, charity sees the answers.](../checkup/static/diagrams/invite-first.svg)
+![Swimlane: charity adds supplier, Firm Footing sends one invite, supplier creates an account, answers once, charity sees the answers.](../checkup/static/diagrams/invite-first.svg)
 
 ## 3. Every time after: charities just connect
 ![Swimlane: second charity adds the same supplier, is connected instantly with no new invite, and sees existing answers.](../checkup/static/diagrams/invite-after.svg)
@@ -36,8 +36,8 @@ The same diagrams are in the app at **/how-it-works**, with the steps written ou
 ## 8. Check your plans: advice from a charity's own documents (built)
 
 ```
-Charity                     Supplier Check-Up                          Anthropic Claude API
--------                     -----------------                          --------------------
+Charity                     Firm Footing                               Anthropic Claude API
+-------                     ------------                               --------------------
 Choose up to 5 files  --->  Check consent box is ticked
 (or paste text, or          Check type (PDF, DOCX, TXT, MD) and size
  use the samples)           Read into memory. DOCX: text taken out
@@ -69,9 +69,9 @@ See the report        <---
 These notes fill in what the diagrams leave out. Rule numbers refer to `../CLAUDE.md`.
 
 ### The principle
-A **supplier is an organisation, not an email address.** The first charity to add a supplier triggers the only invite that supplier ever gets. Every later charity *connects* to the existing account. The supplier never has to sign up twice or repeat an answer, and a charity never has to chase a supplier that is already on Check-Up.
+A **supplier is an organisation, not an email address.** The first charity to add a supplier triggers the only invite that supplier ever gets. Every later charity *connects* to the existing account. The supplier never has to sign up twice or repeat an answer, and a charity never has to chase a supplier that is already on Firm Footing.
 
-### Finding the existing supplier (the "already on Check-Up?" step)
+### Finding the existing supplier (the "already on Firm Footing?" step)
 - Match on **company number** (Companies House) first, then on a **verified email domain** (for example `larkspur-it.example`). Use name similarity only to *suggest* a match ("Did you mean Larkspur IT Support?"), never to connect automatically.
 - If a charity's contact email is at a domain the supplier has verified, connect straight away. If it's at a different domain (a personal Gmail, say), connect, but tell the supplier's admins so they can check it.
 - A charity can't see which charities a supplier works with. It only sees the supplier's own profile, evidence and answers.
@@ -97,5 +97,5 @@ A **supplier is an organisation, not an email address.** The first charity to ad
 - **Edge cases to test:** a supplier that is invited by two charities on the same day, an invite sent to someone who has left the supplier, a supplier that is acquired or renamed (keep the company number and update the name), and two suppliers sharing one email domain (a parent group).
 
 ### What the demo does today
-- Adding a supplier creates it and links it at once. There's no invite email and no account. A charity can choose an existing supplier from a list, which is a manual version of "already on Check-Up?".
+- Adding a supplier creates it and links it at once. There's no invite email and no account. A charity can choose an existing supplier from a list, which is a manual version of "already on Firm Footing?".
 - The "view as" switcher stands in for signing in. None of the account features in rules 2.1–2.4 exist yet. They are listed in the README's "Status against the service rules" and in `docs/enhancements.md`.

@@ -1,4 +1,4 @@
-# Decisions: Supplier Check-Up
+# Decisions: Firm Footing (first built as Supplier Check-Up)
 
 | Time | Decision | Why |
 |---|---|---|

@@ -5,7 +5,7 @@ Status: **thin working slice built 4 Dec 2026** (hack day). Everything marked *p
 ![Open trust layer](../checkup/static/diagrams/open-trust.svg)
 
 ## The idea
-Supplier Check-Up started as a private tool: one charity checks its IT suppliers. The same evidence, published by choice, becomes an **open layer of trust and compliance data** that any charity or supplier can use:
+Firm Footing started (as Supplier Check-Up) as a private tool: one charity checks its IT suppliers. The same evidence, published by choice, becomes an **open layer of trust and compliance data** that any charity or supplier can use:
 
 1. **Charity Trust Centre** (`/trust/{id}`): a public page showing donors, funders and partners that the charity's IT suppliers hold current certifications.
 2. **Open data under a share-alike licence** (`/open-data.json`): supplier profiles, the question bank and Trust Centres, under CC BY-SA 4.0.
@@ -38,7 +38,7 @@ A charity can put its Trust Centre on its own website, not only link to it.
   `<iframe src="https://…/trust/1/embed" title="Riverside Community Food Bank: IT supplier assurance" width="100%" height="320" loading="lazy"></iframe>`
 - **What the embed shows:** the same facts as `/trust/{id}` in a compact card: "1 of 2 IT suppliers holds a current Cyber Essentials certificate", the per-supplier status, and the "checked" date. It's live, so an expired certificate shows as expired on the charity's own site too.
 - **Links back to the source:** "See the full Trust Centre" goes to `/trust/{id}`. Each named supplier links to its public profile, where the evidence type, reference and dates are shown. Links open in a new tab (`target="_blank" rel="noopener"`).
-- **Always says where it came from:** a visible footer, "Embedded from Supplier Check-Up · checked 4 Dec 2026 · open data CC BY-SA 4.0". That's both the licence attribution and an honesty signal, so the embed can't pass as the charity's own claim. The footer can't be switched off.
+- **Always says where it came from:** a visible footer, "Embedded from Firm Footing · checked 4 Dec 2026 · open data CC BY-SA 4.0". That's both the licence attribution and an honesty signal, so the embed can't pass as the charity's own claim. The footer can't be switched off.
 - **An iframe, not a script.** None of our JavaScript runs on the charity's site, the embed sets no cookies and does no tracking, and the charity's site can't change what it says. The embed page sets a `Content-Security-Policy` that allows framing (`frame-ancestors *`, or the charity's own domains if it lists them). Every other page keeps framing blocked.
 - **Consent and unpublishing carry through:** suppliers are named only with both consents, as on the full page. If the charity unpublishes, the embed shows "This Trust Centre is no longer published" with a link to the explanation. It never shows stale facts.
 - **Alternatives considered:** a static image badge (works in email signatures and newsletters, but no links inside it and harder to keep accessible). Offer it as a second option later, with alt text that states the facts.

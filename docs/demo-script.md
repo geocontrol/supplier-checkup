@@ -1,5 +1,7 @@
 # Demo script (3 minutes)
 
+*The script from Charity Tools Hack Day #1, when the service was called Supplier Check-Up and the slides were on the site. Kept as a record; the service is now Firm Footing.*
+
 **Before you start:** press "Reset demo data" on the home page (it clears the database *and* the uploaded files). Open these tabs in order:
 1. `/how-it-works` (scrolled to section 1, "Why sharing matters")
 2. `/c/1/s/1` (Riverside's view of Larkspur)
