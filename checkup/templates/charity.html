@@ -40,6 +40,7 @@
   {% else %}
   <p>No plans checked yet. <a href="/c/{{ charity.id }}/plan-check">Check your plans</a>.</p>
   {% endif %}
+  <p class="small"><a href="/c/{{ charity.id }}/profile">About your charity</a>: {{ 'the answers Plan Check uses. Change them at any time.' if has_profile else 'not filled in yet. Plan Check needs it first.' }}</p>
 </section>
 
 <section id="add-supplier">

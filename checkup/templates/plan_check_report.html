@@ -29,6 +29,13 @@
 <section>
   <h2>Summary</h2>
   <p>{{ r.organisation_summary }}</p>
+  {% if profile_rows %}
+  <details class="profile-used">
+    <summary>Based on what you told us about {{ charity.name }} (confirmed {{ profile_confirmed }})</summary>
+    <dl class="profile">{% for label, answer in profile_rows %}<dt>{{ label }}</dt><dd>{{ answer }}</dd>{% endfor %}</dl>
+    <p class="small muted no-print">These are your answers as they were when this check ran. <a href="/c/{{ charity.id }}/profile">Update them</a> for your next check.</p>
+  </details>
+  {% endif %}
   {% if r.documents_read %}
   <h3 class="small-h">What we read</h3>
   <ul class="plain docs-read">

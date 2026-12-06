@@ -26,3 +26,17 @@
 | **Not switched on without credentials.** With no `ant auth login` profile or `ANTHROPIC_API_KEY`, the app says analysis isn't switched on. The sample documents then show a hand-written example report, clearly bannered | The hack-day laptop has no credentials, and the demo still needs to show the format |
 
 **Still to confirm before real data goes in:** Anthropic's data retention terms for API inputs, written into the data protection impact assessment and the consent text; and whether a charity's report (which may describe its weaknesses) needs a shorter retention period.
+
+## 6 Dec 2026: the organisation profile
+
+Design: `baseline-design/ai-analysis.md` (section 4.1), kept outside this repo. In short, the domain goes into the context rather than a specialist model, and the first piece of context is who the charity is.
+
+| Decision | Why |
+|---|---|
+| **Plan Check needs a profile first.** Eight quick questions: legal form, nations, income band, staff and volunteers, what the charity does, the kinds of personal data it keeps, the systems it uses, who looks after its IT | The same document means different things in a 5-person club and a hospice. Inferring size and data sensitivity from documents is guesswork; asking takes two minutes |
+| **Choices, not free text,** except one sentence on what the charity does, which asks for no names | Fixed options are easy for non-technical people, give the model unambiguous facts, and keep personal data out |
+| **The profile goes to Claude first, as data, not instructions,** inside `<charity_profile>` tags. The prompt uses it for proportion, severity, who each first step is for and which nation's rules apply | Advice has to fit what the charity can afford and do with the people it has |
+| **A gap still needs evidence from the documents.** The profile is never quoted as evidence. If the documents and the profile disagree, the report says so kindly in its caveats | The profile is what the charity told us, not proof. Disagreements are useful: they show the charity what to update |
+| **Each report keeps a copy of the answers it used,** and shows them under "Based on what you told us" | A later edit mustn't change what an old report appears to be based on |
+| **Every profile change is audited, with only the changed answers** in before and after | Service rule 2.1, without repeating unchanged answers in every entry |
+| Hollybrook is seeded without a profile, Riverside with one | The demo shows both the first-time path and the normal one |

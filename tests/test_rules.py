@@ -182,7 +182,7 @@ def test_how_it_works_links_point_at_real_sections(client):
     ids = set(re.findall(r'id="([^"]+)"', how))
     for anchor in ("overview", "plan-check", "supplier-check-up", "board-report", "talking-it", "open", "privacy", "coming"):
         assert anchor in ids, anchor
-    pages = ["/", "/c/1", "/c/2", "/c/1/s/1", "/s/1", "/s/2", "/c/1/plan-check", "/c/1/report", "/directory", "/join"]
+    pages = ["/", "/c/1", "/c/2", "/c/1/s/1", "/s/1", "/s/2", "/c/1/plan-check", "/c/2/plan-check", "/c/1/profile", "/c/1/report", "/directory", "/join"]
     for url in pages:
         for anchor in re.findall(r'href="/how-it-works#([^"]+)"', client.get(url).text):
             assert anchor in ids, (url, anchor)

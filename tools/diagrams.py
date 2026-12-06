@@ -569,41 +569,49 @@ def wf_dashboard() -> Wireframe:
 
 
 def wf_plan_upload() -> Wireframe:
-    d = Wireframe("wf-plan-upload", 600, "Wireframe: Plan Check, uploading your documents",
+    d = Wireframe("wf-plan-upload", 664, "Wireframe: Plan Check, uploading your documents",
                   "The Plan Check page. A heading 'Check your plans', one sentence and a prominent 'Choose your "
-                  "documents' button. Below, a form: a yellow box asking you to take out names first, a file picker "
-                  "for up to 5 files, an optional box to paste text, a consent tick box saying the documents go to "
-                  "Claude to be analysed and are not stored, and a 'Check my plans' button, with 'Use the sample "
-                  "documents' for the demo food bank. A planned alternative is ten short questions for charities "
-                  "without documents.", "firm-footing / c / 1 / plan-check")
+                  "documents' button. Below, a card '1. About your charity' summarising the charity's answers "
+                  "about itself, with a 'Change these answers' link. Then a form: a yellow box asking you to take "
+                  "out names first, a file picker for up to 5 files, an optional box to paste text, a consent tick "
+                  "box saying the documents and answers go to Claude to be analysed and are not stored, and a "
+                  "'Check my plans' button, with 'Use the sample documents' for the demo food bank. A planned "
+                  "alternative is ten short questions for charities without documents.",
+                  "firm-footing / c / 1 / plan-check")
     d.head("Riverside Community Food Bank › Plan Check", "Check your plans")
     d.lines(40, 152, [380])
     d.btn(40, 172, 200, "Choose your documents")
     d.t(256, 189, "How this works", "wf-link")
     d.callout(380, 189, "The page opens with one clear step: choose the documents you already have.")
-    d.rect(40, 226, 780, 300, "wf-card", rx=10)
-    d.t(60, 250, "1. Your documents", "wf-h2")
-    d.rect(60, 264, 620, 32, "wf-warn")
-    d.t(74, 280, "Before you upload: take out the names of clients, volunteers and staff.", "wf-t")
-    d.callout(700, 280, "A reminder to take out people's names first. Roles are fine.")
-    d.rect(60, 310, 440, 34)
-    d.btn(380, 314, 110, "Browse…", primary=False, h=26)
-    d.t(74, 327, "Choose up to 5 files", "wf-t")
-    d.t(512, 327, "PDF, Word, text or Markdown", "wf-s")
-    d.callout(700, 327, "Up to 5 files: PDF, Word, plain text or Markdown. Or paste some text instead.")
-    d.rect(60, 356, 620, 44)
-    d.t(74, 372, "Or paste some text (optional)", "wf-s")
-    d.t(60, 426, "2. Your agreement", "wf-h2")
-    d.rect(60, 440, 620, 34, "wf-card")
-    d.rect(72, 450, 14, 14, "wf-card", rx=2)
-    d.t(96, 457, "I agree these are sent to Claude to be analysed. They are not stored.", "wf-t")
-    d.callout(700, 457, "You must tick this box first. It says where your documents go and what is kept.")
-    d.btn(60, 484, 160, "Check my plans")
-    d.btn(232, 484, 220, "Use the sample documents", primary=False)
-    d.callout(470, 501, "Check my plans sends them for analysis. The demo food bank can try made-up sample documents.")
-    d.rect(40, 540, 480, 40, planned=True)
-    d.t(56, 560, "No documents? Answer 10 short questions instead", "wf-t")
-    d.callout(540, 560, "Planned: a ten-question conversation for charities that don't have written plans.")
+    d.rect(40, 226, 780, 52, "wf-card", rx=10)
+    d.t(60, 250, "1. About your charity", "wf-h2")
+    d.t(60, 268, "CIO · £100k to £1m · 12 staff, 80 volunteers · health details · own phones", "wf-s")
+    d.t(470, 250, "Change these answers", "wf-link")
+    d.callout(700, 250, "Your answers about your charity, given once. They make the advice fit a charity your size.")
+    o = 64  # everything below moves down to make room for the profile card
+    d.rect(40, 226 + o, 780, 300, "wf-card", rx=10)
+    d.t(60, 250 + o, "2. Your documents", "wf-h2")
+    d.rect(60, 264 + o, 620, 32, "wf-warn")
+    d.t(74, 280 + o, "Before you upload: take out the names of clients, volunteers and staff.", "wf-t")
+    d.callout(700, 280 + o, "A reminder to take out people's names first. Roles are fine.")
+    d.rect(60, 310 + o, 440, 34)
+    d.btn(380, 314 + o, 110, "Browse…", primary=False, h=26)
+    d.t(74, 327 + o, "Choose up to 5 files", "wf-t")
+    d.t(512, 327 + o, "PDF, Word, text or Markdown", "wf-s")
+    d.callout(700, 327 + o, "Up to 5 files: PDF, Word, plain text or Markdown. Or paste some text instead.")
+    d.rect(60, 356 + o, 620, 44)
+    d.t(74, 372 + o, "Or paste some text (optional)", "wf-s")
+    d.t(60, 426 + o, "3. Your agreement", "wf-h2")
+    d.rect(60, 440 + o, 620, 34, "wf-card")
+    d.rect(72, 450 + o, 14, 14, "wf-card", rx=2)
+    d.t(96, 457 + o, "I agree these and our answers go to Claude to be analysed. Not stored.", "wf-t")
+    d.callout(700, 457 + o, "You must tick this box first. It says where your documents go and what is kept.")
+    d.btn(60, 484 + o, 160, "Check my plans")
+    d.btn(232, 484 + o, 220, "Use the sample documents", primary=False)
+    d.callout(470, 501 + o, "Check my plans sends them for analysis. The demo food bank can try made-up sample documents.")
+    d.rect(40, 540 + o, 480, 40, planned=True)
+    d.t(56, 560 + o, "No documents? Answer 10 short questions instead", "wf-t")
+    d.callout(540, 560 + o, "Planned: a ten-question conversation for charities that don't have written plans.")
     return d
 
 

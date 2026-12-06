@@ -106,6 +106,25 @@ CREATE INDEX IF NOT EXISTS plan_checks_charity ON plan_checks(charity_id);
 """
 PLAN_CHECK_DAYS = 365
 
+# Organisation profile (checkup/profile.py): what a charity confirms about itself so Plan Check
+# fits its size and its data. One row per charity, replaced on edit; every change is audited.
+PROFILE_SCHEMA = """
+CREATE TABLE IF NOT EXISTS org_profiles (
+    charity_id INTEGER PRIMARY KEY REFERENCES charities(id),
+    profile_json TEXT NOT NULL,    -- answers as option ids; one free-text answer, asked without names
+    updated_at TEXT NOT NULL       -- UTC; shown as "last confirmed"
+);
+"""
+
+RIVERSIDE_PROFILE = {
+    "legal_form": "cio", "nations": ["england_wales"], "income_band": "100k_1m", "staff": 12, "volunteers": 80,
+    "activities": "A community food bank: emergency food parcels, a weekly community café and referrals to "
+                  "debt and benefits advice for local families.",
+    "data_held": ["contacts", "donors", "clients", "health", "staff_records"],
+    "systems": ["microsoft_365", "shared_files", "website", "online_payments", "own_devices", "messaging"],
+    "it_support": "mixed",
+}
+
 MASKED = {"contact_email"}
 
 
@@ -195,6 +214,10 @@ def init(reset: bool = False) -> None:
             conn.executescript(SCHEMA)
         conn.executescript(AUDIT_SCHEMA)
         conn.executescript(PLAN_SCHEMA)
+        conn.executescript(PROFILE_SCHEMA)
+        if "profile_json" not in {r["name"] for r in conn.execute("PRAGMA table_info(plan_checks)")}:
+            # the profile as it was when the check ran, so a report can say what it was based on
+            conn.execute("ALTER TABLE plan_checks ADD COLUMN profile_json TEXT")
         sync_baseline(conn)
         if fresh:
             seed(conn)
@@ -313,6 +336,9 @@ def seed(conn: sqlite3.Connection) -> None:
         conn.execute("INSERT INTO answers (supplier_id, question_id, charity_id, body, answered_at) "
                      "VALUES (3,?,NULL,?,?)", (qid, body, ts))
     conn.execute("UPDATE charities SET trust_published_at = ? WHERE id = 1", (ts,))
+    # Riverside has filled in its profile; Hollybrook hasn't yet, so the demo shows both paths
+    conn.execute("INSERT INTO org_profiles VALUES (1, ?, ?)", (json.dumps(RIVERSIDE_PROFILE), utcnow()))
+    audit(conn, "charity:1", "create", "org_profile", 1, after=RIVERSIDE_PROFILE)
     audit(conn, "demo", "seed", "demo_data", after={"charities": 2, "suppliers": 3})
     # The backups answer has a history: Larkspur first answered in the summer, then
     # added its restore testing when the demo starts. Charities can see the earlier version.

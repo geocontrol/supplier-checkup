@@ -14,7 +14,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile as StarletteUpload
 from starlette.formparsers import MultiPartParser
 
-from . import db, plancheck
+from . import db, plancheck, profile
 from .questions import EVIDENCE_KINDS, NCSC_SUPPLIER_QUESTIONS_URL
 
 HERE = Path(__file__).resolve().parent
@@ -237,9 +237,10 @@ def charity_home(request: Request, cid: int):
             (cid,),
         ).fetchall()
         checks = plan_check_list(conn, cid)
+        has_profile = profile.load(conn, cid)[0] is not None
     stage = charity_stage(cid, checks, suppliers)
     return render(request, "charity.html", charity=charity, suppliers=suppliers, others=others, checks=checks,
-                  stage=stage)
+                  stage=stage, has_profile=has_profile)
 
 
 CHARITY_STAGES = ["Check your plans", "Add your suppliers", "Ask your questions", "Review answers",
@@ -502,7 +503,9 @@ def plan_check_list(conn, cid: int) -> list[dict]:
 def plan_check_form(request: Request, charity, error: str | None = None, status_code: int = 200, pasted: str = ""):
     with db.connect() as conn:
         checks = plan_check_list(conn, charity["id"])
+        prof, confirmed = profile.load(conn, charity["id"])
     return render(request, "plan_check.html", status_code=status_code, charity=charity, checks=checks,
+                  profile_rows=profile.summary(prof) if prof else None, confirmed=nice_date(confirmed),
                   error=error, pasted=pasted, samples=charity["id"] == plancheck.SAMPLE_CHARITY_ID,
                   limits={"files": plancheck.MAX_FILES, "file_mb": plancheck.MAX_FILE_BYTES // 2**20,
                           "total_mb": plancheck.MAX_TOTAL_BYTES // 2**20})
@@ -534,7 +537,12 @@ async def plan_check_submit(request: Request, cid: int):
     pasted = str(form.get("pasted") or "")
     use_samples = bool(form.get("use_samples"))
     uploads = [f for f in form.getlist("files") if isinstance(f, StarletteUpload) and f.filename]
+    with db.connect() as conn:
+        prof, confirmed = profile.load(conn, cid)
     try:
+        if prof is None:
+            return fail("Please tell us about your charity first. Plan Check uses it to give advice that fits "
+                        "a charity like yours.", pasted=pasted)
         if not form.get("consent"):
             return fail("Please tick the box to say you agree to your documents being sent to Claude for analysis.",
                         pasted=pasted)
@@ -572,7 +580,8 @@ async def plan_check_submit(request: Request, cid: int):
             await f.close()
 
     try:
-        report, model = await run_in_threadpool(plancheck.analyse, blocks), plancheck.MODEL
+        report, model = await run_in_threadpool(plancheck.analyse, blocks,
+                                                profile.as_prompt_text(prof, confirmed[:10])), plancheck.MODEL
     except plancheck.NotSwitchedOn as e:
         if not use_samples:
             return fail(str(e), 503, pasted)
@@ -585,16 +594,17 @@ async def plan_check_submit(request: Request, cid: int):
     created = datetime.now(timezone.utc)
     with db.connect() as conn:
         pid = conn.execute(
-            "INSERT INTO plan_checks (charity_id, created_at, delete_after, files_json, report_json, model) "
-            "VALUES (?,?,?,?,?,?)",
+            "INSERT INTO plan_checks (charity_id, created_at, delete_after, files_json, report_json, model, "
+            "profile_json) VALUES (?,?,?,?,?,?,?)",
             (cid, created.isoformat(timespec="seconds"),
              (created + timedelta(days=db.PLAN_CHECK_DAYS)).isoformat(timespec="seconds"),
-             json.dumps(meta), json.dumps(report), model),
+             json.dumps(meta), json.dumps(report), model,
+             json.dumps({"profile": prof, "confirmed": confirmed})),
         ).lastrowid
         # counts only: the audit log never holds document content or report text
         db.audit(conn, f"charity:{cid}", "create", "plan_check", pid,
                  after={"files": len(meta), "gaps": len(report["gaps"]), "needs": len(report["needs"]),
-                        "model": model}, ip=ip(request))
+                        "model": model, "profile": True}, ip=ip(request))
     return back(f"/c/{cid}/plan-check/{pid}")
 
 
@@ -614,6 +624,7 @@ def plan_check_report(request: Request, cid: int, pid: int):
         bank = {r["key"]: r["text"] for r in conn.execute("SELECT key, text FROM questions WHERE key IS NOT NULL")}
     report = json.loads(row["report_json"])
     needs = {p: [n for n in report["needs"] if n["priority"] == p] for p in plancheck.LEVELS}
+    snap = json.loads(row["profile_json"]) if row["profile_json"] else None  # checks from before profiles: none
     return render(
         request, "plan_check_report.html", charity=charity, check=row, r=report, needs=needs,
         files=json.loads(row["files_json"]), suppliers=suppliers, bank=bank,
@@ -623,7 +634,56 @@ def plan_check_report(request: Request, cid: int, pid: int):
         created=date.fromisoformat(row["created_at"][:10]).strftime("%-d %B %Y"),
         delete_after=date.fromisoformat(row["delete_after"][:10]).strftime("%-d %B %Y"),
         asked=request.query_params.get("asked"), asked_q=request.query_params.get("q"),
+        profile_rows=profile.summary(snap["profile"]) if snap else None,
+        profile_confirmed=nice_date(snap["confirmed"]) if snap else None,
     )
+
+
+def nice_date(iso: str | None) -> str | None:
+    return date.fromisoformat(iso[:10]).strftime("%-d %B %Y") if iso else None
+
+
+# ---------- organisation profile (checkup/profile.py) ----------
+
+def profile_page(request: Request, charity, answers: dict, errors: dict | None = None, status_code: int = 200,
+                 confirmed: str | None = None):
+    return render(request, "profile.html", status_code=status_code, charity=charity, fields=profile.FIELDS,
+                  a=answers, errors=errors or {}, confirmed=nice_date(confirmed), max_text=profile.MAX_TEXT,
+                  then=request.query_params.get("then") == "plan-check")
+
+
+@app.get("/c/{cid}/profile")
+def profile_get(request: Request, cid: int):
+    with db.connect() as conn:
+        charity = one(conn, "SELECT * FROM charities WHERE id = ?", cid)
+        prof, confirmed = profile.load(conn, cid)
+    return profile_page(request, charity, prof or {}, confirmed=confirmed)
+
+
+@app.post("/c/{cid}/profile")
+async def profile_post(request: Request, cid: int):
+    form = await request.form()
+    with db.connect() as conn:
+        charity = one(conn, "SELECT * FROM charities WHERE id = ?", cid)
+        before, _ = profile.load(conn, cid)
+        try:
+            prof = profile.from_form(form)
+        except profile.ProfileError as e:
+            answers = {k: (form.getlist(k) if kind == profile.MULTI else form.get(k))
+                       for k, kind, *_ in profile.FIELDS}
+            return profile_page(request, charity, answers, e.errors, 400)
+        conn.execute("INSERT INTO org_profiles (charity_id, profile_json, updated_at) VALUES (?,?,?) "
+                     "ON CONFLICT(charity_id) DO UPDATE SET profile_json = excluded.profile_json, "
+                     "updated_at = excluded.updated_at", (cid, json.dumps(prof), db.utcnow()))
+        if before is None:
+            db.audit(conn, f"charity:{cid}", "create", "org_profile", cid, after=prof, ip=ip(request))
+        else:  # field by field: only what changed
+            changed = [k for k in prof if prof[k] != before.get(k)]
+            db.audit(conn, f"charity:{cid}", "update", "org_profile", cid,
+                     before={k: before.get(k) for k in changed}, after={k: prof[k] for k in changed},
+                     ip=ip(request))
+    nxt = f"/c/{cid}/plan-check#documents" if form.get("then") == "plan-check" else f"/c/{cid}#plan-checks"
+    return back(nxt)
 
 
 @app.post("/c/{cid}/plan-check/{pid}/delete")

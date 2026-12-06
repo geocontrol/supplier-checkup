@@ -84,14 +84,15 @@ def test_schema_valid_output_is_stored_and_shown(client, fake, q):
     assert kw["model"] == plancheck.MODEL and kw["max_tokens"] == 16000
     assert kw["output_config"]["format"]["type"] == "json_schema" and kw["output_config"]["effort"] == "medium"
     assert "thinking" not in kw
-    doc = kw["messages"][0]["content"][0]
+    prof, doc, _ = kw["messages"][0]["content"]
+    assert prof["type"] == "text" and prof["text"].startswith("<charity_profile")
     assert doc == {"type": "document", "title": "plan.txt",
                    "source": {"type": "text", "media_type": "text/plain", "data": SENTENCE}}
     ((files, model),) = q("SELECT files_json, model FROM plan_checks")
     assert json.loads(files) == [{"name": "plan.txt", "kind": "text", "bytes": len(SENTENCE)}]
     assert model == plancheck.MODEL
     ((after,),) = q("SELECT after FROM audit WHERE record_type = 'plan_check' AND action = 'create'")
-    assert json.loads(after) == {"files": 1, "gaps": 8, "needs": 8, "model": plancheck.MODEL}
+    assert json.loads(after) == {"files": 1, "gaps": 8, "needs": 8, "model": plancheck.MODEL, "profile": True}
 
 
 def test_pdf_goes_as_a_native_document_and_docx_as_text(client, fake):
@@ -104,7 +105,7 @@ def test_pdf_goes_as_a_native_document_and_docx_as_text(client, fake):
                    '</w:body></w:document>')
     created_id(upload(client, [("plan.pdf", b"%PDF-1.7 fake", "application/pdf"),
                                ("policy.docx", buf.getvalue(), "application/octet-stream")], **CONSENT))
-    pdf, docx, _ = c.calls[0]["messages"][0]["content"]
+    _, pdf, docx, _ = c.calls[0]["messages"][0]["content"]
     assert pdf["source"]["type"] == "base64" and pdf["source"]["media_type"] == "application/pdf"
     assert docx["source"]["data"] == "First paragraph\nSecond"
 
@@ -211,7 +212,7 @@ def test_missing_credentials_in_the_sdk_count_as_not_switched_on(monkeypatch):
                 raise TypeError("Could not resolve authentication method. Expected one of api_key ...")
     monkeypatch.setattr(plancheck, "make_client", lambda: NoCreds)
     with pytest.raises(plancheck.NotSwitchedOn):
-        plancheck.analyse([plancheck.text_block("a.txt", "hello")])
+        plancheck.analyse([plancheck.text_block("a.txt", "hello")], "<charity_profile></charity_profile>")
 
 
 def test_example_report_path_works_with_no_credentials(client, q):
