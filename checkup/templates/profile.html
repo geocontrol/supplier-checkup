@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}About your charity · {{ charity.name }}{% endblock %}
+{% from "_macros.html" import how_link %}
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow"><a href="/c/{{ charity.id }}">{{ charity.name }}</a> › About your charity</p>
+  <h1>About your charity</h1>
+  <p class="lead">A few quick facts so Plan Check gives advice that fits a charity like yours. About two minutes.</p>
+  <div class="next"><a class="btn big" href="#about">Start</a>{{ how_link('profile') }}</div>
+  {% if confirmed %}<p class="small muted">Last confirmed {{ confirmed }}. Change anything that's out of date and save.</p>{% endif %}
+</div>
+
+{% if errors %}<div class="callout error" role="alert"><strong>Something needs fixing.</strong> Please check the {{ errors | length | plural('answer') }} marked below.</div>{% endif %}
+
+<form class="card" id="about" method="post" action="/c/{{ charity.id }}/profile" novalidate>
+  {% if then %}<input type="hidden" name="then" value="plan-check">{% endif %}
+  {% for key, kind, question, hint, options, required in fields %}
+  {% set err = errors.get(key) %}
+  {% if kind in ('single', 'multi') %}
+  <fieldset class="q{{ ' has-error' if err }}" id="q-{{ key }}"{% if hint %} aria-describedby="h-{{ key }}"{% endif %}>
+    <legend>{{ question }}{% if not required %} <span class="muted">(optional)</span>{% endif %}</legend>
+    {% if hint %}<p class="hint" id="h-{{ key }}">{{ hint }}</p>{% endif %}
+    {% if err %}<p class="field-error">{{ err }}</p>{% endif %}
+    {% for oid, label in options %}
+    {% if kind == 'single' %}
+    <label class="inline"><input type="radio" name="{{ key }}" value="{{ oid }}"{{ ' checked' if a.get(key) == oid }}{{ ' required' if required and loop.first }}> <span>{{ label }}</span></label>
+    {% else %}
+    <label class="inline"><input type="checkbox" name="{{ key }}" value="{{ oid }}"{{ ' checked' if oid in (a.get(key) or []) }}> <span>{{ label }}</span></label>
+    {% endif %}
+    {% endfor %}
+  </fieldset>
+  {% elif kind == 'number' %}
+  <label class="{{ 'has-error' if err }}" id="q-{{ key }}">{{ question }} <span class="muted">(optional)</span>
+    {% if hint %}<span class="hint small muted" style="display:block;font-weight:400">{{ hint }}</span>{% endif %}
+    {% if err %}<span class="field-error" style="display:block">{{ err }}</span>{% endif %}
+    <input class="num" name="{{ key }}" inputmode="numeric" pattern="[0-9,]*" maxlength="7" value="{{ a.get(key) if a.get(key) is not none else '' }}">
+  </label>
+  {% else %}
+  <label class="{{ 'has-error' if err }}" id="q-{{ key }}">{{ question }}
+    {% if hint %}<span class="hint small muted" style="display:block;font-weight:400">{{ hint }}</span>{% endif %}
+    {% if err %}<span class="field-error" style="display:block">{{ err }}</span>{% endif %}
+    <textarea name="{{ key }}" rows="3" maxlength="{{ max_text }}" placeholder="For example: a community food bank running emergency parcels and a weekly café for local families">{{ a.get(key) or '' }}</textarea>
+  </label>
+  {% endif %}
+  {% endfor %}
+  <button class="btn big" type="submit">{{ 'Save and choose your documents' if then else 'Save' }}</button>
+  <p class="small muted">We keep these answers so you don't have to give them again, and each Plan Check report notes the answers it used. You can change them at any time. Every change is recorded in the <a href="/audit">audit log</a>.</p>
+</form>
+{% endblock %}

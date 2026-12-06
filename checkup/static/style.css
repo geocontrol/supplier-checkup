@@ -281,3 +281,19 @@ td.actions { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
   .print-only { display: block; }
   .plan-report h2 { break-after: avoid; }
 }
+
+/* Organisation profile form: one question per fieldset, choices as large tap targets */
+fieldset.q { border: 0; padding: 0; margin: 18px 0; }
+fieldset.q legend { font-weight: 700; font-size: .95rem; padding: 0; }
+fieldset.q .hint { margin: 2px 0 6px; font-size: .9rem; color: var(--muted); }
+label.inline input[type=radio] { width: auto; margin-top: .35rem; flex: none; }
+.field-error { margin: 4px 0; color: var(--bad); font-weight: 700; font-size: .9rem; }
+.field-error::before { content: "✕ "; }
+fieldset.q.has-error, label.has-error { border-left: 4px solid var(--bad); padding-left: 12px; }
+input.num { max-width: 9rem; }
+dl.profile { display: grid; grid-template-columns: minmax(9rem, 14rem) 1fr; gap: 4px 16px; margin: 8px 0; }
+dl.profile dt { font-weight: 700; }
+dl.profile dd { margin: 0; }
+@media (max-width: 560px) { dl.profile { grid-template-columns: 1fr; } dl.profile dd { margin-bottom: 6px; } }
+.card + .card { margin-top: 16px; }
+section.card > .row-between:first-child { margin-top: 0; }

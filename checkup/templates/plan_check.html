@@ -6,13 +6,33 @@
   <p class="eyebrow"><a href="/c/{{ charity.id }}">{{ charity.name }}</a> › Plan Check</p>
   <h1>Check your plans</h1>
   <p class="lead">Upload a plan or policy you already have, and get plain-English advice on the IT help you need.</p>
+  {% if profile_rows %}
   <div class="next"><a class="btn big" href="#documents">Choose your documents</a>{% if samples %}<a class="btn secondary" href="#use-samples">Try the sample documents</a>{% endif %}{{ how_link('plan-check') }}</div>
+  {% else %}
+  <div class="next"><a class="btn big" href="/c/{{ charity.id }}/profile?then=plan-check">Tell us about your charity</a>{{ how_link('profile') }}</div>
+  {% endif %}
 </div>
 
 {% if error %}<div class="callout error" role="alert"><strong>Something needs fixing.</strong> {{ error }}</div>{% endif %}
 
+{% if not profile_rows %}
+<section class="card">
+  <h2 class="tight">First, tell us about your charity</h2>
+  <p>Eight quick questions: what you do, how big you are, what information you keep about people and who looks after your IT. About two minutes.</p>
+  <p>Plan Check uses your answers to give advice that fits a charity like yours. A charity with no staff needs different first steps from one with fifty.</p>
+  <p><a class="btn" href="/c/{{ charity.id }}/profile?then=plan-check">Tell us about your charity</a></p>
+</section>
+{% else %}
+<section class="card">
+  <div class="row-between"><h2 class="tight" id="about">1. About your charity</h2><a href="/c/{{ charity.id }}/profile?then=plan-check">Change these answers</a></div>
+  <p class="small muted">Last confirmed {{ confirmed }}. Plan Check sends these answers with your documents.</p>
+  <dl class="profile">
+    {% for label, answer in profile_rows %}<dt>{{ label }}</dt><dd>{{ answer }}</dd>{% endfor %}
+  </dl>
+</section>
+
 <form class="card" method="post" action="/c/{{ charity.id }}/plan-check" enctype="multipart/form-data">
-  <h2 class="tight" id="documents">1. Your documents</h2>
+  <h2 class="tight" id="documents">2. Your documents</h2>
   <div class="callout warn-box">
     <strong>Before you upload:</strong> take out the names of clients, volunteers and staff. Roles are fine ("our Volunteer Coordinator").
   </div>
@@ -24,9 +44,9 @@
     <textarea name="pasted" rows="4" placeholder="For example, a section of your risk register or a page of board minutes">{{ pasted }}</textarea>
   </label>
 
-  <h2>2. Your agreement</h2>
+  <h2>3. Your agreement</h2>
   <label class="inline consent"><input type="checkbox" name="consent" value="1" required>
-    <span>I agree that these documents will be <strong>sent to Anthropic's Claude API to be analysed</strong>. This service <strong>does not store the documents</strong>. Only the report is kept, for <strong>12 months or until we delete it</strong>.</span>
+    <span>I agree that these documents and the answers about our charity will be <strong>sent to Anthropic's Claude API to be analysed</strong>. This service <strong>does not store the documents</strong>. Only the report is kept, for <strong>12 months or until we delete it</strong>.</span>
   </label>
 
   <div class="row">
@@ -38,6 +58,7 @@
   {% if samples %}<p class="small muted">The samples are a made-up strategy, minutes and policy. Tick the box first: they're sent to Claude in the same way.</p>{% endif %}
   <p class="small muted">It takes a minute or two. Please keep this page open.</p>
 </form>
+{% endif %}
 
 <p class="small">Your documents are never stored. Only the report is kept, for 12 months. {{ how_link('privacy', 'What happens to your documents') }}</p>
 

@@ -26,12 +26,13 @@ Around them sits an open layer: a supplier directory, charity Trust Centres and 
 - **Slides**: an 18-slide walkthrough of both apps, kept in the repo at `slides/slides.html` (open the file in a browser; the app no longer serves it). Arrow keys to move, F for full screen. Built by the hack-day workspace's `slides/build.py`.
 
 ## Plan Check
-Many small charities have a strategy, policies and board minutes but no one who knows IT. On a charity's page, **Plan Check** lets it upload up to 5 of those documents (PDF, Word, text or Markdown; 10 MB each, 25 MB in total) or paste text. Anthropic's Claude API reads them and writes a plain-English report: what the documents say about the charity, the IT and cyber support it likely needs, gaps in its plans, strengths, questions to ask its IT suppliers (each with an **Ask my suppliers** button), free UK resources and next steps. The report prints to A4.
+Many small charities have a strategy, policies and board minutes but no one who knows IT. On a charity's page, **Plan Check** first asks eight quick questions about the charity (**About your charity**, `/c/{id}/profile`): its size, what it does, the information it keeps about people, what it uses and who looks after its IT. It then lets it upload up to 5 of those documents (PDF, Word, text or Markdown; 10 MB each, 25 MB in total) or paste text. Anthropic's Claude API reads them, with the charity's answers, and writes a plain-English report: what the documents say about the charity, the IT and cyber support it likely needs, gaps in its plans, strengths, questions to ask its IT suppliers (each with an **Ask my suppliers** button), free UK resources and next steps. The report prints to A4.
 
 - **Privacy:** the charity ticks a consent box first. Documents stay in memory and are never stored. Only the report and each file's name, type and size are kept, for 12 months or until the charity deletes it. Creating and deleting are audited with counts only. Details: `docs/decisions.md` (5 Dec 2026) and `docs/retention.md`.
 - **Switching it on:** sign in once with `ant auth login` (or set `ANTHROPIC_API_KEY`), then start the app. The model is `claude-opus-5-5` unless `CHECKUP_MODEL` says otherwise.
 - **Without credentials:** the page says analysis isn't switched on. On Riverside Community Food Bank's page, **Use the sample documents** shows a hand-written example report based on three fictional documents in `samples/riverside/`.
-- Code: `checkup/plancheck.py` (reading documents, the prompt, the schema, checking the reply).
+- **The profile** makes the advice fit the charity: proportionate first steps, severity raised for health, safeguarding or children's data, and steps aimed at whoever looks after IT. A gap still needs evidence from the documents; the profile is never quoted as evidence. Each report keeps a copy of the answers it used. Every change is audited with only the changed answers.
+- Code: `checkup/plancheck.py` (reading documents, the prompt, the schema, checking the reply) and `checkup/profile.py` (the questions, checking answers, the plain-English summary).
 
 ## Run it
 ```bash
@@ -44,7 +45,7 @@ FastAPI + Jinja + SQLite (`data/checkup.db`, created and seeded with **fictional
 ```bash
 uv run pytest -q
 ```
-40 tests of the rules that matter most, run against a throwaway database: no answer or verdict leaks between charities, a supplier can't answer for a charity it doesn't serve, every change is audited and the audit log can't be edited, files are deleted with their records and on reset, emails stay masked until an audited reveal, and the open data layer never publishes anything private. For Plan Check: document text never reaches the database or disk, consent is required, other file types are rejected, reports stay with their charity, deletes and expiry work and are audited, and refusals or cut-off replies give a friendly error. Tests use a fake Claude client, so they never touch the network. Also: the slides are no longer served, and every "How this works" link lands on a real section.
+48 tests of the rules that matter most, run against a throwaway database: no answer or verdict leaks between charities, a supplier can't answer for a charity it doesn't serve, every change is audited and the audit log can't be edited, files are deleted with their records and on reset, emails stay masked until an audited reveal, and the open data layer never publishes anything private. For Plan Check: document text never reaches the database or disk, consent is required, other file types are rejected, reports stay with their charity, deletes and expiry work and are audited, and refusals or cut-off replies give a friendly error. For the profile: Plan Check waits for one, it goes to Claude first and a copy stays with the report, bad answers are refused one by one, and edits are audited field by field. Tests use a fake Claude client, so they never touch the network. Also: the slides are no longer served, and every "How this works" link lands on a real section.
 
 ## Layout
 ```
@@ -52,6 +53,7 @@ checkup/main.py        routes (charity side, supplier side, guide, audit log)
 checkup/db.py          schema, audit log, upload clean-up, fictional seed data
 checkup/questions.py   the question bank: why / good answer / red flag
 checkup/plancheck.py   Plan Check: document reading, Claude call, report schema
+checkup/profile.py     About your charity: the profile questions, checks and summary
 samples/riverside/     fictional sample documents and the hand-written example report
 checkup/templates/     Jinja templates
 checkup/static/diagrams/  explainer SVGs, wireframes (wf-*.svg) and their callouts (wireframes.json), generated by tools/diagrams.py (don't hand-edit)
@@ -77,7 +79,7 @@ Rules: `../CLAUDE.md` (hack-day workspace). Status at 14:47, 4 Dec 2026:
 | 1.3 Media and temp cleanup | partial | Reset clears `data/uploads/` ✓. Replacing or removing evidence deletes its file, after the save commits ✓. A failed save deletes the file it wrote ✓. Orphan sweep (24-hour grace) runs on start-up ✓, **not yet on a daily schedule**. No temp files are written |
 | 1.4 Data masking | partial | Demo data is entirely fictional ✓. Contact emails masked on pages and in the audit log ✓. Showing one in full is a deliberate button, recorded in the audit log as `unmask` ✓ (with sign-in, it would also check permission). No export or erasure route yet |
 | 1.5 Cold storage archiving | ✗ | Not designed. A candidate is evidence that has expired, kept for history |
-| 2.1 Audit log | partial | Every create, update and delete (including supplier sign-up, publishing and unpublishing profiles and Trust Centres) writes an entry **in the same transaction** ✓: who (demo role), what (before → after, emails masked), when (UTC), where from (IP). Append-only, enforced by database triggers ✓. Charities see answer history ✓. Admin view at `/audit` ✓. Gaps: no real user or session ID until sign-in; failed attempts aren't recorded |
+| 2.1 Audit log | partial | Every create, update and delete (including organisation profiles, field by field, supplier sign-up, publishing and unpublishing profiles and Trust Centres) writes an entry **in the same transaction** ✓: who (demo role), what (before → after, emails masked), when (UTC), where from (IP). Append-only, enforced by database triggers ✓. Charities see answer history ✓. Admin view at `/audit` ✓. Gaps: no real user or session ID until sign-in; failed attempts aren't recorded |
 | 2.2 Login alerts | ✗ | No accounts (role switcher). The invite and account flow is now **designed** in `docs/flows.md`, with the device registry, login events and notification service. Not built |
 | 2.3 Session timeouts | ✗ | No sessions |
 | 2.4 Activity history | ✗ | No sign-ins to show |
