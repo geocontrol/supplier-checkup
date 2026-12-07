@@ -7,9 +7,9 @@
   <h1>Check your plans</h1>
   <p class="lead">Upload a plan or policy you already have, and get plain-English advice on the IT help you need.</p>
   {% if profile_rows %}
-  <div class="next"><a class="btn big" href="#documents">Choose your documents</a>{% if samples %}<a class="btn secondary" href="#use-samples">Try the sample documents</a>{% endif %}{{ how_link('plan-check') }}</div>
+  <div class="next">{{ how_link('plan-check') }}</div>
   {% else %}
-  <div class="next"><a class="btn big" href="/c/{{ charity.id }}/profile?then=plan-check">Tell us about your charity</a>{{ how_link('profile') }}</div>
+  <div class="next">{{ how_link('profile') }}</div>
   {% endif %}
 </div>
 
@@ -20,7 +20,7 @@
   <h2 class="tight">First, tell us about your charity</h2>
   <p>Eight quick questions: what you do, how big you are, what information you keep about people and who looks after your IT. About two minutes.</p>
   <p>Plan Check uses your answers to give advice that fits a charity like yours. A charity with no staff needs different first steps from one with fifty.</p>
-  <p><a class="btn" href="/c/{{ charity.id }}/profile?then=plan-check">Tell us about your charity</a></p>
+  <p><a class="btn big" href="/c/{{ charity.id }}/profile?then=plan-check">Tell us about your charity</a></p>
 </section>
 {% else %}
 <section class="card">

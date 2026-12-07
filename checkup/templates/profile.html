@@ -6,7 +6,7 @@
   <p class="eyebrow"><a href="/c/{{ charity.id }}">{{ charity.name }}</a> › About your charity</p>
   <h1>About your charity</h1>
   <p class="lead">A few quick facts so Plan Check gives advice that fits a charity like yours. About two minutes.</p>
-  <div class="next"><a class="btn big" href="#about">Start</a>{{ how_link('profile') }}</div>
+  <div class="next">{{ how_link('profile') }}</div>
   {% if confirmed %}<p class="small muted">Last confirmed {{ confirmed }}. Change anything that's out of date and save.</p>{% endif %}
 </div>
 
@@ -17,7 +17,7 @@
   {% for key, kind, question, hint, options, required in fields %}
   {% set err = errors.get(key) %}
   {% if kind in ('single', 'multi') %}
-  <fieldset class="q{{ ' has-error' if err }}" id="q-{{ key }}"{% if hint %} aria-describedby="h-{{ key }}"{% endif %}>
+  <fieldset class="ask{{ ' has-error' if err }}" id="q-{{ key }}"{% if hint %} aria-describedby="h-{{ key }}"{% endif %}>
     <legend>{{ question }}{% if not required %} <span class="muted">(optional)</span>{% endif %}</legend>
     {% if hint %}<p class="hint" id="h-{{ key }}">{{ hint }}</p>{% endif %}
     {% if err %}<p class="field-error">{{ err }}</p>{% endif %}

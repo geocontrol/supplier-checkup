@@ -570,8 +570,8 @@ def wf_dashboard() -> Wireframe:
 
 def wf_plan_upload() -> Wireframe:
     d = Wireframe("wf-plan-upload", 664, "Wireframe: Plan Check, uploading your documents",
-                  "The Plan Check page. A heading 'Check your plans', one sentence and a prominent 'Choose your "
-                  "documents' button. Below, a card '1. About your charity' summarising the charity's answers "
+                  "The Plan Check page. A heading 'Check your plans', one sentence and a 'How this works' link. "
+                  "Below, numbered steps: a card '1. About your charity' summarising the charity's answers "
                   "about itself, with a 'Change these answers' link. Then a form: a yellow box asking you to take "
                   "out names first, a file picker for up to 5 files, an optional box to paste text, a consent tick "
                   "box saying the documents and answers go to Claude to be analysed and are not stored, and a "
@@ -580,9 +580,8 @@ def wf_plan_upload() -> Wireframe:
                   "firm-footing / c / 1 / plan-check")
     d.head("Riverside Community Food Bank › Plan Check", "Check your plans")
     d.lines(40, 152, [380])
-    d.btn(40, 172, 200, "Choose your documents")
-    d.t(256, 189, "How this works", "wf-link")
-    d.callout(380, 189, "The page opens with one clear step: choose the documents you already have.")
+    d.t(40, 189, "How this works", "wf-link")
+    d.callout(200, 189, "No buttons above the steps: the numbered steps below are the way through.")
     d.rect(40, 226, 780, 52, "wf-card", rx=10)
     d.t(60, 250, "1. About your charity", "wf-h2")
     d.t(60, 268, "CIO · £100k to £1m · 12 staff, 80 volunteers · health details · own phones", "wf-s")

@@ -13,9 +13,9 @@
   },
   "wf-plan-upload": {
     "title": "Wireframe: Plan Check, uploading your documents",
-    "desc": "The Plan Check page. A heading 'Check your plans', one sentence and a prominent 'Choose your documents' button. Below, a card '1. About your charity' summarising the charity's answers about itself, with a 'Change these answers' link. Then a form: a yellow box asking you to take out names first, a file picker for up to 5 files, an optional box to paste text, a consent tick box saying the documents and answers go to Claude to be analysed and are not stored, and a 'Check my plans' button, with 'Use the sample documents' for the demo food bank. A planned alternative is ten short questions for charities without documents.",
+    "desc": "The Plan Check page. A heading 'Check your plans', one sentence and a 'How this works' link. Below, numbered steps: a card '1. About your charity' summarising the charity's answers about itself, with a 'Change these answers' link. Then a form: a yellow box asking you to take out names first, a file picker for up to 5 files, an optional box to paste text, a consent tick box saying the documents and answers go to Claude to be analysed and are not stored, and a 'Check my plans' button, with 'Use the sample documents' for the demo food bank. A planned alternative is ten short questions for charities without documents.",
     "callouts": [
-      "The page opens with one clear step: choose the documents you already have.",
+      "No buttons above the steps: the numbered steps below are the way through.",
       "Your answers about your charity, given once. They make the advice fit a charity your size.",
       "A reminder to take out people's names first. Roles are fine.",
       "Up to 5 files: PDF, Word, plain text or Markdown. Or paste some text instead.",
