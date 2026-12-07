@@ -7,7 +7,7 @@
   <h1>Check your plans</h1>
   <p class="lead">Upload a plan or policy you already have, and get plain-English advice on the IT help you need.</p>
   {% if profile_rows %}
-  <div class="next"><a class="btn big" href="#documents">Choose your documents</a>{% if samples %}<a class="btn secondary" href="#use-samples">Try the sample documents</a>{% endif %}{{ how_link('plan-check') }}</div>
+  <div class="next">{{ how_link('plan-check') }}</div>
   {% else %}
   <div class="next">{{ how_link('profile') }}</div>
   {% endif %}
