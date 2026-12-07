@@ -123,7 +123,7 @@ label { display: block; margin: 10px 0; font-size: .95rem; font-weight: 700; }
 input, select, textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1.5px solid var(--field); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 400; }
 label.inline { display: flex; gap: .5rem; align-items: flex-start; margin: 6px 0; font-weight: normal; }
 label.inline input[type=checkbox] { width: auto; margin-top: .35rem; flex: none; }
-label.inline select { display: inline-block; width: auto; max-width: 100%; }
+label.inline select { display: inline-block; width: auto; max-width: 100%; margin-top: 0; }
 .filters-row { display: flex; gap: .5rem 1rem; align-items: end; flex-wrap: wrap; margin: 1rem 0; }
 .filters-row label { flex: 1 1 180px; margin: 0; }
 .consent { padding: 10px 12px; border: 1.5px solid var(--field); border-radius: 8px; }
@@ -297,3 +297,6 @@ dl.profile dd { margin: 0; }
 @media (max-width: 560px) { dl.profile { grid-template-columns: 1fr; } dl.profile dd { margin-bottom: 6px; } }
 .card + .card { margin-top: 16px; }
 section.card > .row-between:first-child { margin-top: 0; }
+/* A label with a select beside it wraps on narrow screens instead of pushing the select out of its card */
+label.inline:has(> select) { flex-wrap: wrap; align-items: center; min-width: 0; max-width: 100%; }
+label.inline > select { flex: 1 1 14rem; min-width: 0; }
