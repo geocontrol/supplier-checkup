@@ -78,7 +78,7 @@ MIT, see `LICENSE`. That covers the code and our own content, including the ques
 **Open data** published through the open trust layer (supplier profiles, answers, the question bank, Trust Centres) is licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) by each publisher, who agrees to this before publishing. The MIT licence covers the code.
 
 ## Status against the service rules
-Rules: `../CLAUDE.md` (hack-day workspace). Status at 14:47, 4 Dec 2026:
+Rules: `../CLAUDE.md` (hack-day workspace). Status reviewed 8 Dec 2026. The table last changed on 6 Dec 2026, when the organisation profile was added:
 
 | Rule | Status | Gap |
 |---|---|---|
