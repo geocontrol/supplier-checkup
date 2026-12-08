@@ -82,3 +82,16 @@ They're questions for suppliers, not jobs for the charity. The NCSC expects smal
 
 **Not included, deliberately:** recording *how* an answer is known (a supplier's word, or something checked). That changes the answer model and needs its own issue.
 
+## 8 Dec 2026: how Plan Check set-ups are compared
+
+**Decision.** `tools/compare_plancheck.py` scores Plan Check reports against a written list of what the Riverside samples contain (`samples/riverside/expected-findings.json`): 9 gaps, 5 claims the documents don't support, and the resources that fit. The paid run (#8) and any later change of model or prompt are judged on these numbers.
+
+| Choice | Why |
+|---|---|
+| **The expected findings come from the documents alone,** each citing the sample that shows it | The example report was a starting list, not the answer key. It folds "client records kept indefinitely" into the policy gap, so it scores 8 of 9, which is fair |
+| **False findings are real contradictions in the samples:** two-step sign-in is on, payments have two approvers, volunteers sign confidentiality agreements, backups exist, reserves meet the target | A report that invents a gap the documents disprove should lose marks, not just fail to gain them |
+| **Matching is by phrase sets, case-insensitive, and one-to-one:** each report gap counts towards at most one expected gap | Deterministic and free, with no second model to judge. One-to-one stops a single broad gap scoring several findings. The phrase lists are approximate, so read the unmatched gaps by hand after a live run before trusting a difference |
+| **"Docs only" sends a one-line "no profile was given" block, not an empty one** | The issue asked for an empty profile text, but the API rejects empty text blocks, so a live run would fail. The block sits where the profile goes, and the prompt is otherwise unchanged |
+| **`analyse()` is reused unchanged; tokens are read by wrapping the client** | The comparison measures the code that runs in production, not a copy of it |
+| **No real client without `--live`,** and the number of calls is printed before a live run | The comparison costs money only when someone has decided it should (#8) |
+
