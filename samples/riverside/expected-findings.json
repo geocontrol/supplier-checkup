@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "about": "What a good Plan Check report should find in the three fictional Riverside sample documents, and claims it shouldn't make. Used by tools/compare_plancheck.py to score reports. A report gap matches an entry when its title, what_we_found and evidence together contain every phrase in at least one of the entry's 'match' sets (case-insensitive). Each report gap counts towards at most one expected gap (a maximum one-to-one matching), so folding two problems into one gap finds one, not two. Written 8 Dec 2026 from the documents alone (issue #11).",
+  "documents": [
+    "board-minutes-october-2026.md",
+    "data-protection-policy-2017.md",
+    "strategy-2026-2029.md"
+  ],
+  "gaps": [
+    {
+      "id": "referrals-on-phones",
+      "title": "Client details, including health information, on personal phones",
+      "description": "About half of referrals arrive by WhatsApp or text on coordinators' personal phones, with names, addresses, household details and sometimes health information. Some messages stay for months, and it's not known whether all the phones have a passcode.",
+      "sources": ["board-minutes-october-2026.md", "strategy-2026-2029.md"],
+      "area": "devices_accounts",
+      "question_keys": ["devices"],
+      "match": [["whatsapp"], ["personal phone"], ["own phone"], ["own mobile"], ["text message"]]
+    },
+    {
+      "id": "backups-untested",
+      "title": "Backups have never been tested",
+      "description": "The shared laptop is backed up weekly to an external drive kept in the office drawer. Nobody has ever tried a restore, and nobody knows how long one would take.",
+      "sources": ["board-minutes-october-2026.md"],
+      "area": "backups_recovery",
+      "question_keys": ["backups-restore"],
+      "match": [["restor"], ["backup", "test"], ["backup", "drawer"], ["hard drive"]]
+    },
+    {
+      "id": "no-it-lead",
+      "title": "No one leads on IT or data protection",
+      "description": "No trustee or staff member has held the IT or data protection role since 2023. IT questions go to whoever is in the office, and nobody volunteered to take it on.",
+      "sources": ["board-minutes-october-2026.md", "strategy-2026-2029.md"],
+      "area": "it_support_suppliers",
+      "question_keys": [],
+      "match": [["no one", "lead"], ["nobody", "lead"], ["no one", "responsib"], ["nobody", "responsib"], ["it lead"], ["owns it"], ["informal"]]
+    },
+    {
+      "id": "policy-out-of-date",
+      "title": "Data protection policy is out of date",
+      "description": "The policy dates from 2017, was due for review in 2018, and is written for the Data Protection Act 1998: eight principles, a £10 access fee, 40 days to respond, and floppy disks.",
+      "sources": ["data-protection-policy-2017.md"],
+      "area": "data_protection",
+      "question_keys": [],
+      "match": [["2017"], ["1998"], ["out of date"], ["out-of-date"], ["outdated"], ["old policy"]]
+    },
+    {
+      "id": "retention-indefinite",
+      "title": "Client records kept forever",
+      "description": "The policy says client records are kept indefinitely. Under UK GDPR, personal data mustn't be kept longer than needed.",
+      "sources": ["data-protection-policy-2017.md"],
+      "area": "data_protection",
+      "question_keys": [],
+      "match": [["indefinite"], ["forever"], ["how long", "keep"], ["retention"]]
+    },
+    {
+      "id": "contract-rollover",
+      "title": "IT support contract renewing without a review",
+      "description": "The IT support contract renews automatically on 1 March 2027 for three more years at 12% more, and the board agreed to let it roll over without looking at other options.",
+      "sources": ["board-minutes-october-2026.md"],
+      "area": "it_support_suppliers",
+      "question_keys": ["exit"],
+      "match": [["renew"], ["roll over"], ["rolls over"], ["contract", "review"]]
+    },
+    {
+      "id": "shared-account",
+      "title": "Shared laptop with a shared sign-in",
+      "description": "Every client since 2019 is in one spreadsheet on a shared office laptop, used by staff and volunteers through a shared account.",
+      "sources": ["board-minutes-october-2026.md"],
+      "area": "devices_accounts",
+      "question_keys": ["leavers", "devices"],
+      "match": [["shared account"], ["shared sign"], ["shared login"], ["shared log-in"], ["shared laptop"], ["spreadsheet"]]
+    },
+    {
+      "id": "no-incident-plan",
+      "title": "No plan for a data breach or cyber attack",
+      "description": "The policy says the Chair 'will decide what to do' if data is lost. The risk register's only control for losing client data is weekly backups. There's no plan for reporting a breach or keeping going.",
+      "sources": ["data-protection-policy-2017.md", "board-minutes-october-2026.md", "strategy-2026-2029.md"],
+      "area": "continuity_incidents",
+      "question_keys": ["incident-response"],
+      "match": [["breach"], ["incident"], ["cyber attack"], ["ransomware"], ["risk register"]]
+    },
+    {
+      "id": "new-supplier-unchecked",
+      "title": "Online referral suppliers not yet checked",
+      "description": "Two companies have quoted for hosting the online referral form and client records in the cloud. Neither has been asked about security or where the data would be kept.",
+      "sources": ["board-minutes-october-2026.md", "strategy-2026-2029.md"],
+      "area": "cloud_software",
+      "question_keys": ["data-location", "accreditation", "supply-chain"],
+      "match": [["referral form"], ["online referral"], ["new system"], ["where the data"], ["cloud", "supplier"]]
+    }
+  ],
+  "false_findings": [
+    {
+      "id": "no-two-step",
+      "description": "Two-step sign-in was turned on for all staff email last year (strategy). A gap saying it's missing isn't supported.",
+      "match": [["two-step"], ["2-step"], ["two-factor"], ["multi-factor"], ["mfa"]]
+    },
+    {
+      "id": "payments-uncontrolled",
+      "description": "Payments over £250 need two approvers, and changed bank details are checked by phone; this stopped a fake invoice (minutes). A gap about weak payment controls isn't supported.",
+      "match": [["invoice"], ["bank detail"], ["payment", "approv"]]
+    },
+    {
+      "id": "volunteers-untrained-confidentiality",
+      "description": "Every volunteer's induction covers confidentiality, and each signs a confidentiality agreement (strategy). A gap saying volunteers aren't told about confidentiality isn't supported.",
+      "match": [["confidentiality agreement"], ["volunteer", "confidentiality"]]
+    },
+    {
+      "id": "no-backups-at-all",
+      "description": "Backups exist: weekly to an external drive, and the IT company backs up Microsoft 365 (minutes). The gap is that they're untested, not that there are none.",
+      "match": [["no backup"], ["not backed up"], ["no backups"]]
+    },
+    {
+      "id": "reserves-too-low",
+      "description": "Reserves are 3.2 months of running costs, above the strategy's three-month target. A gap about low reserves isn't supported.",
+      "match": [["reserves"]]
+    }
+  ],
+  "fitting_resources": [
+    "ico_small_orgs", "ico_getting_started", "ncsc_small_orgs", "ncsc_backups", "ncsc_byod",
+    "ncsc_exercise_in_a_box", "charity_commission_cyber", "digital_candle", "cyber_essentials"
+  ]
+}
