@@ -16,7 +16,7 @@
 | # | Where | What it protects | Algorithms | Who controls it | Must stay secret for | Can we change it? | Status |
 |---|---|---|---|---|---|---|---|
 | 1 | **Browser to Firm Footing** | Everything a charity or supplier sees and sends | None today: the demo serves plain HTTP on `localhost` | Us, and the host once deployed | As long as the data in rows 2–5 | Yes. TLS will be terminated by whoever hosts it | ✓ none (local demo only) · ◌ TLS and HSTS when hosted |
-| 2 | **Firm Footing to Anthropic's Claude API** (Plan Check) | The charity's documents and profile going out, the report coming back | TLS, negotiated by Python's `ssl` module (OpenSSL 3.5.9 on the dev machine, Python 3.14), through the SDK's HTTP client (`httpx2`/`httpcore2`), trusting the operating system's certificate store (`truststore`) | Shared: our OpenSSL version picks what we offer; Anthropic's servers pick what's used | **Years.** Strategy, minutes and policies; possibly safeguarding or health details despite the request to remove names | Our side: keep Python and OpenSSL current. Their side: **?** | ✓ |
+| 2 | **Firm Footing to Anthropic's Claude API** (Plan Check) | The charity's documents and profile going out, the report coming back | TLS, negotiated by Python's `ssl` module (OpenSSL 3.5.9 on the dev machine, Python 3.14), through the SDK's HTTP client (`httpx2`/`httpcore2`), trusting the operating system's certificate store (`truststore`) | Shared: our OpenSSL version picks what we offer; Anthropic's servers pick what's used. **Observed 8 Dec 2026** with `openssl s_client -brief` from the dev machine: TLS 1.3, `TLS_AES_256_GCM_SHA384`, key exchange **`X25519MLKEM768`** (hybrid post-quantum), server signature `ecdsa_secp256r1_sha256` (classical) | **Years.** Strategy, minutes and policies; possibly safeguarding or health details despite the request to remove names | Our side: keep Python and OpenSSL current. Their side: **?** | ✓ |
 | 3 | **Anthropic credentials** | Access to the paid API in our name | An API key or an `ant auth login` profile, sent as a bearer credential inside row 2's TLS | Us (kept outside the repo), Anthropic (issues them) | Until rotated | Yes: rotate or revoke at any time | ✓ never in the repo or logs |
 | 4 | **The database** (`data/checkup.db`, SQLite) | Reports, profiles, answers, evidence records, the audit log | None from the application. Whatever the host disk provides | Us, and the host | Reports: 12 months. Others: see `docs/retention.md` | Yes (host disk encryption, or an encrypted store later) | ✓ none · ◌ decide when hosted |
 | 5 | **Evidence files** (`data/uploads/`) | Certificates and test reports suppliers upload | None from the application. Names are `uuid4()` (random, from the OS), and files are fetched by evidence id, not by stored name | Us, and the host | As long as the evidence row | Yes, as row 4 | ✓ none · ◌ as row 4 |
@@ -51,12 +51,17 @@ Firm Footing asks charities to put these questions to their suppliers, so it sho
 - **Prefer library defaults that track current advice**, and keep Python, OpenSSL and the dependencies current. Row 2's post-quantum readiness on our side is mostly a version number.
 - **Re-check this file** when a dependency that handles cryptography changes, when the service is first hosted, and when accounts are built. Update the "Checked" date at the top.
 
-## To check
+## How row 2 was checked, and what's left
 
-These come from general knowledge, not yet from the primary source:
-- whether the OpenSSL 3.5 line offers hybrid post-quantum key exchange in TLS by default, and whether Python's `ssl` module exposes it
-- whether Anthropic's API endpoints accept it
+On 8 Dec 2026, from the dev machine (OpenSSL 3.5.9):
 
-Settle both before claiming anything about row 2's post-quantum status.
+    openssl s_client -brief -connect api.anthropic.com:443 -servername api.anthropic.com </dev/null
+
+The command reported `Negotiated TLS1.3 group: X25519MLKEM768`. So Anthropic's endpoint accepts hybrid post-quantum key exchange, and OpenSSL 3.5.9 offers it by default. That is the protection that matters against "harvest now, decrypt later" for documents in transit. For comparison, the same check against github.com negotiated classical `X25519`.
+
+**Still to check:**
+- Whether the Python SDK's own connection negotiates the same group. It uses the same OpenSSL library through Python's `ssl` module, but Python or the HTTP client could set their own list of groups. Check from Python before claiming it for Plan Check itself.
+- The server's signature is still classical (ECDSA P-256). That's the same for nearly every site today, and it's a question for Anthropic's PQC roadmap, not something we can change.
+- Repeat the check whenever Python, OpenSSL or the SDK is upgraded. A capture is evidence for that day and that machine only.
 
 Background and the reasons for this file: the design note *Knowing where the cryptography is* (v0.1, 8 Dec 2026) in the service baseline.
