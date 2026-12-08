@@ -53,3 +53,32 @@ Design: `baseline-design/ai-analysis.md` (section 4.1), kept outside this repo. 
 | **Our own script, about 240 lines, not pqc-aware** | pqc-aware (reviewed in the baseline design note) reads saved `openssl` output, so it can't see the SDK's context, and it is days old. Its evidence model still shapes how results are recorded: this one is *observed*, for one date and machine |
 | **Re-run on upgrades and when first hosted** | The host's OpenSSL decides what we offer. A result is evidence for that day and that machine only |
 
+## 8 Dec 2026: post-quantum readiness questions for suppliers
+
+**Decision.** Three questions join the baseline bank under a new topic, **Encryption**:
+- `crypto-where`: where encryption protects our data, and could it be changed
+- `crypto-pqc-plan`: the plan and date for post-quantum encryption
+- `crypto-keys`: who looks after certificates and keys, and how quickly they could be replaced
+
+They're questions for suppliers, not jobs for the charity. The NCSC expects small organisations to get post-quantum cryptography mainly through their suppliers' updates.
+
+| Choice | Why |
+|---|---|
+| **Ask suppliers rather than charities** | NCSC timelines guidance: for SMEs, migration "should happen seamlessly, as services are updated by their vendors", and managed service providers should be "carrying out these assessment activities" |
+| **Use the NCSC dates as they stand:** plan by 2028, highest-priority systems by 2031, finish by 2035 | NCSC timelines guidance. The 2 Dec 2026 NCSC news item restates 2031 as "1st January 2031". The bank says "by 2031" |
+| **Explain "post-quantum" once, in the plan question's "why"** | The audience has no technical background. The other two questions avoid the term in their "why" text |
+| **Certificates and keys get their own question** | NCSC timelines guidance: a system "will not provide quantum-secure authentication until migration of your PKI is complete". The NCSC blog of 3 Dec 2026 defines cryptographic agility as the ability to adopt new algorithms and stop using weaker ones "without disrupting operations" |
+| **"Web browsers already do" in the good answer** | NCSC timelines guidance notes browsers already use a hybrid of traditional and ML-KEM key exchange. Our own check (`docs/crypto.md`, row 2) saw the same on Plan Check's connection |
+| **NCSC areas: "Protecting data" for encryption and keys, "Contract and certifications" for the plan** | The NCSC supplier assurance questions (2020) predate post-quantum and ask nothing about it. Their nearest headings are "Protecting data", which asks about encryption on devices and in transit, and "Other contractual considerations", which is where a dated commitment belongs. No new area was invented |
+| **No talk of "harvest now, decrypt later" or of threats** | The NCSC's statement of 1 Dec 2026 says recent research "does not represent a threat" to deployed ML-KEM or ML-DSA, and that its advice "remains unchanged". The tone stays practical: ask, don't alarm |
+
+**Sources, read 8 Dec 2026:**
+- [Timelines for migration to post-quantum cryptography](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines) (published 20 March 2025)
+- [Next steps in preparing for post-quantum cryptography](https://www.ncsc.gov.uk/whitepaper/next-steps-preparing-for-post-quantum-cryptography) (updated August 2024)
+- [Supplier assurance questions](https://www.ncsc.gov.uk/guidance/supplier-assurance-questions) (2020)
+- [NCSC statement on recent post-quantum cryptography research](https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research) (1 Dec 2026)
+- [NCSC advises urgent action on migration to post-quantum cryptography](https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography) (2 Dec 2026)
+- [Cryptographic agility: part of your PQC migration](https://www.ncsc.gov.uk/blogs/cryptographic-agility-part-of-your-pqc-migration) (3 Dec 2026)
+
+**Not included, deliberately:** recording *how* an answer is known (a supplier's word, or something checked). That changes the answer model and needs its own issue.
+

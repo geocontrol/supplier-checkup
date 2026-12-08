@@ -148,5 +148,35 @@ BASELINE_QUESTIONS = [
         "good": "Encryption (such as BitLocker or FileVault) is switched on and checked on every device they manage. Lost devices can be wiped remotely. Old disks are wiped or destroyed, with a certificate to prove it.",
         "red": "Only some devices are encrypted. No remote wipe. Old laptops are passed on or recycled with no record of wiping.",
     },
+    # Post-quantum readiness (8 Dec 2026). Claims checked against the NCSC's PQC migration
+    # timelines, "Next steps in preparing for post-quantum cryptography" and the 3 Dec 2026 blog on
+    # cryptographic agility; sources in docs/decisions.md. Small organisations mostly get PQC through
+    # their suppliers, so these are questions to ask, not jobs for the charity.
+    {
+        "key": "crypto-where",
+        "ncsc": "Protecting data",
+        "topic": "Encryption",
+        "text": "Do you know where encryption protects our data in the services you run for us, and could you change it if you had to?",
+        "why": "Encryption keeps your data private online and in storage. The NCSC asks organisations to find out where they use it, so it can be updated as advice changes. For a small charity, most of it sits with your suppliers.",
+        "good": "They can name the services that hold or carry your data, such as email, shared files, your client records and your website, and say how each one is protected. They keep a record of this, or are building one. They can move to newer methods through normal updates, without disrupting your work.",
+        "red": "\"Everything is encrypted\" with no detail. \"It's all handled by Microsoft\" with nothing about which services or settings. No record of where encryption is used. Changing it would mean replacing whole systems.",
+    },
+    {
+        "key": "crypto-pqc-plan",
+        "ncsc": "Contract and certifications",
+        "topic": "Encryption",
+        "text": "What is your plan for post-quantum encryption, and when will the services you run for us move to it?",
+        "why": "Post-quantum encryption is designed to stay secure against future quantum computers. The NCSC asks organisations to plan the move by 2028, protect their most important systems by 2031 and finish by 2035. Small organisations should get it through their suppliers' updates.",
+        "good": "A plan with dates that fit the NCSC's timeline. They know what the big providers they rely on have said, and which connections already use post-quantum methods: web browsers already do. Changes will arrive as normal updates, with nothing for you to do except check they've happened.",
+        "red": "No plan, or \"it isn't an issue yet\". No dates. They don't know what the providers they rely on are doing. A plan that depends on you buying a replacement system without saying when.",
+    },
+    {
+        "key": "crypto-keys",
+        "ncsc": "Protecting data",
+        "topic": "Encryption",
+        "text": "Who looks after the certificates and keys that protect our services, and how quickly could they be replaced?",
+        "why": "Certificates and keys prove that a website or service is genuine. The NCSC says services can't do that in a quantum-safe way until their certificates are replaced, so being able to swap them quickly matters.",
+        "good": "A named person or team looks after them. There is a list of every certificate and its renewal date, renewals happen automatically, and nothing has expired by surprise. A certificate or key can be replaced in hours or days, not months.",
+        "red": "Nobody owns this. A certificate has expired before and taken a website or email offline. Keys are sent by email or kept in a spreadsheet. Replacing one would need a project.",
+    },
 ]
-
