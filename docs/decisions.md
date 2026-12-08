@@ -40,3 +40,16 @@ Design: `baseline-design/ai-analysis.md` (section 4.1), kept outside this repo. 
 | **Each report keeps a copy of the answers it used,** and shows them under "Based on what you told us" | A later edit mustn't change what an old report appears to be based on |
 | **Every profile change is audited, with only the changed answers** in before and after | Service rule 2.1, without repeating unchanged answers in every entry |
 | Hollybrook is seeded without a profile, Riverside with one | The demo shows both the first-time path and the normal one |
+
+## 8 Dec 2026: checking Plan Check's connection for post-quantum key exchange
+
+**Decision.** Plan Check's connection to Anthropic is checked with our own script, `tools/tls_check.py`, rather than inferred from the `openssl` command-line tool or checked with a third-party scanner. On 8 Dec 2026 it negotiated the hybrid post-quantum group `X25519MLKEM768` (recorded in `docs/crypto.md`, row 2).
+
+| Choice | Why |
+|---|---|
+| **Use the SDK's own SSL context** (`httpx2.create_ssl_context()`) | The command-line tool uses the same OpenSSL library, but Python or the HTTP client could change the list of groups. Only the real context proves what Plan Check gets |
+| **Read the group from the ClientHello and ServerHello over `ssl.MemoryBIO`** | Python 3.14 can't report the negotiated group. In TLS 1.3 both messages are sent before encryption starts, so the standard library can read them. Python 3.15's own answer is compared when available |
+| **One handshake, no HTTP request, no credentials** | The check costs nothing, can't spend API budget, and a test proves the script never touches credentials |
+| **Our own script, about 240 lines, not pqc-aware** | pqc-aware (reviewed in the baseline design note) reads saved `openssl` output, so it can't see the SDK's context, and it is days old. Its evidence model still shapes how results are recorded: this one is *observed*, for one date and machine |
+| **Re-run on upgrades and when first hosted** | The host's OpenSSL decides what we offer. A result is evidence for that day and that machine only |
+
