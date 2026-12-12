@@ -109,3 +109,19 @@ They're questions for suppliers, not jobs for the charity. The NCSC expects smal
 | **Downloads send `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`** | A browser never shows an uploaded file as a page or guesses another type for it. Files stored before this change download as plain bytes if their type isn't known |
 
 **Still to do:** the malware scan before anyone can download. It needs a hosting decision, so it is a separate issue once hosting is chosen.
+
+## 12 Dec 2026: running the clean-up sweeps daily
+
+**Decision.** The plan check sweep and the orphan file sweep run once on start-up, as before, and then once a day while the app runs. A small scheduler inside the app (`checkup/scheduler.py`) does it, started and stopped with the app. Each job has a name and a cadence, so the monthly audit prune (#22) can join it.
+
+| Choice | Why |
+|---|---|
+| **A scheduler inside the app, not cron or a hosted scheduler** | The service is one process on a laptop, with no hosting yet. An in-process job needs nothing set up outside the repo and stops when the app stops. Revisit when it is hosted: with more than one worker each would run the sweeps, which is safe (they can run twice) but wasteful |
+| **An asyncio task and about 100 lines of our own, no new dependency** | APScheduler and similar do far more than two daily jobs need. The sweeps run in a thread so they never hold up a page |
+| **Every sweep takes "now"** | Tests move a clock by hand instead of sleeping or waiting a day |
+| **Last-run times are held in memory; the clock starts at start-up** | The start-up run counts as that day's run, so nothing runs twice in a row. A restart starts the clock again, which is fine for daily jobs that also run on start-up |
+| **An audit entry, with a count, only when a sweep deletes something** | Matches the existing plan check sweep and its test. A daily "nothing to do" entry would fill the log without telling anyone anything. The orphan sweep now audits too (count only, never file names), where before it only printed |
+| **Off switch: `SWEEPS_ENABLED=false`** | Keeps only the start-up run. The tests set it, so the background loop runs only in the tests that switch it on |
+| **No new delete rules for evidence or answers** | Narrowed in triage: expired evidence is to be archived (R1.5, not designed), and answers go when an account closes (no accounts yet). There is nothing to delete on a timer yet |
+
+**Still to confirm when hosted:** one scheduler per deployment (or a lock), and whether a monthly job should remember its last run across restarts by reading its own latest audit entry.

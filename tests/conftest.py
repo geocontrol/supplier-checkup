@@ -1,4 +1,5 @@
 """Run every test against a throwaway database and file store, never data/."""
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -7,6 +8,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from checkup import db  # noqa: E402
+
+os.environ["SWEEPS_ENABLED"] = "false"  # no background loop unless a test turns it on
 
 _tmp = Path(tempfile.mkdtemp(prefix="checkup-test-"))
 db.DATA_DIR = _tmp
