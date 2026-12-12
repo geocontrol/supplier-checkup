@@ -32,14 +32,15 @@ Rule numbers (R1.3, R2.1 …) point to the service rules in `../CLAUDE.md`. Flow
 - [ ] **Pilot** Login alerts by email for new devices, with a "This wasn't me" link. Can be off in demos with `LOGIN_ALERTS_ENABLED=false`, but the device registry is built (R2.2)
 - [ ] **Pilot** Activity history: each user sees their own sign-ins and active sessions and can sign them out (R2.4)
 - [ ] **Pilot** Rate limiting and lockout on sign-in and invite links
-- [ ] **Next** An admin view of the audit log for each organisation, with filters (a demo version for everything is at `/audit`)
+- [ ] **Next** An admin view of the audit log for each organisation, with filters (a demo version for everything, filtered by who and by record, is at `/audit`)
 
 ## 3. Data retention and privacy (service rules 1.x)
 - [x] **Pilot** Write `docs/retention.md`: one row per table and file store (R1)
 - [x] **Pilot** "Reset demo data" also clears `data/uploads/`, and replacing evidence deletes the old file (R1.3, a known gap)
 - [ ] **Pilot** Daily hard-delete job: unaccepted invites 30 days after expiry, private verdicts 30 days after a charity disconnects, closed accounts (R1.1)
 - [ ] **Pilot** Orphan-file sweep (24 hours) and temp-file sweep (hourly) (R1.3)
-- [ ] **Pilot** Mask contact emails by default (`j***@larkspur-it.example`). Data export and erasure for any person (R1.4)
+- [x] **Pilot** Mask contact emails by default (`j***@larkspur-it.example`) on pages and in the audit log. Showing one in full is a deliberate button, recorded as `unmask` (R1.4)
+- [ ] **Pilot** Data export and erasure for any person (R1.4)
 - [ ] **Pilot** Privacy notice, terms, and a data protection impact assessment
 - [ ] **Next** Archive expired evidence: read-only, kept for history, with its own expiry date (R1.5)
 - [ ] **Next** Log pruning: 30 days for app logs, 12 months for audit logs (R1.2)
@@ -63,8 +64,8 @@ Rule numbers (R1.3, R2.1 …) point to the service rules in `../CLAUDE.md`. Flow
 
 ## 6. For charities and trustees
 - [ ] **Next** **Self check-up**: the charity answers the "your charity" cyber questions about itself (training, payment checks, backups, leavers), using the same question model with no invite. The questions are already on the Trustee Guide's `/cyber` page
-- [x] **Next** A **board report**: one page per supplier for trustees' papers (evidence status, concerns, actions), exported as a PDF. It includes the self check-up, so the board sees all three layers once a year
-- [ ] **Next** An overview of all suppliers: what needs attention, and the charity's own action list from its "concern" verdicts
+- [x] **Next** A **board report**: one page per supplier for trustees' papers (evidence status, concerns, actions), exported as a PDF. *Still to do:* add the self check-up, so the board sees all three layers once a year
+- [x] **Next** An overview of all suppliers: what needs attention (the dashboard), and the charity's own action list from its "concern" verdicts (in the board report)
 - [ ] **Next** Annual supplier review reminders, plus contract and renewal dates
 - [ ] **Next** An exit checklist: who owns the domain, the admin accounts and the data if you change supplier
 - [ ] **Next** Two-way links with the **Trustee Guide** (duties 4 and 5 already link here)
