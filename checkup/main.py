@@ -723,6 +723,11 @@ def plan_check_ask(request: Request, cid: int, pid: int, index: int = Form(...))
 
 @app.get("/s/{sid}")
 def supplier_home(request: Request, sid: int):
+    return supplier_inbox(request, sid)
+
+
+def supplier_inbox(request: Request, sid: int, evidence_error: str | None = None, status_code: int = 200):
+    """The supplier inbox. evidence_error sends the supplier back to the evidence form with a message."""
     with db.connect() as conn:
         supplier = one(conn, "SELECT * FROM suppliers WHERE id = ?", sid)
         pending = conn.execute(
@@ -765,7 +770,7 @@ def supplier_home(request: Request, sid: int):
         ).fetchall()
     inbox = list(inbox.values())
     return render(
-        request, "supplier.html",
+        request, "supplier.html", status_code=status_code, evidence_error=evidence_error,
         supplier=supplier, inbox=inbox, answered=answered,
         charities=charities, evidence=ev, kinds=EVIDENCE_KINDS, pool=pool,
         welcome=request.query_params.get("welcome") == "1", licence=LICENCE,
@@ -848,6 +853,22 @@ def answer(request: Request, sid: int, question_id: int = Form(...), body: str =
     return back(f"/s/{sid}")
 
 
+# Evidence files: PDF, PNG and JPEG only, recognised by their first bytes (docs/decisions.md, 12 Dec 2026)
+EVIDENCE_TYPES = {"pdf": "application/pdf", "png": "image/png", "jpg": "image/jpeg"}
+EVIDENCE_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg"}
+
+
+def evidence_type(data: bytes) -> str | None:
+    """The file's real type from its first bytes: 'pdf', 'png' or 'jpg', or None for anything else."""
+    if data.lstrip()[:5] == b"%PDF-":
+        return "pdf"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "jpg"
+    return None
+
+
 @app.post("/s/{sid}/evidence")
 async def upload_evidence(
     request: Request,
@@ -865,10 +886,18 @@ async def upload_evidence(
     filename = stored = None
     if file is not None and file.filename:
         data = await file.read(MAX_UPLOAD + 1)
+        name = re.sub(r"[^A-Za-z0-9._-]", "_", Path(file.filename).name)[:100]
         if len(data) > MAX_UPLOAD:
-            raise HTTPException(413, "File too large (10 MB max)")
-        filename = re.sub(r"[^A-Za-z0-9._-]", "_", Path(file.filename).name)[:100]
-        stored = f"{uuid.uuid4().hex}_{filename}"
+            return supplier_inbox(request, sid, status_code=413, evidence_error=(
+                f"“{name}” is too big. The limit is {MAX_UPLOAD // 2**20} MB for each file."))
+        ext = evidence_type(data)
+        if not ext:
+            return supplier_inbox(request, sid, status_code=400, evidence_error=(
+                f"“{name}” isn't a type we accept. Please upload a PDF, or a picture saved as PNG or JPEG."))
+        # the extension follows what the file is, not what it was called
+        stem = Path(name).stem if Path(name).suffix.lower() in EVIDENCE_EXTENSIONS else name
+        filename = f"{stem[:95] or 'evidence'}.{ext}"
+        stored = f"{uuid.uuid4().hex}.{ext}"
         (db.UPLOAD_DIR / stored).write_bytes(data)
     row = {"kind": kind, "title": title.strip() or KIND_LABELS[kind], "ref": ref.strip() or None,
            "issued": issued or None, "expires": expires or None, "filename": filename}
@@ -939,7 +968,10 @@ def evidence_file(eid: int):
         row = one(conn, "SELECT filename, stored_name FROM evidence WHERE id = ?", eid)
     if not row["stored_name"]:
         raise HTTPException(404)
-    return FileResponse(db.UPLOAD_DIR / row["stored_name"], filename=row["filename"])
+    # always a download, never shown in the browser, and never sniffed into another type
+    media = EVIDENCE_TYPES.get(Path(row["stored_name"]).suffix.lstrip("."), "application/octet-stream")
+    return FileResponse(db.UPLOAD_DIR / row["stored_name"], filename=row["filename"], media_type=media,
+                        content_disposition_type="attachment", headers={"X-Content-Type-Options": "nosniff"})
 
 
 # ---------- open trust layer (docs/open-trust.md) ----------

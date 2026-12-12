@@ -68,7 +68,7 @@ def test_board_report_is_audited_as_an_export(client, q):
 
 def test_replace_and_remove_delete_files(client, q):
     up = lambda **extra: client.post("/s/1/evidence", data={"kind": "cyber_essentials", **extra},
-                                     files={"file": ("ce.pdf", b"fake", "application/pdf")})
+                                     files={"file": ("ce.pdf", b"%PDF-1.7\nfake", "application/pdf")})
     up()
     first = q("SELECT MAX(id) FROM evidence")[0][0]
     up(replaces=str(first))

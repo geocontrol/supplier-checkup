@@ -55,11 +55,12 @@
 </table>
 <form class="card" id="add-evidence" method="post" action="/s/{{ supplier.id }}/evidence" enctype="multipart/form-data">
   <h3>Add or renew evidence</h3>
+  {% if evidence_error %}<div class="callout error" role="alert"><strong>Something needs fixing.</strong> {{ evidence_error }}</div>{% endif %}
   <div class="grid2">
     <label>Type <select name="kind">{% for k, l in kinds %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></label>
     <label>Title <input name="title" placeholder="e.g. Cyber Essentials Plus 2026"></label>
     <label>Certificate / reference number <input name="ref"></label>
-    <label>File (optional) <input type="file" name="file"></label>
+    <label>File (optional): PDF, PNG or JPEG, up to 10 MB <input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"></label>
     <label>Issued <input type="date" name="issued"></label>
     <label>Expires <input type="date" name="expires"></label>
     {% if evidence %}<label>This replaces (optional)
