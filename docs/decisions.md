@@ -124,4 +124,19 @@ They're questions for suppliers, not jobs for the charity. The NCSC expects smal
 | **Off switch: `SWEEPS_ENABLED=false`** | Keeps only the start-up run. The tests set it, so the background loop runs only in the tests that switch it on |
 | **No new delete rules for evidence or answers** | Narrowed in triage: expired evidence is to be archived (R1.5, not designed), and answers go when an account closes (no accounts yet). There is nothing to delete on a timer yet |
 
-**Still to confirm when hosted:** one scheduler per deployment (or a lock), and whether a monthly job should remember its last run across restarts by reading its own latest audit entry.
+**Still to confirm when hosted:** one scheduler per deployment (or a lock). The monthly job's last run across restarts was settled the same day (below).
+
+## 12 Dec 2026: pruning the audit log after 12 months
+
+**Decision.** Once a month, audit entries older than 12 months are hard-deleted (R1.2, #22). The prune is the only thing that removes audit rows: in one transaction it drops the `audit_no_delete` trigger, deletes the old rows, recreates the trigger and writes one audit entry with the count and cut-off. Its schedule survives restarts by reading its last run from that entry.
+
+| Choice | Why |
+|---|---|
+| **Drop and recreate the trigger inside the prune's own transaction**, not a trigger that lets some deletes through | The design recorded in `checkup/db.py`. The trigger stays simple: it refuses every delete, and nothing else in the app can get round it |
+| **An explicit `BEGIN IMMEDIATE` before `DROP TRIGGER`** | Python's `sqlite3` doesn't open a transaction before DDL, so a bare drop would commit at once and a failure would leave the log unprotected. Tested: a failure at the delete, the recreate or the audit entry leaves the trigger and every row, and the tests fail without the `BEGIN` |
+| **12 months = 365 days before "now"**, matching the plan check sweep | Simple, and the same rule the other 12-month retention uses |
+| **Last run read from the latest prune entry in the audit log; with none, it runs at once.** A time later than start-up counts as start-up | Restarts don't put a monthly job off, and nothing is stored outside the audit log. Running at once on start-up every time would also be safe, but it would write an entry on every restart. If the app is off for over a year, the old entry is itself pruned and the prune simply runs at start-up |
+| **One audit entry every run, even when nothing was deleted** | Unlike the daily sweeps: twelve entries a year don't fill the log, and they are what the schedule reads. The entry holds a count and cut-off, never the deleted content |
+| **Not run by `db.init()` on start-up, and not run when `SWEEPS_ENABLED=false`** | The scheduler handles the start-up run when it's due, so tests and `SWEEPS_ENABLED=false` never prune |
+| **Answer history older than 12 months drops out** | Intended (`docs/retention.md`). Tested |
+| **Application logs left to the host** | The app writes them to stdout only and never stores them, so the 30 days is set wherever stdout is collected |

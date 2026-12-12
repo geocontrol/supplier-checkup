@@ -43,7 +43,7 @@ Rule numbers (R1.3, R2.1 …) point to the service rules in `../CLAUDE.md`. Flow
 - [ ] **Pilot** Data export and erasure for any person (R1.4)
 - [ ] **Pilot** Privacy notice, terms, and a data protection impact assessment
 - [ ] **Next** Archive expired evidence: read-only, kept for history, with its own expiry date (R1.5)
-- [ ] **Next** Log pruning: 30 days for app logs, 12 months for audit logs (R1.2)
+- [x] **Next** Log pruning: 12 months for audit logs, monthly (R1.2, #22). App logs (30 days) go to stdout only, so pruning them is left to the host
 
 ## 4. Evidence
 - [ ] **Pilot** Check uploads: allowed file types only (PDF, PNG and JPEG, checked by their first bytes, and served only as downloads: done 12 Dec, #20), size limit (done), and a malware scan before anyone can download (still to do)

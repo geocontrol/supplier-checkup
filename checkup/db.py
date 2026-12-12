@@ -67,9 +67,12 @@ CREATE TABLE assessments (
 
 
 # R2.1 audit log. Kept outside SCHEMA so existing demo databases gain it on start.
-# Append-only: triggers refuse UPDATE and DELETE. Only the planned 12-month pruning
-# job (R1.2) may remove rows, and it would do so by dropping the trigger inside its
-# own audited transaction.
+# Append-only: triggers refuse UPDATE and DELETE. Only the monthly 12-month prune
+# (R1.2, prune_audit below) removes rows, by dropping the delete trigger inside its
+# own audited transaction and putting it back before that transaction commits.
+AUDIT_NO_DELETE = """CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit
+    BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;"""
+AUDIT_RETENTION_DAYS = 365
 AUDIT_SCHEMA = """
 CREATE TABLE IF NOT EXISTS audit (
     id INTEGER PRIMARY KEY,
@@ -86,9 +89,7 @@ CREATE TABLE IF NOT EXISTS audit (
 CREATE INDEX IF NOT EXISTS audit_record ON audit(record_type, record_id);
 CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit
     BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
-CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit
-    BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
-"""
+""" + AUDIT_NO_DELETE + "\n"
 
 # "Check your plans" (checkup/plancheck.py). Only the report and file metadata are kept,
 # never document text. Kept outside SCHEMA so existing demo databases gain it on start.
@@ -193,6 +194,41 @@ def sweep_plan_checks(conn: sqlite3.Connection, now: datetime | None = None) -> 
         audit(conn, "system", "delete", "plan_check", after={"expired_deleted": n, "reason": "retention: 12 months"},
               at=stamp)
     return n
+
+
+def prune_audit(conn: sqlite3.Connection, now: datetime | None = None) -> int:
+    """R1.2: hard-delete audit entries older than 12 months. Runs monthly (checkup/scheduler.py).
+
+    The only way rows leave the append-only log. In one transaction: drop the delete trigger,
+    delete the old rows, put the trigger back, and write one audit entry with the count and
+    cut-off. If anything fails, the rollback brings back the trigger and every row.
+    The entry is written even when nothing was old enough, so the schedule can read when the
+    prune last ran after a restart (latest_audit_prune). Answer history older than the cut-off
+    goes with it, as docs/retention.md intends."""
+    now = now or datetime.now(timezone.utc)
+    stamp = _utc_iso(now)
+    cutoff = _utc_iso(now - timedelta(days=AUDIT_RETENTION_DAYS))
+    # Python's sqlite3 doesn't open a transaction before DDL, so a bare DROP TRIGGER would
+    # commit on its own. Open one first, so the drop rolls back with everything else.
+    if not conn.in_transaction:
+        conn.execute("BEGIN IMMEDIATE")
+    old = conn.execute("SELECT COUNT(*) FROM audit WHERE at < ?", (cutoff,)).fetchone()[0]
+    n = 0
+    if old:
+        conn.execute("DROP TRIGGER audit_no_delete")
+        n = conn.execute("DELETE FROM audit WHERE at < ?", (cutoff,)).rowcount
+        conn.execute(AUDIT_NO_DELETE)
+    audit(conn, "system", "delete", "audit", after={"pruned": n, "cutoff": cutoff, "reason": "retention: 12 months"},
+          at=stamp)
+    return n
+
+
+def latest_audit_prune(conn: sqlite3.Connection) -> datetime | None:
+    """When the audit prune last ran, from its own audit entry. None if it never has (or that
+    entry has itself been pruned, after more than a year without a prune)."""
+    at = conn.execute("SELECT MAX(at) FROM audit WHERE actor = 'system' AND action = 'delete' "
+                      "AND record_type = 'audit'").fetchone()[0]
+    return datetime.fromisoformat(at) if at else None
 
 
 def _utc_iso(t: datetime) -> str:

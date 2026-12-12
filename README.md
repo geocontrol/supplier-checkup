@@ -78,13 +78,13 @@ MIT, see `LICENSE`. That covers the code and our own content, including the ques
 **Open data** published through the open trust layer (supplier profiles, answers, the question bank, Trust Centres) is licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) by each publisher, who agrees to this before publishing. The MIT licence covers the code.
 
 ## Status against the service rules
-Rules: `../CLAUDE.md` (hack-day workspace). Status reviewed 12 Dec 2026. The table last changed on 12 Dec 2026, when the clean-up sweeps started running daily:
+Rules: `../CLAUDE.md` (hack-day workspace). Status reviewed 12 Dec 2026. The table last changed on 12 Dec 2026, when the monthly audit log prune was added:
 
 | Rule | Status | Gap |
 |---|---|---|
 | 1 Retention schedule (`docs/retention.md`) | ✓ | Written: one row per table and file store, with proposed pilot periods |
 | 1.1 Automated hard deletes | partial | Plan check reports are hard-deleted after 12 months by a sweep that runs on start-up and then daily, audited with a count ✓. Can be switched off with `SWEEPS_ENABLED=false`, which keeps only the start-up run. No delete job yet for evidence (expired evidence is to be archived, R1.5) or answers (they go when an account closes, and there are no accounts yet) |
-| 1.2 Log pruning | ✗ | Uvicorn logs go to stdout only. The audit log exists but no 12-month pruning job yet |
+| 1.2 Log pruning | partial | Audit entries older than 12 months are pruned monthly, in one transaction that drops the append-only trigger, deletes and puts the trigger back, and writes its own audit entry with the count and cut-off ✓. A restart doesn't put the prune off: it reads its last run from that entry. Answer history older than 12 months goes with it, as intended. Uvicorn logs go to stdout only, so pruning them (30 days) falls to whoever hosts the app |
 | 1.3 Media and temp cleanup | partial | Reset clears `data/uploads/` ✓. Replacing or removing evidence deletes its file, after the save commits ✓. A failed save deletes the file it wrote ✓. Orphan sweep (24-hour grace) runs on start-up and then daily, audited with a count ✓. No temp files are written |
 | 1.4 Data masking | partial | Demo data is entirely fictional ✓. Contact emails masked on pages and in the audit log ✓. Showing one in full is a deliberate button, recorded in the audit log as `unmask` ✓ (with sign-in, it would also check permission). No export or erasure route yet |
 | 1.5 Cold storage archiving | ✗ | Not designed. A candidate is evidence that has expired, kept for history |

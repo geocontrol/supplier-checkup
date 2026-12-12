@@ -3,6 +3,7 @@ background task's start and stop. Nothing here sleeps: the clock is moved by han
 import asyncio
 import json
 import os
+import sqlite3
 import threading
 from datetime import datetime, timedelta, timezone
 
@@ -151,13 +152,138 @@ def test_orphan_sweep_waits_24_hours_from_the_given_now(client, q):
 
 
 def test_the_app_schedule_sweeps_a_day_after_start_up(client, q):
+    db.run_sweep(db.prune_audit, T0)  # the monthly prune has just run, so only the daily sweeps are in play
     s = scheduler.build(started=T0)
-    assert sorted(j.name for j in s.jobs) == ["orphan file sweep", "plan check sweep"]
+    assert sorted(j.name for j in s.jobs) == ["audit prune", "orphan file sweep", "plan check sweep"]
     add_plan_check(T0 + timedelta(hours=1))
     assert s.run_due(T0 + timedelta(hours=2)) == []  # the start-up run counts as today's
     assert q("SELECT COUNT(*) FROM plan_checks") == [(1,)]
     assert s.run_due(T0 + DAILY) == ["plan check sweep", "orphan file sweep"]
     assert q("SELECT COUNT(*) FROM plan_checks") == [(0,)]
+
+
+# ---------- the monthly audit prune (#22, R1.2)
+
+NOW = datetime.now(timezone.utc)  # the seeded audit entries are written at the real time
+
+
+def iso(t: datetime) -> str:
+    return t.isoformat(timespec="seconds")
+
+
+def add_audit(at: datetime, record_id="probe", **kw) -> None:
+    with db.connect() as conn:
+        db.audit(conn, "test", kw.pop("action", "create"), kw.pop("record_type", "probe"), record_id, at=iso(at), **kw)
+
+
+def has_delete_trigger(q) -> bool:
+    return q("SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND name = 'audit_no_delete'") == [(1,)]
+
+
+def prune_entries(q):
+    return [(at, json.loads(after)) for at, after in system_audit(q, "audit")]
+
+
+def test_prune_deletes_entries_older_than_12_months_and_audits_itself(client, q):
+    add_audit(NOW - timedelta(days=400), "old")
+    add_audit(NOW - timedelta(days=366), "old")
+    add_audit(NOW - timedelta(days=364), "kept")
+    before = q("SELECT COUNT(*) FROM audit")[0][0]
+    assert db.run_sweep(db.prune_audit, NOW) == 2
+    assert q("SELECT record_id FROM audit WHERE record_type = 'probe'") == [("kept",)]
+    ((at, after),) = prune_entries(q)
+    assert at == iso(NOW)
+    assert after == {"pruned": 2, "cutoff": iso(NOW - timedelta(days=365)), "reason": "retention: 12 months"}
+    assert q("SELECT COUNT(*) FROM audit")[0][0] == before - 2 + 1
+    assert has_delete_trigger(q)
+
+
+def test_prune_with_nothing_old_enough_still_records_that_it_ran(client, q):
+    before = q("SELECT COUNT(*) FROM audit")[0][0]
+    assert db.run_sweep(db.prune_audit, NOW) == 0
+    assert [a["pruned"] for _, a in prune_entries(q)] == [0]
+    assert q("SELECT COUNT(*) FROM audit")[0][0] == before + 1 and has_delete_trigger(q)
+
+
+def test_audit_log_is_still_append_only_after_a_prune(client, q):
+    add_audit(NOW - timedelta(days=400), "old")
+    assert db.run_sweep(db.prune_audit, NOW) == 1
+    with db.connect() as conn:
+        for sql in ("UPDATE audit SET actor = 'someone else'", "DELETE FROM audit"):
+            with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+                conn.execute(sql)
+
+
+class FailingConnection:
+    """A real connection that fails on the first statement starting with `fail_on`."""
+
+    def __init__(self, conn: sqlite3.Connection, fail_on: str):
+        self.conn, self.fail_on = conn, fail_on
+
+    def execute(self, sql, *args):
+        if sql.lstrip().startswith(self.fail_on):
+            raise sqlite3.OperationalError("disk I/O error (test)")
+        return self.conn.execute(sql, *args)
+
+    def __getattr__(self, name):
+        return getattr(self.conn, name)
+
+    def __enter__(self):
+        return self.conn.__enter__()
+
+    def __exit__(self, *exc):
+        return self.conn.__exit__(*exc)
+
+
+@pytest.mark.parametrize("fail_on", ["DELETE FROM audit", "CREATE TRIGGER", "INSERT INTO audit"])
+def test_a_failure_mid_prune_rolls_back_the_dropped_trigger_and_every_row(client, q, monkeypatch, fail_on):
+    add_audit(NOW - timedelta(days=400), "old")
+    rows = q("SELECT * FROM audit ORDER BY id")
+    real_connect = db.connect
+    monkeypatch.setattr(db, "connect", lambda: FailingConnection(real_connect(), fail_on))
+    with pytest.raises(sqlite3.OperationalError):
+        db.run_sweep(db.prune_audit, NOW)
+    monkeypatch.undo()
+    assert has_delete_trigger(q)
+    assert q("SELECT * FROM audit ORDER BY id") == rows
+    with db.connect() as conn, pytest.raises(sqlite3.IntegrityError, match="append-only"):
+        conn.execute("DELETE FROM audit")
+
+
+def test_answer_history_older_than_12_months_drops_out_after_a_prune(client, q):
+    from checkup.main import answer_history
+    ((aid,),) = q("SELECT id FROM answers WHERE supplier_id = 1 AND question_id = 1 AND charity_id IS NULL")
+    # the seeded history: one earlier version, changed at seed time
+    add_audit(NOW + timedelta(days=200), aid, record_type="answer", action="update",
+              before={"body": "Second version."}, after={"body": "Third version."})
+    with db.connect() as conn:
+        assert [h["previous"] for h in answer_history(conn, aid)] == [
+            "Second version.", "We back up nightly to a separate cloud tenant."]
+    db.run_sweep(db.prune_audit, NOW + timedelta(days=366))  # the seed-time change is now over 12 months old
+    with db.connect() as conn:
+        assert [h["previous"] for h in answer_history(conn, aid)] == ["Second version."]
+
+
+def test_the_prune_takes_its_last_run_from_the_audit_log_across_restarts(client, q):
+    # never run: due at start-up
+    s = scheduler.build(started=T0)
+    assert "audit prune" in s.run_due(T0)
+    # a restart a week later: the prune ran a week ago, so it waits until its month is up
+    later = T0 + timedelta(days=7)
+    s = scheduler.build(started=later)
+    assert s.run_due(later) == [] and "audit prune" not in s.run_due(T0 + MONTHLY - timedelta(hours=1))
+    # restarts every day can't keep putting it off
+    for day in range(8, 31):
+        restarted = T0 + timedelta(days=day)
+        ran = scheduler.build(started=restarted).run_due(restarted)
+        assert ran == (["audit prune"] if restarted >= T0 + MONTHLY else [])
+    assert [at for at, _ in prune_entries(q)] == [iso(T0), iso(T0 + MONTHLY)]
+
+
+def test_a_prune_entry_stamped_in_the_future_does_not_hold_the_prune_back(client, q):
+    db.run_sweep(db.prune_audit, T0 + timedelta(days=90))  # written while the clock was wrong
+    s = scheduler.build(started=T0)
+    assert "audit prune" in s.run_due(T0 + MONTHLY)
 
 
 # ---------- the background task starts with the app and stops with it
