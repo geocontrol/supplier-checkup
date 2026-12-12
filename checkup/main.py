@@ -1,7 +1,9 @@
+import asyncio
 import json
 import re
 import uuid
 from collections import OrderedDict
+from contextlib import asynccontextmanager, suppress
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -14,7 +16,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile as StarletteUpload
 from starlette.formparsers import MultiPartParser
 
-from . import db, plancheck, profile
+from . import db, plancheck, profile, scheduler
 from .questions import EVIDENCE_KINDS, NCSC_SUPPLIER_QUESTIONS_URL
 
 HERE = Path(__file__).resolve().parent
@@ -22,7 +24,20 @@ MAX_UPLOAD = 10 * 1024 * 1024
 EXPIRING_DAYS = 60
 KIND_LABELS = dict(EVIDENCE_KINDS)
 
-app = FastAPI(title="Firm Footing", description="IT help for small charities. IT, in plain English.")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """The clean-up sweeps run once on start-up (db.init, below) and then daily while the app runs
+    (docs/retention.md). SWEEPS_ENABLED=false keeps only the start-up run."""
+    task = asyncio.create_task(scheduler.build().run_forever()) if scheduler.sweeps_enabled() else None
+    yield
+    if task:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
+
+
+app = FastAPI(title="Firm Footing", description="IT help for small charities. IT, in plain English.",
+              lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.globals["ncsc_url"] = NCSC_SUPPLIER_QUESTIONS_URL

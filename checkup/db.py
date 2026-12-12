@@ -167,26 +167,48 @@ def clear_uploads() -> int:
     return n
 
 
-def sweep_orphans(conn: sqlite3.Connection, grace_hours: int = 24) -> int:
+def sweep_orphans(conn: sqlite3.Connection, now: datetime | None = None, grace_hours: int = 24) -> int:
     """R1.3: delete uploaded files no evidence row points to, after a 24-hour grace period.
-    Safe to run twice. Logs a count, never file names."""
+    Safe to run twice. The audit entry records a count, never file names."""
+    now = now or datetime.now(timezone.utc)
     referenced = {r[0] for r in conn.execute("SELECT stored_name FROM evidence WHERE stored_name IS NOT NULL")}
-    cutoff = datetime.now().timestamp() - grace_hours * 3600
+    cutoff = now.timestamp() - grace_hours * 3600
     n = 0
     for f in UPLOAD_DIR.glob("*"):
         if f.is_file() and f.name not in referenced and f.stat().st_mtime < cutoff:
             f.unlink()
             n += 1
+    if n:
+        audit(conn, "system", "delete", "upload_file", after={"orphans_deleted": n, "reason": "orphan: 24 hours"},
+              at=_utc_iso(now))
     return n
 
 
-def sweep_plan_checks(conn: sqlite3.Connection) -> int:
+def sweep_plan_checks(conn: sqlite3.Connection, now: datetime | None = None) -> int:
     """R1.1: hard-delete plan checks past their 12-month retention. Safe to run twice.
     The audit entry records a count, never content."""
-    n = conn.execute("DELETE FROM plan_checks WHERE delete_after < ?", (utcnow(),)).rowcount
+    stamp = _utc_iso(now or datetime.now(timezone.utc))
+    n = conn.execute("DELETE FROM plan_checks WHERE delete_after < ?", (stamp,)).rowcount
     if n:
-        audit(conn, "system", "delete", "plan_check", after={"expired_deleted": n, "reason": "retention: 12 months"})
+        audit(conn, "system", "delete", "plan_check", after={"expired_deleted": n, "reason": "retention: 12 months"},
+              at=stamp)
     return n
+
+
+def _utc_iso(t: datetime) -> str:
+    """The same shape as utcnow(), so string comparisons with stored UTC times hold."""
+    return t.astimezone(timezone.utc).isoformat(timespec="seconds")
+
+
+def run_sweep(sweep, now: datetime | None = None) -> int:
+    """Run one sweep in its own transaction, deletes and audit entry together (R2.1).
+    Used by the daily schedule (checkup/scheduler.py)."""
+    conn = connect()
+    try:
+        with conn:
+            return sweep(conn, now)
+    finally:
+        conn.close()
 
 
 def now() -> str:
