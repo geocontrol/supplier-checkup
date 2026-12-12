@@ -1,0 +1,33 @@
+# Runs the test suite on every pull request and on pushes to main.
+# The tests fake the model's responses, so no secrets are needed, and no step
+# calls the live API or the network checks (tools/compare_plancheck.py --live,
+# tools/tls_check.py).
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      # setup-uv stopped publishing floating major tags after v7, so v7 is
+      # the newest major version that can be pinned this way.
+      - uses: astral-sh/setup-uv@v7
+
+      # uv reads requires-python from pyproject.toml and fetches a matching
+      # Python if the runner doesn't have one.
+
+      - name: Install dependencies from the lock file
+        run: uv sync --locked
+
+      - name: Run the tests
+        run: uv run pytest -q
