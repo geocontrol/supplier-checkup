@@ -6,8 +6,8 @@ Jobs are given "now", so tests move a fake clock instead of sleeping.
 
 The start-up run stays in db.init(), so the daily jobs start their clock at start-up. Last-run
 times are kept in memory only: a restart starts the clock again. That's fine for daily jobs that
-also run on start-up; a monthly job should either run on start-up too, or pass `last_run` read
-from its own latest audit entry.
+also run on start-up. The monthly audit prune instead reads its last run from its own latest
+audit entry, so restarts can't keep putting it off; with no entry it runs at once.
 
 Off switch: SWEEPS_ENABLED=false (the tests set it). The start-up run in db.init() still happens.
 """
@@ -95,11 +95,24 @@ class Scheduler:
             await self.sleep(self.seconds_until_next(self.clock()))
 
 
+def last_audit_prune(started: datetime) -> datetime | None:
+    """The audit prune's last run, read from the audit log so it survives restarts. A time after
+    `started` (the clock was wrong when it was written) counts as `started`, never later."""
+    conn = db.connect()
+    try:
+        last = db.latest_audit_prune(conn)
+    finally:
+        conn.close()
+    return None if last is None else min(last, started)
+
+
 def build(started: datetime | None = None) -> Scheduler:
-    """The app's jobs. db.init() has just run the sweeps on start-up, so the daily clock starts now.
-    Add a job here with its name and cadence, e.g. the monthly audit prune (#22)."""
+    """The app's jobs, each with its name and cadence. db.init() has just run the daily sweeps on
+    start-up, so their clock starts now. The monthly audit prune isn't run by db.init(): its clock
+    comes from its latest audit entry, and with none it is due at once (docs/decisions.md)."""
     started = started or utc_now()
     s = Scheduler()
     s.add("plan check sweep", DAILY, lambda now: db.run_sweep(db.sweep_plan_checks, now), last_run=started)
     s.add("orphan file sweep", DAILY, lambda now: db.run_sweep(db.sweep_orphans, now), last_run=started)
+    s.add("audit prune", MONTHLY, lambda now: db.run_sweep(db.prune_audit, now), last_run=last_audit_prune(started))
     return s
