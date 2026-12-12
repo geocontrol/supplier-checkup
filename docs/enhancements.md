@@ -77,7 +77,7 @@ Rule numbers (R1.3, R2.1 …) point to the service rules in `../CLAUDE.md`. Flow
 
 ## 8. Running it for real
 - [ ] **Pilot** Hosting with persistent storage (Fly.io or Railway, not serverless), daily backups, and **a tested restore**, which the platform asks of its suppliers
-- [x] **Pilot** Automated tests for the sharing rules (no answer leaks between charities): 11 tests in `tests/`. *Still to do:* run them on every change (CI)
+- [x] **Pilot** Automated tests for the sharing rules (no answer leaks between charities): 11 tests in `tests/`. They run on every pull request and every push to `main` (CI: `.github/workflows/tests.yml`)
 - [ ] **Pilot** Accessibility check against WCAG 2.2 AA, and a plain-English review with charity staff and trustees
 - [ ] **Next** Error monitoring and uptime checks
 - [ ] **Later** A host organisation and funding model, such as a charity infrastructure body or a CIC. **Suppliers must not be able to pay for a better rating**
