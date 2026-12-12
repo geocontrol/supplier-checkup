@@ -45,7 +45,7 @@ Rule numbers (R1.3, R2.1 …) point to the service rules in `../CLAUDE.md`. Flow
 - [ ] **Next** Log pruning: 30 days for app logs, 12 months for audit logs (R1.2)
 
 ## 4. Evidence
-- [ ] **Pilot** Check uploads: allowed file types only (PDF and images), size limit (done), and a malware scan before anyone can download
+- [ ] **Pilot** Check uploads: allowed file types only (PDF, PNG and JPEG, checked by their first bytes, and served only as downloads: done 12 Dec, #20), size limit (done), and a malware scan before anyone can download (still to do)
 - [ ] **Next** Expiry reminders to suppliers at 60, 30 and 7 days. Charities notified on the expiry date
 - [ ] **Next** Check certificates against public registers where they exist (for example Cyber Essentials certificate numbers)
 - [ ] **Next** Sharing levels: "every connected charity" or "on request" for sensitive documents such as penetration test reports. Downloads watermarked with the charity's name

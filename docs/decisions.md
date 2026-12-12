@@ -95,3 +95,17 @@ They're questions for suppliers, not jobs for the charity. The NCSC expects smal
 | **`analyse()` is reused unchanged; tokens are read by wrapping the client** | The comparison measures the code that runs in production, not a copy of it |
 | **No real client without `--live`,** and the number of calls is printed before a live run | The comparison costs money only when someone has decided it should (#8) |
 
+
+## 12 Dec 2026: which files suppliers can upload as evidence
+
+**Decision.** Supplier evidence files must be PDF, PNG or JPEG, recognised by the file's first bytes, not by its name or the browser's say-so. Anything else goes back to the form with a plain-English message. Every evidence file is served as a download, never opened in the browser (#20).
+
+| Choice | Why |
+|---|---|
+| **PDF, PNG and JPEG only** | Certificates and test reports arrive as PDFs or scans. Each extra type is another way to carry something harmful to a charity's computer |
+| **Checked by the first bytes** (`%PDF-`, the PNG signature, JPEG `FF D8 FF`) | A name or a content type is whatever the sender says. An executable or a web page renamed to `.pdf` is refused |
+| **Stored, and named for download, with the extension of what was found** (`.pdf`, `.png`, `.jpg`). The stored name is now random plus that extension, without the supplier's file name | A file called `photo.jpeg` that is really a PNG downloads as `photo.png`, so the charity's computer opens it with the right program. The supplier's name stays in the database only |
+| **Refusals return to the form with a message, like Plan Check's**, status 400 (or 413 for size), with nothing written to disk or the audit log | A supplier with no technical background needs to know what to do next, not see an error page |
+| **Downloads send `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`** | A browser never shows an uploaded file as a page or guesses another type for it. Files stored before this change download as plain bytes if their type isn't known |
+
+**Still to do:** the malware scan before anyone can download. It needs a hosting decision, so it is a separate issue once hosting is chosen.
