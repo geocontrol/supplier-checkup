@@ -140,3 +140,17 @@ They're questions for suppliers, not jobs for the charity. The NCSC expects smal
 | **Not run by `db.init()` on start-up, and not run when `SWEEPS_ENABLED=false`** | The scheduler handles the start-up run when it's due, so tests and `SWEEPS_ENABLED=false` never prune |
 | **Answer history older than 12 months drops out** | Intended (`docs/retention.md`). Tested |
 | **Application logs left to the host** | The app writes them to stdout only and never stores them, so the 30 days is set wherever stdout is collected |
+
+## 12 Dec 2026: keeping the organisation profile, after the first measured run
+
+**Decision.** Plan Check keeps sending the organisation profile with the documents. Nothing more is built on it until a harder test can show whether it helps. The run is written up in `docs/plancheck-comparison.md` (#8).
+
+| Choice | Why |
+|---|---|
+| **Keep the profile** | No false claims, tidier findings (no findings matching nothing, against 0.6 a run without it), and about a tenth of a cent a call |
+| **Build nothing more on it yet** (lens packs, prompt changes based on the profile) | Gaps found were about the same: about 7.8 of 9 without it and 8.0 with it, like for like. The test set is too close to its ceiling to show a difference |
+| **Make the test harder before paying for another run** | Save each report (#29), fix the answer key's wording gap (#30), and add harder fictional documents aimed at what the profile should change (#31) |
+
+**Still to explain:** one run with the profile returned a thin report (2 gaps, no questions, no resources). The cause is unknown until reports are saved (#29).
+
+The 5 Dec "Still to confirm" note is unaffected: it is about data protection terms, which #7 covers.
